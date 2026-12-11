@@ -685,13 +685,28 @@ function renderUpgrade() {
   const maxR = Math.max(...rows.map(g => Math.abs(g.r - 1)), 0.01);
   const nBodies = rows.reduce((n, g) => n + g.bodies.length, 0);
   $("#u-count").textContent = rows.length ? `${rows.length} results across ${nBodies} newer MacBooks` : "";
+  // Overview: one line per result on a scale centred on your Mac, so a slower Mac's bar points left.
+  const neg = Math.max(0, ...rows.map(g => 1 - g.r)), pos = Math.max(0, ...rows.map(g => g.r - 1)), span = neg + pos || 1;
+  const zero = neg / span * 100;
+  const names = rows.map(g => binLabel(g.bin));
+  $("#u-overview").hidden = !base || rows.length < 3;
+  $("#u-overview").innerHTML = rows.length < 3 ? "" :
+    `<div class="upg-ov-head"><span></span><span class="upg-ov-track"><i class="upg-ov-zero" style="left:${zero}%"></i><span class="upg-ov-you" style="left:${zero}%">Your Mac</span></span></div>`
+    + rows.map((g, i) => {
+      const up = g.r >= 1, w = Math.abs(g.r - 1) / span * 100, name = names.filter(n => n === names[i]).length > 1 ? `${names[i]} · ${modelShort(g.bodies[0].v.model)}` : names[i];
+      return `<button type="button" class="upg-ov-row" data-ujump="${i}" aria-label="${esc(name)}: ${gainTxt(g.r)} ${up ? "faster" : "slower"}${g.best ? `, from ${usd.format(g.best.p)}` : ""}. Show details">`
+        + `<span class="upg-ov-name"><i style="background:var(${TIER[g.tier].color})"></i>${esc(name)}</span>`
+        + `<span class="upg-ov-track"><i class="upg-ov-zero" style="left:${zero}%"></i><b style="left:${up ? zero : zero - w}%;width:${Math.max(w, 0.6)}%;background:var(${up ? TIER[g.tier].color : "--neg"})"></b></span>`
+        + `<span class="upg-ov-gain${up ? "" : " down"}">${gainTxt(g.r)}</span>`
+        + `<span class="upg-ov-price">${g.best ? usd.format(g.best.p) : "—"}</span></button>`;
+    }).join("");
   const others = ["gb7_single", "gb7_multi", "gb7_metal", "llama_tg128"].filter(x => x !== k);
   $("#u-list").innerHTML = !base ? `<div class="card empty"><p>No ${esc(UPG_METRICS[k])} data for your Mac.</p></div>`
     : !rows.length ? `<div class="card empty"><p>No newer MacBooks with data for this.</p></div>`
-    : rows.map(g => {
+    : rows.map((g, i) => {
       const v0 = g.bodies[0].v, up = g.r >= 1;
       const extra = others.map(x => { const a = upgValue(cur, x), b = upgValue(v0, x); return a && b ? `<span>${esc(UPG_METRICS[x])} <b>${gainTxt(b / a)}</b></span>` : ""; }).filter(Boolean).join("");
-      return `<article class="card upg-row">
+      return `<article class="card upg-row" id="upg-${i}" tabindex="-1">
         <div class="upg-head">${chipTile(g.chip, "sm")}<div class="upg-name"><strong>${esc(g.chip.name)}</strong><span class="muted">${g.bin.cpu_cores}-core CPU · ${g.bin.gpu_cores}-core GPU · ${nf.format(g.x)}${esc(unit)}</span></div>
           <div class="upg-val ${up ? "" : "down"}">${up ? "" : '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M6 13l6 6 6-6"/></svg>'}${gainTxt(g.r)}<small>${up ? "faster than yours" : "slower than yours"}</small></div></div>
         <div class="upg-bar" role="img" aria-label="${gainTxt(g.r)} versus your Mac"><span style="width:${Math.max(2, Math.abs(g.r - 1) / maxR * 100)}%;background:var(${up ? TIER[g.tier].color : "--neg"})"></span></div>
@@ -1004,6 +1019,13 @@ function wire() {
   $("#u-metric").addEventListener("change", e => setState({ um: e.target.value }));
   $("#u-scope").addEventListener("change", e => setState({ uscope: e.target.value }));
   document.querySelectorAll("[data-usort]").forEach(b => b.addEventListener("click", () => setState({ usort: b.dataset.usort })));
+  $("#u-overview").addEventListener("click", e => {
+    const row = e.target.closest("[data-ujump]"), card = row && $(`#upg-${row.dataset.ujump}`);
+    if (!card) return;
+    card.scrollIntoView({ behavior: matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth", block: "center" });
+    card.focus({ preventScroll: true });
+    card.classList.remove("flash"); void card.offsetWidth; card.classList.add("flash");
+  });
   $("#ai-mac").innerHTML = variants.map(v => `<option value="${esc(v.id)}">${esc(v.label)}</option>`).join("");
   $("#ai-quant").innerHTML = Object.entries(AI_QUANTS).map(([k, q]) => `<option value="${k}">${q.label}</option>`).join("");
   $("#ai-ctx").innerHTML = Object.entries(AI_CTX).map(([k, l]) => `<option value="${k}">${l}</option>`).join("");

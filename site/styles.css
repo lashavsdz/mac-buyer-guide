@@ -408,9 +408,32 @@ footer { max-width: 1320px; margin: 0 auto; padding: var(--sp-4) var(--sp-5) var
 .upg-bodies b { font-weight: 650; }
 .upg-bodies small { color: var(--ink-2); }
 .upg-perk { margin: 0; }
+.upg-ov { padding: var(--sp-3) var(--sp-5); display: grid; margin: 0 0 var(--sp-3); }
+.upg-ov-head, .upg-ov-row { display: grid; grid-template-columns: minmax(0, 11rem) 1fr 3.5rem 4.5rem; align-items: center; gap: var(--sp-3); }
+.upg-ov-head { height: 20px; }
+.upg-ov-row { min-height: 32px; padding: 0 var(--sp-2); margin: 0 calc(-1 * var(--sp-2)); border: 0; border-radius: 6px; background: none; color: inherit; font: inherit; text-align: left; cursor: pointer; }
+.upg-ov-row:hover { background: var(--surface-2); }
+.upg-ov-row:focus-visible { outline: 2px solid var(--ink); outline-offset: -2px; }
+.upg-ov-name { display: flex; align-items: center; gap: 6px; min-width: 0; font-size: .8125rem; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.upg-ov-name i { flex: none; width: 8px; height: 8px; border-radius: 50%; }
+.upg-ov-track { position: relative; height: 10px; }
+.upg-ov-head .upg-ov-track { height: 20px; }
+.upg-ov-track b { position: absolute; top: 0; height: 10px; border-radius: 5px; }
+.upg-ov-zero { position: absolute; top: -11px; bottom: -11px; border-left: 1.5px dashed var(--ink-2); }
+.upg-ov-head .upg-ov-zero { top: 14px; bottom: -6px; }
+.upg-ov-you { position: absolute; top: 0; transform: translateX(-50%); font: 500 .6875rem/1 var(--font-mono); color: var(--ink-2); white-space: nowrap; letter-spacing: .04em; text-transform: uppercase; }
+.upg-ov-gain { font: 650 .8125rem var(--font-mono); text-align: right; font-variant-numeric: tabular-nums; }
+.upg-ov-gain.down { color: var(--neg); }
+.upg-ov-price { font-size: .8125rem; font-weight: 600; text-align: right; }
+.upg-row.flash { animation: upg-flash 1.2s ease-out; }
+.upg-row:focus { outline: none; }
+@keyframes upg-flash { from { box-shadow: 0 0 0 3px var(--ink); } to { box-shadow: 0 0 0 3px transparent; } }
 @media (max-width: 600px) {
   .upg-row { padding: var(--sp-3) var(--sp-4); }
   .upg-val { font-size: 1.25rem; }
   .upg-extra span:nth-child(n+3) { display: none; }
   .upg-you .stats { margin-left: 0; }
+  .upg-ov { padding: var(--sp-2) var(--sp-3); }
+  .upg-ov-head, .upg-ov-row { grid-template-columns: minmax(0, 6.5rem) 1fr 3rem 3.75rem; gap: var(--sp-2); }
+  .upg-ov-name, .upg-ov-price { font-size: .75rem; }
 }

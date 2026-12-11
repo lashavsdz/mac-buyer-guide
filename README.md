@@ -19,7 +19,7 @@ Views:
 - **Chips**: one row per generation with chip tiles and a dot per tier, or a ranked chart, for any metric. Headline numbers (fastest chip, newest vs previous and vs M1) sit above it. You can normalise to M1 = 100, use a log scale, and show desktop Ultras for context.
 - **All models**: sortable, filterable table of every model × chip configuration.
 - **Compare**: 2–4 configurations side by side. The best value in each row is highlighted.
-- **Upgrade from…**: how much faster each newer MacBook is than the one you own. Macs with the same chip and result share one row that lists every body with its cheapest price; sort by gain, gain per $1,000 or price.
+- **Upgrade from…**: how much faster each newer MacBook is than the one you own. Macs with the same chip and result share one row that lists every body with its cheapest price; sort by gain, gain per $1,000 or price. An overview strip above the rows shows every result at once and jumps to its row.
 - **Local AI**: which open-weights LLMs a Mac and RAM option can run, measured or predicted tokens/second against an intelligence index, and which Macs can hold a given model.
 - **Timeline** and **Sources & method**.
 
