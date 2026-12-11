@@ -223,9 +223,15 @@ function readHash() {
   const p = new URLSearchParams(location.hash.slice(1));
   for (const [k, v] of p) state[k] = v;
 }
+// Settings stay in memory for every tab, but the URL carries only the current tab's, so shared links stay short.
+const VIEW_KEYS = {
+  find: /^(budget|market|use|size|ram|disp|fan|sup|fsort|w_.+)$/, chips: /^c(m|mode|zero|log|ultra)$/,
+  models: /^m(q|line|tier|year|cur|sort|dir)$/, compare: /^ids$/, upgrade: /^u(cur|m|scope|sort|same)$/,
+  ai: /^ai(v|r|q|ctx|l|scope)$/, timeline: /^$/, sources: /^sq$/,
+};
 function writeHash(push = false) {
-  const p = new URLSearchParams();
-  for (const [k, v] of Object.entries(state)) if (v !== "" && v != null) p.set(k, v);
+  const p = new URLSearchParams(), keep = VIEW_KEYS[state.view];
+  for (const [k, v] of Object.entries(state)) if (v !== "" && v != null && (k === "view" || keep?.test(k))) p.set(k, v);
   const url = "#" + p.toString();
   if (url !== location.hash) history[push ? "pushState" : "replaceState"](null, "", url);
 }
@@ -486,13 +492,14 @@ function renderModels() {
     });
   $("#m-count").textContent = `${rows.length} of ${variants.length} configurations`;
   $("#m-table").innerHTML = `<table><thead><tr><th><span class="sr-only">Select</span></th>${MODEL_COLS.map(c => `<th class="sortable ${c.num ? "num" : ""} ${c.k === sortK ? "sorted" : ""}" data-k="${c.k}" ${c.k === sortK ? `aria-sort="${dir > 0 ? "ascending" : "descending"}"` : ""}>${c.h}</th>`).join("")}</tr></thead><tbody>`
+    + (rows.length ? "" : `<tr><td class="empty-row" colspan="${MODEL_COLS.length + 1}">No configuration matches these filters. <button class="btn" type="button" id="m-clear">Clear filters</button></td></tr>`)
     + rows.map(v => `<tr><td><input type="checkbox" data-id="${esc(v.id)}" ${selected.has(v.id) ? "checked" : ""} aria-label="Select ${esc(v.label)}"></td>${MODEL_COLS.map(c => `<td class="${c.num ? "num" : ""} ${c.k === sortK ? "sorted" : ""}">${c.html ? c.html(v) : fmt(c.get(v))}</td>`).join("")}</tr>`).join("")
     + "</tbody></table>";
   updateCompareBtn();
 }
 function updateCompareBtn() {
   const b = $("#m-compare");
-  b.textContent = `Compare selected (${selected.size})`;
+  b.textContent = `Compare selected (${selected.size} of 4)`;
   b.disabled = selected.size < 2;
 }
 
@@ -696,12 +703,22 @@ const UPG_UNITS = { llama_tg128: "tok/s", battery: "h", bandwidth: "GB/s" };
 const MK_LABEL = { msrp: "new", refurb: "refurb", used: "used" };
 function renderUpgrade() {
   const curId = variantById[state.ucur] ? state.ucur : (variants.find(v => v.chip_key.startsWith("m1-pro")) ?? variants[0]).id;
-  const k = UPG_METRICS[state.um] ? state.um : "gb7_multi", scope = state.uscope ?? "shipping";
+  let k = UPG_METRICS[state.um] ? state.um : "gb7_multi";
+  const scope = state.uscope ?? "shipping";
   const sort = ["gain", "value", "price"].includes(state.usort) ? state.usort : "gain";
   state.ucur = curId;
   $("#u-current").value = curId; $("#u-metric").value = k; $("#u-scope").value = scope;
   document.querySelectorAll("[data-usort]").forEach(b => b.setAttribute("aria-pressed", b.dataset.usort === sort));
-  const cur = variantById[curId], base = upgValue(cur, k), unit = UPG_UNITS[k] ? ` ${UPG_UNITS[k]}` : "";
+  const cur0 = variantById[curId];
+  // Metrics with no value for your Mac can't be compared, so they are greyed out and skipped.
+  for (const o of $("#u-metric").options) {
+    const none = upgValue(cur0, o.value) == null;
+    o.disabled = none; o.textContent = UPG_METRICS[o.value] + (none ? " (no data for this Mac)" : "");
+  }
+  if (upgValue(cur0, k) == null) { k = Object.keys(UPG_METRICS).find(m => upgValue(cur0, m) != null) ?? k; $("#u-metric").value = k; }
+  const sameGen = state.usame === "1";
+  $("#u-samegen").checked = sameGen;
+  const cur = cur0, base = upgValue(cur, k), unit = UPG_UNITS[k] ? ` ${UPG_UNITS[k]}` : "";
   const curPrice = priceFor(cur, "any");
   $("#u-you").innerHTML = `${photo(cur.model, "sm")}<div class="upg-you-name"><span class="eyebrow">Your Mac</span>${chipTile(cur.chip, "sm")}<strong>${esc(cur.label)}</strong></div>`
     + `<dl class="stats"><div><dt>${esc(UPG_METRICS[k])}</dt><dd>${base != null ? nf.format(base) + `<span>${esc(unit)}</span>` : "—"}</dd></div>`
@@ -710,7 +727,8 @@ function renderUpgrade() {
   // Rows with the same chip and the same value are one result: the number is shown once, with every body that has it.
   const groups = new Map();
   for (const v of variants) {
-    if (v.id === curId || v.model.announced <= cur.model.announced || (scope !== "all" && !v.current)) continue;
+    const newer = v.model.announced > cur.model.announced, sibling = sameGen && v.chip.family === cur.chip.family && v.chip_key !== cur.chip_key;
+    if (v.id === curId || !(newer || sibling) || (scope !== "all" && !v.current)) continue;
     const x = upgValue(v, k);
     if (x == null || !base) continue;
     const key = `${v.chip_key}|${x}`;
@@ -729,7 +747,7 @@ function renderUpgrade() {
     : (a, b) => (a.best?.p ?? Infinity) - (b.best?.p ?? Infinity) || byGain(a, b));
   const maxR = Math.max(...rows.map(g => Math.abs(g.r - 1)), 0.01);
   const nBodies = rows.reduce((n, g) => n + g.bodies.length, 0);
-  $("#u-count").textContent = rows.length ? `${rows.length} results across ${nBodies} newer MacBooks` : "";
+  $("#u-count").textContent = rows.length ? `${rows.length} results across ${nBodies} ${sameGen ? "newer or same-generation" : "newer"} MacBooks` : "";
   // Overview: one line per result on a scale centred on your Mac, so a slower Mac's bar points left.
   const neg = Math.max(0, ...rows.map(g => 1 - g.r)), pos = Math.max(0, ...rows.map(g => g.r - 1)), span = neg + pos || 1;
   const zero = neg / span * 100;
@@ -761,7 +779,7 @@ function renderUpgrade() {
       </article>`;
     }).join("");
   const ks = Object.keys(UPG_METRICS);
-  const all = variants.filter(v => v.id !== curId && v.model.announced > cur.model.announced && (scope === "all" || v.current));
+  const all = variants.filter(v => v.id !== curId && (v.model.announced > cur.model.announced || (sameGen && v.chip.family === cur.chip.family && v.chip_key !== cur.chip_key)) && (scope === "all" || v.current));
   $("#u-table").innerHTML = `<table><thead><tr><th>Model</th>${ks.map(x => `<th class="num">${UPG_METRICS[x]}</th>`).join("")}<th class="num">Price</th></tr></thead><tbody>`
     + all.map(v => `<tr><td>${esc(v.label)}</td>${ks.map(x => { const a = upgValue(cur, x), b = upgValue(v, x); return `<td class="num">${a && b ? `${b >= a ? "+" : ""}${nf.format((b / a - 1) * 100)}%` : fmt(null)}</td>`; }).join("")}<td class="num">${priceFor(v, "any") ? usd.format(priceFor(v, "any").p) : fmt(null)}</td></tr>`).join("")
     + "</tbody></table>";
@@ -909,6 +927,10 @@ function renderAI() {
 
   // Smartness vs speed for the models that fit.
   const pts = ok.filter(r => r.tps != null && r.aa != null);
+  const unplotted = ok.length - pts.length;
+  $("#ai-chart-note").textContent = unplotted
+    ? `${unplotted} more model${unplotted === 1 ? " fits" : "s fit"} this Mac but ${unplotted === 1 ? "has" : "have"} no published intelligence score${ok.some(r => r.tps == null) ? " or speed" : ""}, so ${unplotted === 1 ? "it appears" : "they appear"} only in the table below.`
+    : "";
   const c = chart("ai-chart"); c.clear();
   const o = baseOpts();
   if (!pts.length) {
@@ -986,11 +1008,13 @@ function renderTimeline() {
     const y = m.announced.slice(0, 4);
     if (y !== year) { html += `<li class="yearrow"><div class="year">${y}</div></li>`; year = y; }
     const vs = variants.filter(v => v.model_id === m.model_id);
-    const chipNames = [...new Set(vs.map(v => v.chip?.name))].join(", ");
+    const tierRank = t => Object.keys(TIER).indexOf(t);
+    const chipNames = [...new Set([...vs].sort((a, b) => tierRank(a.tier) - tierRank(b.tier)).map(v => v.chip?.name))].join(", ");
+    const cmpIds = [...vs].sort((a, b) => tierRank(a.tier) - tierRank(b.tier)).slice(0, 4).map(v => v.id).join(",");
     const from = vs.map(v => v.launch_price_usd).filter(Boolean);
     const [yy, mo, dd] = m.announced.split("-");
     const until = m.discontinued ? ` · sold until ${MONTHS[+m.discontinued.slice(5, 7) - 1]} ${m.discontinued.slice(0, 4)}` : "";
-    html += `<li class="${esc(m.status)}">${photo(m, "sm")}<div><strong>${esc(m.name)}</strong>${m.status === "shipping" ? ' <span class="tag on-sale">On sale</span>' : ""}<span class="meta">${dd ? +dd + " " : ""}${MONTHS[+mo - 1]} ${yy} · ${esc(chipNames)}${from.length ? ` · from ${usd.format(Math.min(...from))}` : ""}${until}</span></div></li>`;
+    html += `<li class="${esc(m.status)}">${photo(m, "sm")}<div><a class="t-link" href="#view=compare&ids=${encodeURIComponent(cmpIds)}" title="Compare its chip options"><strong>${esc(m.name)}</strong></a>${m.status === "shipping" ? ' <span class="tag on-sale">On sale</span>' : ""}<span class="meta">${dd ? +dd + " " : ""}${MONTHS[+mo - 1]} ${yy} · ${esc(chipNames)}${from.length ? ` · from ${usd.format(Math.min(...from))}` : ""}${until}</span></div></li>`;
   }
   $("#t-list").innerHTML = html;
 }
@@ -1001,9 +1025,14 @@ function renderSources() {
   $("#img-table").innerHTML = `<table><thead><tr><th>Photo</th><th>Used for</th><th>Author</th><th>Licence</th></tr></thead><tbody>`
     + (D.images ?? []).map(im => `<tr><td><a href="${esc(sourcesById[im.source_id]?.url)}" target="_blank" rel="noopener">${photo({ model_id: im.applies_to.split(";")[0] }, "sm")}</a></td><td class="small">${usedFor(im).map(esc).join("<br>")}</td><td>${esc(im.author)}</td><td>${im.license_url ? `<a href="${esc(im.license_url)}" target="_blank" rel="noopener">${esc(im.license)}</a>` : esc(im.license)}</td></tr>`).join("")
     + "</tbody></table>";
-  const used = id => ["chips", "chip_bins", "models", "variants", "benchmarks", "prices", "gotchas", "images"].reduce((n, k) => n + D[k].filter(r => r.source_id === id).length, 0);
+  const used = id => ["chips", "chip_bins", "models", "variants", "benchmarks", "prices", "gotchas", "images", "llm_models", "llm_quants", "llm_scores", "llm_speed"].reduce((n, k) => n + (D[k] ?? []).filter(r => r.source_id === id).length, 0);
+  const q = normQ(state.sq ?? "");
+  if (document.activeElement !== $("#s-q")) $("#s-q").value = state.sq ?? "";
+  const list = [...D.sources].filter(s => !q || normQ(`${s.title} ${s.publisher} ${s.url}`).includes(q)).sort((a, b) => a.publisher.localeCompare(b.publisher));
+  $("#s-count").textContent = q ? `${list.length} of ${D.sources.length} sources` : `${D.sources.length} sources`;
   $("#s-table").innerHTML = `<table><thead><tr><th>Source</th><th>Publisher</th><th class="num">Data points</th><th>Read on</th></tr></thead><tbody>`
-    + [...D.sources].sort((a, b) => a.publisher.localeCompare(b.publisher)).map(s => `<tr><td><a href="${esc(s.url)}" target="_blank" rel="noopener">${esc(s.title)}</a></td><td>${esc(s.publisher)}</td><td class="num">${used(s.source_id)}</td><td>${esc(s.accessed ?? "")}</td></tr>`).join("")
+    + (list.length ? "" : `<tr><td class="empty-row" colspan="4">No source matches “${esc(state.sq)}”.</td></tr>`)
+    + list.map(s => `<tr><td><a href="${esc(s.url)}" target="_blank" rel="noopener">${esc(s.title)}</a></td><td>${esc(s.publisher)}</td><td class="num">${used(s.source_id)}</td><td>${esc(s.accessed ?? "")}</td></tr>`).join("")
     + "</tbody></table>";
 }
 
@@ -1048,10 +1077,15 @@ function wire() {
   $("#m-table").addEventListener("click", e => {
     const th = e.target.closest("th.sortable");
     if (th) setState({ msort: th.dataset.k, mdir: state.msort === th.dataset.k && state.mdir !== "asc" ? "asc" : "desc" });
+    if (e.target.id === "m-clear") setState({ mq: "", mline: "", mtier: "", myear: "", mcur: "" });
   });
   $("#m-table").addEventListener("change", e => {
     const id = e.target.dataset.id; if (!id) return;
-    if (e.target.checked) { if (selected.size >= 4) { e.target.checked = false; return; } selected.add(id); } else selected.delete(id);
+    if (e.target.checked) {
+      if (selected.size >= 4) { e.target.checked = false; $("#m-limit").textContent = "Compare holds four Macs. Untick one to add another."; return; }
+      selected.add(id);
+    } else selected.delete(id);
+    $("#m-limit").textContent = "";
     updateCompareBtn();
   });
   $("#m-compare").addEventListener("click", () => { state.ids = [...selected].join(","); setView("compare"); });
@@ -1071,6 +1105,8 @@ function wire() {
   const clearW = () => { for (const k of Object.keys(FACTORS)) delete state["w_" + k]; };
   let budgetTimer;
   const setBudget = el => { const x = Math.round(+el.value); if (el.value.trim() !== "" && Number.isFinite(x)) setState({ budget: String(Math.max(0, x)) }); };
+  let sourceTimer;
+  $("#s-q").addEventListener("input", e => { clearTimeout(sourceTimer); sourceTimer = setTimeout(() => setState({ sq: e.target.value }), 200); });
   $("#f-more-toggle").addEventListener("click", e => {
     const open = e.currentTarget.getAttribute("aria-expanded") !== "true";
     e.currentTarget.setAttribute("aria-expanded", open);
@@ -1103,6 +1139,7 @@ function wire() {
   $("#u-current").addEventListener("change", e => setState({ ucur: e.target.value }));
   $("#u-metric").addEventListener("change", e => setState({ um: e.target.value }));
   $("#u-scope").addEventListener("change", e => setState({ uscope: e.target.value }));
+  $("#u-samegen").addEventListener("change", e => setState({ usame: e.target.checked ? "1" : "" }));
   document.querySelectorAll("[data-usort]").forEach(b => b.addEventListener("click", () => setState({ usort: b.dataset.usort })));
   $("#u-overview").addEventListener("click", e => {
     const row = e.target.closest("[data-ujump]"), card = row && $(`#upg-${row.dataset.ujump}`);

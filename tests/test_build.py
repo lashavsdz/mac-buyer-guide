@@ -73,3 +73,9 @@ def test_stamp_assets_versions_and_is_idempotent(tmp_path):
     assert "styles.css?v=" in first and "app.js?v=old" not in first
     build.stamp_assets(tmp_path)
     assert (tmp_path / "index.html").read_text() == first
+
+
+def test_unused_source_warns(data, tmp_path, capsys):
+    append(data, "sources", "fx-unused,Nobody,Unused page,https://example.com/unused,2026-12-11")
+    assert run(data, tmp_path) == 0
+    assert "source fx-unused is not used" in capsys.readouterr().out

@@ -69,7 +69,7 @@ The `line` part of a `model_id` is `mba` for MacBook Air, `mbp` for MacBook Pro 
 | bluetooth | e.g. `5.0`, `5.3`, `6` |
 | hdmi | `none` / `2.0` / `2.1` |
 | sd_slot, magsafe, touch_id, has_fan | booleans |
-| last_macos | the last macOS it gets, or `current` if the current macOS still supports it; empty if not checked yet (shown as "Unknown") |
+| last_macos | the last macOS it gets, or `current` if the current macOS still supports it; empty if not checked yet (shown as "Unknown"). Checked against Apple's macOS 27 compatibility list (`apple-macos27-compat`, cited on the Sources page): every model is `current` |
 | apple_intelligence | boolean |
 
 ### variants.csv (one row per model × CPU/GPU bin, i.e. what you actually buy)

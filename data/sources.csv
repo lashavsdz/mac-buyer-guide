@@ -48,7 +48,6 @@ apple-spec-mbp14-2026-11,Apple Support,"MacBook Pro (14-inch PROLED XDR, M5 Pro 
 apple-spec-mbp16-2026-11,Apple Support,"MacBook Pro (16-inch PROLED XDR, M5 Pro or M5 Max) - Tech Specs",https://support.apple.com/en-us/148302,2026-12-11
 apple-spec-neo13-2026,Apple Support,MacBook Neo - Tech Specs,https://support.apple.com/en-us/126322,2026-12-11
 gb7-mac-benchmarks,Primate Labs (Geekbench Browser),"Geekbench 7 Mac Benchmark Chart (averages, ≥5 results per Mac)",https://browser.geekbench.com/mac-benchmarks,2026-12-11
-nbc-apple-chips,Notebookcheck,Apple chip benchmark and spec pages (index: M6 page),https://www.notebookcheck.net/Apple-M6-Processor-Benchmarks-and-Specs.1400249.0.html,2026-12-11
 llama-cpp-4167,llama.cpp community,Performance of llama.cpp on Apple Silicon M-series (discussion 4167),https://github.com/ggml-org/llama.cpp/discussions/4167,2026-12-11
 nbc-m1-max-cpu,Notebookcheck,Apple M1 Max Processor - Benchmarks and Specs,https://www.notebookcheck.net/Apple-M1-Max-Processor-Benchmarks-and-Specs.579971.0.html,2026-12-11
 nbc-m1-max-gpu,Notebookcheck,Apple M1 Max 32-Core GPU - Benchmarks and Specs,https://www.notebookcheck.net/Apple-M1-Max-32-Core-GPU-Benchmarks-and-Specs.579797.0.html,2026-12-11
@@ -264,3 +263,6 @@ nbc-m1-ultra-cpu,Notebookcheck,Apple M1 Ultra Processor - Benchmarks and Specs,h
 nbc-m2-ultra-cpu,Notebookcheck,Apple M2 Ultra Processor - Benchmarks and Specs,https://www.notebookcheck.net/Apple-M2-Ultra-Processor-Benchmarks-and-Specs.1429008.0.html,2026-12-11
 nbc-m3-ultra-gb-debut,Notebookcheck,Apple M3 Ultra makes Geekbench debut alongside new Mac Studio,https://www.notebookcheck.net/Apple-M3-Ultra-makes-Geekbench-debut-alongside-new-Mac-Studio.975176.0.html,2026-12-11
 digitaltrends-m4-vs-m3,Digital Trends,"Apple M4 vs. M3 (on Neural Engine TOPS, citing Tom's Hardware)",https://www.digitaltrends.com/computing/apple-m4-vs-m3/,2026-12-11
+apple-macos27-compat,Apple Support,macOS 27 Golden Gate is compatible with these computers,https://support.apple.com/127255,2026-12-11
+everymac-mbp14-2023-m2max-38c,EveryMac.com,"MacBook Pro ""M2 Max"" 12 CPU/38 GPU 14"" Specs (2023, BTO)",https://everymac.com/systems/apple/macbook_pro/specs/macbook-pro-m2-max-12-core-cpu-38-core-gpu-14-2023-specs.html,2026-12-11
+everymac-mbp16-2023-m2max-30c,EveryMac.com,"MacBook Pro ""M2 Max"" 12 CPU/30 GPU 16"" Specs (2023, BTO)",https://everymac.com/systems/apple/macbook_pro/specs/macbook-pro-m2-max-12-core-cpu-30-core-gpu-16-2023-specs.html,2026-12-11

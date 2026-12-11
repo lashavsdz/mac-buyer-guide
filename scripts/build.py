@@ -493,6 +493,13 @@ def main(data_dir: Path = DATA, out: Path = OUT) -> int:
     for m in sorted(llms - quanted):
         warnings.append(f"llm {m} has no quant sizes")
 
+    # A source counts as used if a row cites it or the site code links it (e.g. a chart footnote).
+    used = {getattr(r, "source_id", None) for name, rows in d.items() if name != "sources" for r in rows}
+    app_text = "".join((out.parent / f).read_text(encoding="utf-8") for f in ("app.js", "index.html") if (out.parent / f).exists())
+    for s in sorted(sources - used):
+        if f'"{s}"' not in app_text:
+            warnings.append(f"source {s} is not used by any row or the site")
+
     for w in warnings:
         print(f"WARN  {w}")
     if errors:

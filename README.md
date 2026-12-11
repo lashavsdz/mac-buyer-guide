@@ -17,13 +17,13 @@ It goes beyond CPU benchmarks:
 Views:
 - **Find my Mac**: budget, use case and must-haves give a ranked list, with weights you can adjust and a plain-language "why" and "watch out" for each pick. Each metric is scaled from the weakest MacBook to the best. On phones the secondary filters fold away, and when nothing fits it names the cheapest match.
 - **Chips**: one row per generation with chip tiles and a dot per tier, or a ranked chart, for any metric. Headline numbers (fastest chip, newest vs previous and vs M1) sit above it. You can use a log scale and show desktop Ultras for context.
-- **All models**: sortable, filterable table of every model × chip configuration.
+- **All models**: sortable, filterable table of every model × chip configuration; tick up to four to compare.
 - **Compare**: 2–4 configurations side by side. The best value in each row is highlighted.
-- **Upgrade from…**: how much faster each newer MacBook is than the one you own. Macs with the same chip and result share one row that lists every body with its cheapest price; sort by gain, gain per $1,000 or price. An overview strip above the rows shows every result at once and jumps to its row.
+- **Upgrade from…**: how much faster each newer MacBook is than the one you own. Macs with the same chip and result share one row that lists every body with its cheapest price; sort by gain, gain per $1,000 or price. Metrics with no data for your Mac are greyed out, and you can include other chips of your own generation.An overview strip above the rows shows every result at once and jumps to its row.
 - **Local AI**: which open-weights LLMs a Mac and RAM option can run, measured or predicted tokens/second against an intelligence index, and which Macs can hold a given model (with the base price marked "+ RAM upgrade" where more memory is needed).
-- **Timeline** and **Sources & method**.
+- **Timeline** (each model links to Compare) and **Sources & method** (searchable source list).
 
-Every number links to a public source and the date it was read. URL hashes make every view shareable.
+Every number links to a public source and the date it was read. URL hashes make every view shareable; a link carries only the current tab's settings. `build.py` warns about sources no row or page links to.
 
 ## Layout
 
