@@ -1,7 +1,14 @@
 image_id,file,applies_to,alt,fit,author,license,license_url,source_id
-air-m1,img/air-m1.jpg,mba13-2020,"MacBook Air with M1, lid open",cover,Padgriffin,CC BY-SA 4.0,https://creativecommons.org/licenses/by-sa/4.0,commons-air-m1
-air-flat,img/air-flat.jpg,mba13-2022;mba15-2023;mba13-2024;mba15-2024;mba13-2025;mba15-2025;mba13-2026;mba15-2026,"MacBook Air in Midnight, lid closed, seen from above",cover,KKPCW（Kyu3）,CC BY-SA 4.0,https://creativecommons.org/licenses/by-sa/4.0,commons-air-flat
-pro13,img/pro13.jpg,mbp13-2020;mbp13-2022,"13-inch MacBook Pro with M1, lid open",cover,Yagya Parihar,CC BY-SA 4.0,https://creativecommons.org/licenses/by-sa/4.0,commons-pro13
-pro14-16,img/pro14-16.jpg,mbp14-2021;mbp16-2021;mbp14-2023-01;mbp16-2023-01;mbp14-2023-11;mbp16-2023-11;mbp14-2024;mbp16-2024;mbp14-2025;mbp14-2026-03;mbp16-2026-03;mbp14-2026-10,16-inch MacBook Pro in Silver on a store table,cover,AzureSaturn,CC0,https://creativecommons.org/publicdomain/zero/1.0/deed.en,commons-pro14-16
-pro-oled,img/pro-oled.jpg,mbp14-2026-11;mbp16-2026-11,"14-inch MacBook Pro PROLED XDR in Silver, screen off",cover,EvanTech10,CC BY-SA 4.0,https://creativecommons.org/licenses/by-sa/4.0,commons-pro-oled
-neo,img/neo.png,neo13-2026,MacBook Neo in Citrus,contain,RickyCourtney,CC BY-SA 4.0,https://creativecommons.org/licenses/by-sa/4.0,commons-neo
+apple-air-m1,img/apple-air-m1.jpg,mba13-2020,"MacBook Air 13-inch with M1 in Silver, front view",contain,Apple Inc.,© Apple Inc.,,apple-compare-mac
+apple-air-13,img/apple-air-13.jpg,mba13-2022;mba13-2024;mba13-2025,"13-inch MacBook Air (M2 to M4 design) in Silver, front view",contain,Apple Inc.,© Apple Inc.,,apple-compare-mac
+apple-air-15,img/apple-air-15.jpg,mba15-2023;mba15-2024;mba15-2025,"15-inch MacBook Air (M2 to M4 design) in Silver, front view",contain,Apple Inc.,© Apple Inc.,,apple-compare-mac
+apple-air-m5-13,img/apple-air-m5-13.jpg,mba13-2026,"13-inch MacBook Air with M5 in Silver, front view",contain,Apple Inc.,© Apple Inc.,,apple-compare-mac
+apple-air-m5-15,img/apple-air-m5-15.jpg,mba15-2026,"15-inch MacBook Air with M5 in Silver, front view",contain,Apple Inc.,© Apple Inc.,,apple-compare-mac
+apple-pro-13,img/apple-pro-13.jpg,mbp13-2020;mbp13-2022,"13-inch MacBook Pro (M1, M2) in Silver, front view",contain,Apple Inc.,© Apple Inc.,,apple-compare-mac
+apple-pro-14,img/apple-pro-14.jpg,mbp14-2021;mbp14-2023-01;mbp14-2023-11;mbp14-2024,"14-inch MacBook Pro (2021 to 2024 design) in Silver, front view",contain,Apple Inc.,© Apple Inc.,,apple-compare-mac
+apple-pro-16,img/apple-pro-16.jpg,mbp16-2021;mbp16-2023-01;mbp16-2023-11;mbp16-2024,"16-inch MacBook Pro (2021 to 2024 design) in Silver, front view",contain,Apple Inc.,© Apple Inc.,,apple-compare-mac
+apple-pro-m5-14,img/apple-pro-m5-14.jpg,mbp14-2025;mbp14-2026-03;mbp14-2026-10,"14-inch MacBook Pro (M5, M6) in Silver, front view",contain,Apple Inc.,© Apple Inc.,,apple-compare-mac
+apple-pro-m5-16,img/apple-pro-m5-16.jpg,mbp16-2026-03,"16-inch MacBook Pro (M5 Pro, M5 Max) in Silver, front view",contain,Apple Inc.,© Apple Inc.,,apple-compare-mac
+apple-proled-14,img/apple-proled-14.jpg,mbp14-2026-11,"14-inch MacBook Pro PROLED XDR in Silver, front view",contain,Apple Inc.,© Apple Inc.,,apple-compare-mac
+apple-proled-16,img/apple-proled-16.jpg,mbp16-2026-11,"16-inch MacBook Pro PROLED XDR in Silver, front view",contain,Apple Inc.,© Apple Inc.,,apple-compare-mac
+apple-neo,img/apple-neo.jpg,neo13-2026,"MacBook Neo in Silver, front view",contain,Apple Inc.,© Apple Inc.,,apple-compare-mac

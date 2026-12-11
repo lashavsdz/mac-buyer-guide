@@ -205,7 +205,7 @@ function chipTile(chip, cls = "") {
 function photo(m, cls = "") {
   const im = m && imageByModel[m.model_id];
   if (!im) return `<span class="photo ${cls} none" aria-hidden="true"></span>`;
-  return `<img class="photo ${cls} ${im.fit}" src="${esc(im.file)}" alt="${esc(im.alt)}" width="160" height="120" loading="lazy" decoding="async">`;
+  return `<img class="photo ${cls} ${im.fit}" src="${esc(im.file)}" alt="${esc(im.alt)}" width="160" height="${im.fit === "contain" ? 100 : 120}" loading="lazy" decoding="async">`;
 }
 const gainTxt = r => r >= 2 ? `${(Math.round(r * 10) / 10).toFixed(1)}×` : `${r >= 1 ? "+" : "−"}${Math.abs(Math.round((r - 1) * 100))}%`;
 const ssdLabel = gb => gb >= 1024 ? `${gb / 1024} TB` : `${gb} GB`;
@@ -693,7 +693,7 @@ function renderTimeline() {
 function renderSources() {
   const usedFor = im => im.applies_to.split(";").map(id => models[id]?.name ?? id);
   $("#img-table").innerHTML = `<table><thead><tr><th>Photo</th><th>Used for</th><th>Author</th><th>Licence</th></tr></thead><tbody>`
-    + (D.images ?? []).map(im => `<tr><td><a href="${esc(sourcesById[im.source_id]?.url)}" target="_blank" rel="noopener">${photo({ model_id: im.applies_to.split(";")[0] }, "sm")}</a></td><td class="small">${usedFor(im).map(esc).join("<br>")}</td><td>${esc(im.author)}</td><td><a href="${esc(im.license_url)}" target="_blank" rel="noopener">${esc(im.license)}</a></td></tr>`).join("")
+    + (D.images ?? []).map(im => `<tr><td><a href="${esc(sourcesById[im.source_id]?.url)}" target="_blank" rel="noopener">${photo({ model_id: im.applies_to.split(";")[0] }, "sm")}</a></td><td class="small">${usedFor(im).map(esc).join("<br>")}</td><td>${esc(im.author)}</td><td>${im.license_url ? `<a href="${esc(im.license_url)}" target="_blank" rel="noopener">${esc(im.license)}</a>` : esc(im.license)}</td></tr>`).join("")
     + "</tbody></table>";
   const used = id => ["chips", "chip_bins", "models", "variants", "benchmarks", "prices", "gotchas", "images"].reduce((n, k) => n + D[k].filter(r => r.source_id === id).length, 0);
   $("#s-table").innerHTML = `<table><thead><tr><th>Source</th><th>Publisher</th><th class="num">Data points</th><th>Read on</th></tr></thead><tbody>`

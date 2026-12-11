@@ -131,16 +131,16 @@ Metrics, with their subject type and unit:
 | title | short title |
 | text | one or two plain sentences |
 
-### images.csv (product photos, one per design family)
+### images.csv (product images, one per Apple render)
 | column | meaning |
 |---|---|
-| image_id | short id, e.g. `air-flat` |
+| image_id | short id, e.g. `apple-air-13` |
 | file | path under `site/`, `img/<name>.jpg\|png\|webp` (the build checks the file exists) |
 | applies_to | `;`-separated `model_id`s. Each model has at most one image; the build warns about models with none |
 | alt | alt text describing what the photo actually shows |
-| fit | `cover` for photos with a background, `contain` for cut-outs |
-| author, license, license_url | credit shown on the Sources page. `license` must be CC0, Public domain, CC BY x.y or CC BY-SA x.y |
-| source_id | the Commons file page in `sources.csv` |
+| fit | `contain` for renders on white (shown on a white tile in both themes), `cover` for photos with their own background |
+| author, license, license_url | credit shown on the Sources page. `license` is `© Apple Inc.` (license_url empty) or an open licence: CC0, Public domain, CC BY x.y, CC BY-SA x.y (license_url required) |
+| source_id | the page the image comes from, in `sources.csv` (`apple-compare-mac` for Apple renders) |
 
-Photos come from Wikimedia Commons, resized to 320 px wide. Never use Apple's own product images: they are not licensed for reuse.
+Images are Apple's silver front-view renders from the background images on `apple.com/mac/compare/` (`/v/mac/compare/…/images/overview/compare_macbook_*_silver__*_large_2x.jpg`), resized to 320 px wide. Lasha decided on 2026-12-11 to use them despite the takedown risk; they are credited "© Apple Inc." with a not-affiliated note. Where Apple reuses one render for several models (M2 to M4 Air, 2021 to 2024 Pro 14/16, M5 and M6 Pro 14), one row covers them all.
 

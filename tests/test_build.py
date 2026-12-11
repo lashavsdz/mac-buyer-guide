@@ -46,6 +46,7 @@ def test_valid_fixture_builds(data, tmp_path, capsys):
     ("images", "x,img/x.jpg,mba99-2020,Alt,cover,A,CC BY-SA 4.0,https://x.org,fx-src", "unknown model_id"),
     ("images", "y,img/y.jpg,mba13-2020,Alt,cover,A,All rights reserved,https://x.org,fx-src", "not CC0"),
     ("images", "z,img/z.jpg,mba13-2020,Alt,cover,A,CC0,https://x.org,fx-src", "already has an image"),
+    ("images", "w,img/w.jpg,mba13-2020,Alt,cover,A,CC BY 4.0,,fx-src", "license_url is required"),
 ])
 def test_rejects_bad_rows(data, tmp_path, capsys, name, line, needle):
     append(data, name, line)

@@ -276,7 +276,9 @@ table.compare tr.group:hover { background: none; }
 .chip-tile.sm small { font-size: .5rem; margin-top: 2px; letter-spacing: .04em; }
 .chip-tile.sm::after { height: 2px; }
 .photo { display: block; width: 128px; height: auto; aspect-ratio: 4 / 3; object-fit: cover; border-radius: 10px; background: var(--surface-2); flex: none; }
-.photo.contain { object-fit: contain; padding: 4px; }
+/* Apple renders sit on white, so contained photos get a white tile in both themes */
+.photo.contain { object-fit: contain; aspect-ratio: 16 / 10; padding: 4px 6px; background: #fff; }
+:root[data-theme="dark"] .photo.contain { box-shadow: inset 0 0 0 1px rgb(255 255 255 / .06); }
 .photo.none { background: var(--surface-2); }
 .photo.sm { width: 64px; border-radius: 8px; }
 

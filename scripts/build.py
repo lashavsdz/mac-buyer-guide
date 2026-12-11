@@ -253,7 +253,7 @@ class Image(Row):
     fit: Literal["cover", "contain"]
     author: str
     license: str
-    license_url: str
+    license_url: str | None = None
     source_id: str
 
     @field_validator("file")
@@ -266,10 +266,16 @@ class Image(Row):
     @field_validator("license")
     @classmethod
     def _license(cls, v):
-        # Only licences that allow reuse on a public site with attribution.
-        if not re.fullmatch(r"CC0|Public domain|CC BY(-SA)? \d\.\d", v):
-            raise ValueError(f"license {v!r} is not CC0, public domain, CC BY or CC BY-SA")
+        # Open licences, or Apple's own product renders (Lasha's decision 2026-12-11, credited as such).
+        if not re.fullmatch(r"CC0|Public domain|CC BY(-SA)? \d\.\d|© Apple Inc\.", v):
+            raise ValueError(f"license {v!r} is not CC0, public domain, CC BY, CC BY-SA or © Apple Inc.")
         return v
+
+    @model_validator(mode="after")
+    def _license_url(self):
+        if self.license != "© Apple Inc." and not self.license_url:
+            raise ValueError("license_url is required for an open licence")
+        return self
 
 
 FILES: dict[str, type[Row]] = {

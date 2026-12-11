@@ -29,7 +29,7 @@ Every number links to a public source and the date it was read. URL hashes make 
 ```
 data/*.csv          source of truth (schema: docs/schema.md)
 scripts/build.py    validates the CSVs → site/data.json (fails on bad ids, missing sources, wrong units)
-site/               static site: index.html, app.js, styles.css (vanilla JS + ECharts from CDN, Geist fonts from Google Fonts), img/ (Commons photos)
+site/               static site: index.html, app.js, styles.css (vanilla JS + ECharts from CDN, Geist fonts from Google Fonts), img/ (Apple product renders, © Apple Inc., credited on the Sources page)
 tests/              validator tests with a small fixture dataset
 docs/               schema, research notes
 ```
