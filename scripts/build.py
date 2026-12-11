@@ -98,6 +98,7 @@ class Chip(Row):
     mesh_shading: Optional[bool] = None
     av1_decode: Optional[bool] = None
     prores_engines: Optional[int] = None
+    gpu_neural_accel: Optional[bool] = None
     source_id: str
 
     @field_validator("chip_id")

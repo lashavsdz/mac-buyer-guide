@@ -292,6 +292,10 @@ a.t-link:hover strong, a.t-link:focus-visible strong { text-decoration: underlin
 .chip-tile.sm b { font-size: .75rem; }
 .chip-tile.sm small { font-size: .5rem; margin-top: 2px; letter-spacing: .04em; }
 .chip-tile.sm::after { height: 2px; }
+.chip-tile .na-mark { position: absolute; top: 5px; right: 5px; width: 8px; height: 8px; fill: currentColor; }
+.chip-tile.sm .na-mark { top: 3px; right: 3px; width: 6px; height: 6px; }
+.na-key { width: 10px; height: 10px; fill: var(--ink-2); flex: none; }
+.ai-wait { font-size: .8125rem; color: var(--ink-2); }
 .photo { display: block; width: 128px; height: auto; aspect-ratio: 4 / 3; object-fit: cover; border-radius: 10px; background: var(--surface-2); flex: none; }
 /* Apple renders sit on white, so contained photos get a white tile in both themes */
 .photo.contain { object-fit: contain; aspect-ratio: 16 / 10; padding: 4px 6px; background: #fff; }
@@ -385,6 +389,7 @@ footer { max-width: 1320px; margin: 0 auto; padding: var(--sp-4) var(--sp-5) var
   .tile-grid .chip-tile { width: 40px; height: 40px; border-radius: 9px; }
   .tile-grid .chip-tile b { font-size: .875rem; }
   .tile-grid .chip-tile small { font-size: .5rem; }
+  .tile-grid .chip-tile .na-mark { top: 4px; right: 4px; width: 6px; height: 6px; }
   #cmp-table tbody th, #cmp-table tbody td:first-child { position: sticky; left: 0; z-index: 1; background: var(--surface); min-width: 108px; max-width: 120px; font-size: .8125rem; }
 }
 @media (max-width: 480px) {

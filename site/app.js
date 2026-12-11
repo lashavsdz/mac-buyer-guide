@@ -203,11 +203,14 @@ function gotchaHtml(g, compact = false) {
   return `<div class="gotcha ${g.severity}">${icon}<span><strong>${esc(g.title)}.</strong> ${esc(g.text)}${src}</span></div>`;
 }
 // Chip tile: family name with the tier underneath and a tier-coloured base strip.
+// Four-point star on chips whose GPU cores carry Neural Accelerators (M5 and later).
+const NA_MARK = `<svg class="na-mark" viewBox="0 0 10 10" aria-hidden="true"><path d="M5 0 6.1 3.9 10 5 6.1 6.1 5 10 3.9 6.1 0 5 3.9 3.9Z"/></svg>`;
 function chipTile(chip, cls = "") {
   if (!chip) return "";
   const [fam, ...rest] = chip.name.split(" ");
   const tier = rest.join(" ");
-  return `<span class="chip-tile ${cls}" style="--tc:var(${TIER[chip.tier]?.color ?? "--ink-2"})" title="${esc(chip.name)}"><b>${esc(fam)}</b>${tier ? `<small>${esc(tier)}</small>` : ""}</span>`;
+  const na = chip.gpu_neural_accel;
+  return `<span class="chip-tile ${cls}" style="--tc:var(${TIER[chip.tier]?.color ?? "--ink-2"})" title="${esc(chip.name)}${na ? " · GPU Neural Accelerators" : ""}"><b>${esc(fam)}</b>${tier ? `<small>${esc(tier)}</small>` : ""}${na ? NA_MARK : ""}</span>`;
 }
 function photo(m, cls = "") {
   const im = m && imageByModel[m.model_id];
@@ -227,7 +230,7 @@ function readHash() {
 const VIEW_KEYS = {
   find: /^(budget|market|use|size|ram|disp|fan|sup|fsort|w_.+)$/, chips: /^c(m|mode|zero|log|ultra)$/,
   models: /^m(q|line|tier|year|cur|sort|dir)$/, compare: /^ids$/, upgrade: /^u(cur|m|scope|sort|same)$/,
-  ai: /^ai(v|r|q|ctx|l|scope)$/, timeline: /^$/, sources: /^sq$/,
+  ai: /^ai(v|r|q|ctx|l|scope|p)$/, timeline: /^$/, sources: /^sq$/,
 };
 function writeHash(push = false) {
   const p = new URLSearchParams(), keep = VIEW_KEYS[state.view];
@@ -316,7 +319,8 @@ function renderChips() {
 
   $("#c-legend").innerHTML = tiers.map(t => `<span class="key"><span class="swatch" style="background:var(${TIER[t].color})"></span>${TIER[t].label}</span>`).join("")
     + `<span class="key"><span class="swatch hollow"></span>Estimate</span>`
-    + (chips["a18-pro"] ? `<span class="key"><span class="swatch line"></span>MacBook Neo (A18 Pro)</span>` : "");
+    + (chips["a18-pro"] ? `<span class="key"><span class="swatch line"></span>MacBook Neo (A18 Pro)</span>` : "")
+    + (Object.values(chips).some(x => x.gpu_neural_accel) ? `<span class="key">${NA_MARK.replace('class="na-mark"', 'class="na-key"')}GPU Neural Accelerators</span>` : "");
 
   const c = chart("c-chart");
   c.clear();
@@ -512,6 +516,7 @@ const CMP_ROWS = [
   ["Blender 5.3 GPU (samples/min)", v => v.m.blender_median?.value, { best: "max" }],
   ["LLM generation (tok/s)", v => v.m.llama_tg128?.value, { best: "max" }],
   ["Memory bandwidth (GB/s)", v => binBw(v.bin?.chip_key), { best: "max" }],
+  ["GPU Neural Accelerators", v => v.chip?.gpu_neural_accel == null ? null : v.chip.gpu_neural_accel ? "Yes" : "No"],
   ["CPU / GPU cores", v => `${v.bin.cpu_cores} / ${v.bin.gpu_cores}`],
   ["Sustained (10-min loop, %)", v => v.m.sustained_pct?.value, { best: "max" }],
   ["Battery & thermals"],
@@ -796,9 +801,44 @@ const AI_QUANTS = {
   mlx4: { label: "4-bit MLX", format: "mlx", pick: q => /^4.?bit/i.test(q.quant) ? 3 : /mxfp4/i.test(q.quant) ? 2 : 0, bits: 4 },
 };
 const AI_CTX = { 8: "8k tokens", 32: "32k tokens" };
+const AI_PROMPT = { 2: "2k tokens", 8: "8k tokens", 32: "32k tokens" };
 const USABLE_TPS = 10;
-let kByBin = null, kMedian = null;
+let kByBin = null, kMedian = null, ppByBin = null, ppArch = null;
+// Reading the prompt is compute-bound: tok/s ≈ chip compute ÷ active parameters. Chip compute is llama.cpp's
+// Llama 7B pp512 result × 6.74B parameters; a bin without it borrows a sibling bin of the same chip, scaled by GPU cores.
+// The raw estimate runs fast for MoE models and slow for dense ones, so a per-architecture factor is fitted on the
+// measured pp_tps rows.
+const LLAMA7B_PARAMS_B = 6.74;
+const activeParams = llm => llm.arch === "moe" && llm.params_active_b ? llm.params_active_b : llm.params_total_b;
+function chipPP(chipKey) {
+  const own = chipScore(chipKey, "llama_pp512");
+  if (own) return own.value;
+  const b = D.chip_bins.find(x => x.chip_key === chipKey);
+  const sib = b && D.chip_bins.filter(x => x.chip_id === b.chip_id && x.chip_key !== chipKey && chipScore(x.chip_key, "llama_pp512"))
+    .sort((x, y) => Math.abs(x.gpu_cores - b.gpu_cores) - Math.abs(y.gpu_cores - b.gpu_cores))[0];
+  return sib ? chipScore(sib.chip_key, "llama_pp512").value * b.gpu_cores / sib.gpu_cores : null;
+}
+function rawPP(chipKey, llm) {
+  const c = ppByBin[chipKey];
+  return c && activeParams(llm) ? c * LLAMA7B_PARAMS_B / activeParams(llm) : null;
+}
+function predictPP(chipKey, llm) {
+  const r = rawPP(chipKey, llm);
+  return r ? r / (ppArch[llm.arch] ?? 1) : null;
+}
+function calibratePP() {
+  ppByBin = {};
+  for (const b of D.chip_bins) { const c = chipPP(b.chip_key); if (c) ppByBin[b.chip_key] = c; }
+  const ratios = {};
+  for (const r of D.llm_speed ?? []) {
+    const llm = (D.llm_models ?? []).find(m => m.llm_id === r.llm_id);
+    const p = llm && r.pp_tps ? rawPP(r.chip_key, llm) : null;
+    if (p) (ratios[llm.arch] ??= []).push(p / r.pp_tps);
+  }
+  ppArch = Object.fromEntries(Object.entries(ratios).map(([a, v]) => [a, median(v)]));
+}
 function calibrateAI() {
+  calibratePP();
   kByBin = {};
   for (const b of D.chip_bins) {
     const s = chipScore(b.chip_key, "llama_tg128"), bw = binBw(b.chip_key);
@@ -832,12 +872,29 @@ function measuredTps(chipKey, llmId, qk) {
     && q.pick({ quant: r.quant }) && (q.format === "mlx" ? r.runtime === "mlx" : r.runtime !== "mlx"));
   return rows.length ? { tps: median(rows.map(r => r.tg_tps)), rows } : null;
 }
+function measuredPP(chipKey, llmId, qk) {
+  const q = AI_QUANTS[qk];
+  const rows = (D.llm_speed ?? []).filter(r => r.chip_key === chipKey && r.llm_id === llmId && r.pp_tps != null
+    && q.pick({ quant: r.quant }) && (q.format === "mlx" ? r.runtime === "mlx" : r.runtime !== "mlx"));
+  return rows.length ? median(rows.map(r => r.pp_tps)) : null;
+}
+// Seconds before the first word of the answer: prompt tokens ÷ prompt-reading speed.
+function ttft(chipKey, llm, qk, promptK) {
+  const m = measuredPP(chipKey, llm.llm_id, qk);
+  const pp = m ?? predictPP(chipKey, llm);
+  return pp ? { s: promptK * 1000 / pp, measured: m != null } : null;
+}
+const secTxt = s => s < 10 ? `${(Math.round(s * 10) / 10).toFixed(1)} s` : s < 120 ? `${Math.round(s)} s` : `${(Math.round(s / 6) / 10).toFixed(1)} min`;
+function ttftHtml(w) {
+  if (!w) return fmt(null);
+  return w.measured ? `<strong>${secTxt(w.s)}</strong>` : `<span class="est" title="Predicted from the chip's prompt-reading speed">${secTxt(w.s)}</span>`;
+}
 function aaIndex(llmId) {
   const v = (D.llm_scores ?? []).filter(r => r.llm_id === llmId && r.metric === "aa_index").map(r => r.value);
   return v.length ? median(v) : null;
 }
 // One row per LLM for a given Mac: does it fit, and how fast.
-function aiRows(v, ram, qk, ctx) {
+function aiRows(v, ram, qk, ctx, promptK = 8) {
   const use = usableGB(ram);
   return (D.llm_models ?? []).map(llm => {
     const q = quantFor(llm.llm_id, qk);
@@ -846,7 +903,7 @@ function aiRows(v, ram, qk, ctx) {
     const fit = need == null ? "unknown" : need <= use ? "fits" : need <= ram * 0.9 ? "tight" : "no";
     const meas = size != null ? measuredTps(v.chip_key, llm.llm_id, qk) : null;
     const tps = meas ? meas.tps : size != null ? predictTps(v.chip_key, llm, size) : null;
-    return { llm, q, size, need, fit, tps, measured: !!meas, aa: aaIndex(llm.llm_id) };
+    return { llm, q, size, need, fit, tps, measured: !!meas, aa: aaIndex(llm.llm_id), wait: ttft(v.chip_key, llm, qk, promptK) };
   });
 }
 // How well the prediction matches every measured row (shown in the method note).
@@ -858,6 +915,15 @@ function aiValidation() {
     if (!llm || !q || r.tg_tps == null) continue;
     const p = predictTps(r.chip_key, llm, q.size_gb);
     if (p) errs.push(Math.abs(p / r.tg_tps - 1));
+  }
+  return errs.length ? { n: errs.length, mape: median(errs) * 100 } : null;
+}
+function ppValidation() {
+  const errs = [];
+  for (const r of D.llm_speed ?? []) {
+    const llm = (D.llm_models ?? []).find(m => m.llm_id === r.llm_id);
+    const p = llm && r.pp_tps ? predictPP(r.chip_key, llm) : null;
+    if (p) errs.push(Math.abs(p / r.pp_tps - 1));
   }
   return errs.length ? { n: errs.length, mape: median(errs) * 100 } : null;
 }
@@ -912,10 +978,13 @@ function renderAI() {
   const v = variantById[vid];
   const ram = v.ramOpts.includes(+state.air) ? +state.air : v.base_ram_gb;
   const qk = AI_QUANTS[state.aiq] ? state.aiq : "q4", ctx = AI_CTX[state.aictx] ? +state.aictx : 8;
+  const pk = Math.min(AI_PROMPT[state.aip] ? +state.aip : 8, ctx);
   $("#ai-mac").value = vid; $("#ai-quant").value = qk; $("#ai-ctx").value = String(ctx);
+  for (const o of $("#ai-prompt").options) o.disabled = +o.value > ctx;
+  $("#ai-prompt").value = String(pk);
   $("#ai-ram").innerHTML = v.ramOpts.map(r => `<option value="${r}" ${r === ram ? "selected" : ""}>${r} GB${r === v.base_ram_gb ? " (base)" : ""}</option>`).join("");
 
-  const rows = aiRows(v, ram, qk, ctx);
+  const rows = aiRows(v, ram, qk, ctx, pk);
   const ok = rows.filter(r => r.fit === "fits");
   const usable = ok.filter(r => r.tps != null && r.tps >= USABLE_TPS);
   const bestSmart = [...usable].filter(r => r.aa != null).sort((a, b) => b.aa - a.aa)[0];
@@ -962,8 +1031,8 @@ function renderAI() {
 
   const order = { fits: 0, tight: 1, no: 2, unknown: 3 };
   const sorted = [...rows].sort((a, b) => order[a.fit] - order[b.fit] || (b.aa ?? -1) - (a.aa ?? -1) || (b.tps ?? 0) - (a.tps ?? 0));
-  $("#ai-table").innerHTML = `<table><thead><tr><th>Model</th><th class="num">Parameters</th><th>Quant</th><th class="num">File GB</th><th>On this Mac</th><th class="num">tok/s</th><th class="num">Intelligence index</th><th>Released</th></tr></thead><tbody>`
-    + sorted.map(r => `<tr class="${r.fit}"><td>${esc(r.llm.name)}</td><td class="num">${nf.format(r.llm.params_total_b)}B${r.llm.arch === "moe" ? ` <span class="muted">(${nf.format(r.llm.params_active_b)}B active)</span>` : ""}</td><td>${r.q ? esc(r.q.quant) : fmt(null)}</td><td class="num">${r.size != null ? nf.format(r.size) : fmt(null)}</td><td>${fitHtml(r.fit)}</td><td class="num">${r.fit === "no" ? fmt(null) : tpsHtml(r)}</td><td class="num">${r.aa != null ? nf.format(r.aa) : fmt(null)}</td><td>${esc(r.llm.released ?? "")}</td></tr>`).join("")
+  $("#ai-table").innerHTML = `<table><thead><tr><th>Model</th><th class="num">Parameters</th><th>Quant</th><th class="num">File GB</th><th>On this Mac</th><th class="num">tok/s</th><th class="num">First word, ${pk}k prompt</th><th class="num">Intelligence index</th><th>Released</th></tr></thead><tbody>`
+    + sorted.map(r => `<tr class="${r.fit}"><td>${esc(r.llm.name)}</td><td class="num">${nf.format(r.llm.params_total_b)}B${r.llm.arch === "moe" ? ` <span class="muted">(${nf.format(r.llm.params_active_b)}B active)</span>` : ""}</td><td>${r.q ? esc(r.q.quant) : fmt(null)}</td><td class="num">${r.size != null ? nf.format(r.size) : fmt(null)}</td><td>${fitHtml(r.fit)}</td><td class="num">${r.fit === "no" ? fmt(null) : tpsHtml(r)}</td><td class="num">${r.fit === "no" ? fmt(null) : ttftHtml(r.wait)}</td><td class="num">${r.aa != null ? nf.format(r.aa) : fmt(null)}</td><td>${esc(r.llm.released ?? "")}</td></tr>`).join("")
     + "</tbody></table>";
 
   // Which Mac for a chosen model.
@@ -985,7 +1054,7 @@ function renderAI() {
       const meas = measuredTps(mv.chip_key, lid, qk);
       const tps = meas ? meas.tps : predictTps(mv.chip_key, llm, q.size_gb);
       const pr = priceFor(mv, "any");
-      macs.push({ mv, r, tps, measured: !!meas, pr });
+      macs.push({ mv, r, tps, measured: !!meas, pr, wait: ttft(mv.chip_key, llm, qk, pk) });
     }
     macs.sort((a, b) => (b.tps ?? 0) - (a.tps ?? 0));
   }
@@ -996,7 +1065,7 @@ function renderAI() {
   const groups = new Map();
   for (const m of macs) {
     const key = `${m.mv.chip_key}|${m.r}|${m.tps == null ? "" : m.tps.toFixed(1)}`;
-    if (!groups.has(key)) groups.set(key, { chip: m.mv.chip, bin: m.mv.bin, tier: m.mv.tier, r: m.r, tps: m.tps, measured: m.measured, bodies: [] });
+    if (!groups.has(key)) groups.set(key, { chip: m.mv.chip, bin: m.mv.bin, tier: m.mv.tier, r: m.r, tps: m.tps, measured: m.measured, wait: m.wait, bodies: [] });
     groups.get(key).bodies.push(m);
   }
   const rowsG = [...groups.values()];
@@ -1005,19 +1074,19 @@ function renderAI() {
   $("#ai-macs-groups").innerHTML = rowsG.map(g => {
     const slow = g.tps != null && g.tps < USABLE_TPS;
     return `<article class="upg-row ai-group">
-      <div class="upg-head">${chipTile(g.chip, "sm")}<div class="upg-name"><strong>${esc(g.chip.name)}</strong><span class="muted">${g.bin.cpu_cores}-core CPU · ${g.bin.gpu_cores}-core GPU · needs ${g.r} GB</span></div>
+      <div class="upg-head">${chipTile(g.chip, "sm")}<div class="upg-name"><strong>${esc(g.chip.name)}</strong><span class="muted">${g.bin.cpu_cores}-core CPU · ${g.bin.gpu_cores}-core GPU · needs ${g.r} GB</span>${g.wait ? `<span class="ai-wait">First word after ~${secTxt(g.wait.s)} for ${pk === 8 ? "an" : "a"} ${pk}k-token prompt (${g.wait.measured ? "measured" : "predicted"})${g.chip.gpu_neural_accel ? " · GPU Neural Accelerators" : ""}</span>` : ""}</div>
         <div class="upg-val ${slow ? "down" : ""}">${g.tps != null ? nf.format(g.tps) : "—"}<small>tok/s, ${g.measured ? "measured" : "predicted"}${slow ? " · below " + USABLE_TPS : ""}</small></div></div>
       <div class="upg-bar" role="img" aria-label="${g.tps != null ? nf.format(g.tps) : "no"} tokens per second"><span style="width:${Math.max(2, (g.tps ?? 0) / maxT * 100)}%;background:var(${slow ? "--neg" : TIER[g.tier].color})"></span></div>
       <ul class="upg-bodies">${g.bodies.map(b => `<li><span>${esc(modelShort(b.mv.model))}</span>${b.pr ? `<b>${b.r > b.mv.base_ram_gb ? "from " : ""}${usd.format(b.pr.p)}</b><small>${MK_LABEL[b.pr.mk]}${b.r > b.mv.base_ram_gb ? " + RAM upgrade" : ""}</small>` : "<small>no price</small>"}</li>`).join("")}</ul>
     </article>`;
   }).join("");
   $("#ai-macs-count").textContent = rowsG.length ? `${rowsG.length} results across ${macs.length} configurations` : "";
-  $("#ai-macs").innerHTML = macs.length ? `<table><thead><tr><th>Mac</th><th class="num">RAM needed</th><th class="num">tok/s</th><th class="num">Cheapest price</th></tr></thead><tbody>`
-    + macs.map(m => `<tr><td>${esc(m.mv.label)}</td><td class="num">${m.r} GB${m.r > m.mv.base_ram_gb ? ' <span class="muted">(upgrade)</span>' : ""}</td><td class="num">${tpsHtml(m)}</td><td class="num">${m.pr ? `${m.r > m.mv.base_ram_gb ? "from " : ""}${usd.format(m.pr.p)} <span class="muted">${m.pr.mk === "msrp" ? "new" : m.pr.mk}${m.r > m.mv.base_ram_gb ? " + RAM upgrade" : ""}</span>` : fmt(null)}</td></tr>`).join("")
+  $("#ai-macs").innerHTML = macs.length ? `<table><thead><tr><th>Mac</th><th class="num">RAM needed</th><th class="num">tok/s</th><th class="num">First word, ${pk}k prompt</th><th class="num">Cheapest price</th></tr></thead><tbody>`
+    + macs.map(m => `<tr><td>${esc(m.mv.label)}</td><td class="num">${m.r} GB${m.r > m.mv.base_ram_gb ? ' <span class="muted">(upgrade)</span>' : ""}</td><td class="num">${tpsHtml(m)}</td><td class="num">${ttftHtml(m.wait)}</td><td class="num">${m.pr ? `${m.r > m.mv.base_ram_gb ? "from " : ""}${usd.format(m.pr.p)} <span class="muted">${m.pr.mk === "msrp" ? "new" : m.pr.mk}${m.r > m.mv.base_ram_gb ? " + RAM upgrade" : ""}</span>` : fmt(null)}</td></tr>`).join("")
     + "</tbody></table>" : "";
 
-  const val = aiValidation();
-  $("#ai-note").textContent = `Speeds in bold are measured; the rest are predicted from memory bandwidth, calibrated per chip on llama.cpp's Llama 7B test${val ? `, and land within ${nf.format(val.mape)}% of the ${val.n} measured results in this guide (median error)` : ""}. "Fits" uses the default GPU memory limit and a rough allowance for the context; "Tight" fits only after raising that limit.`;
+  const val = aiValidation(), pv = ppValidation();
+  $("#ai-note").textContent = `Speeds in bold are measured; the rest are predicted from memory bandwidth, calibrated per chip on llama.cpp's Llama 7B test${val ? `, and land within ${nf.format(val.mape)}% of the ${val.n} measured results in this guide (median error)` : ""}. "First word" is the wait while the Mac reads ${pk === 8 ? "an" : "a"} ${pk}k-token prompt, from the chip's computing power on the same test${pv ? `; it lands within ${nf.format(pv.mape)}% of ${pv.n} measured results (median error)` : ""}, and longer documents take longer still. "Fits" uses the default GPU memory limit and a rough allowance for the context; "Tight" fits only after raising that limit.`;
 }
 
 // ---------- view: timeline ----------
@@ -1171,11 +1240,13 @@ function wire() {
   $("#ai-mac").innerHTML = variants.map(v => `<option value="${esc(v.id)}">${esc(v.label)}</option>`).join("");
   $("#ai-quant").innerHTML = Object.entries(AI_QUANTS).map(([k, q]) => `<option value="${k}">${q.label}</option>`).join("");
   $("#ai-ctx").innerHTML = Object.entries(AI_CTX).map(([k, l]) => `<option value="${k}">${l}</option>`).join("");
+  $("#ai-prompt").innerHTML = Object.entries(AI_PROMPT).map(([k, l]) => `<option value="${k}">${l}</option>`).join("");
   $("#ai-llm").innerHTML = [...(D.llm_models ?? [])].sort((a, b) => a.name.localeCompare(b.name)).map(m => `<option value="${esc(m.llm_id)}">${esc(m.name)}</option>`).join("");
   $("#ai-mac").addEventListener("change", e => setState({ aiv: e.target.value, air: "" }));
   $("#ai-ram").addEventListener("change", e => setState({ air: e.target.value }));
   $("#ai-quant").addEventListener("change", e => setState({ aiq: e.target.value }));
   $("#ai-ctx").addEventListener("change", e => setState({ aictx: e.target.value }));
+  $("#ai-prompt").addEventListener("change", e => setState({ aip: e.target.value }));
   $("#ai-llm").addEventListener("change", e => setState({ ail: e.target.value }));
   $("#ai-scope").addEventListener("change", e => setState({ aiscope: e.target.value }));
 }

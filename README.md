@@ -4,7 +4,7 @@ An interactive, static buyer's guide for every Apple-silicon MacBook: Air and Pr
 
 It goes beyond CPU benchmarks:
 - **GPU** scores (Geekbench 7 Metal, Blender, 3DMark)
-- **Local-AI** speed (llama.cpp tok/s, memory bandwidth, max RAM)
+- **Local-AI** speed (llama.cpp tok/s for reading the prompt and writing the answer, memory bandwidth, max RAM, GPU Neural Accelerators)
 - **Battery life**: Apple's rating and measured runtimes
 - **Thermals and noise**
 - **Displays**
@@ -20,7 +20,7 @@ Views:
 - **All models**: sortable, filterable table of every model × chip configuration; tick up to four to compare.
 - **Compare**: 2–4 configurations side by side. The best value in each row is highlighted.
 - **Upgrade from…**: how much faster each newer MacBook is than the one you own. Macs with the same chip and result share one row that lists every body with its cheapest price; sort by gain, gain per $1,000 or price. Metrics with no data for your Mac are greyed out, and you can include other chips of your own generation.An overview strip above the rows shows every result at once and jumps to its row.
-- **Local AI**: which open-weights LLMs a Mac and RAM option can run, measured or predicted tokens/second against an intelligence index, and which Macs can hold a given model (with the base price marked "+ RAM upgrade" where more memory is needed). That list is grouped like Upgrade: one row per chip, RAM size and speed, listing every body and price that shares it, with the full table under "Table view".
+- **Local AI**: which open-weights LLMs a Mac and RAM option can run, measured or predicted tokens/second against an intelligence index, the wait before the first word for a 2k, 8k or 32k-token prompt (much shorter on M5 and M6, whose GPU Neural Accelerators are marked with a star on chip tiles and a row in Compare), and which Macs can hold a given model (with the base price marked "+ RAM upgrade" where more memory is needed). That list is grouped like Upgrade: one row per chip, RAM size and speed, listing every body and price that shares it, with the full table under "Table view".
 - **Timeline** (each model links to Compare) and **Sources & method** (searchable source list).
 
 Every number links to a public source and the date it was read. URL hashes make every view shareable; a link carries only the current tab's settings. `build.py` warns about sources no row or page links to.

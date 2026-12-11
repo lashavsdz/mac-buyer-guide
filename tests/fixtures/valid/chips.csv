@@ -1,2 +1,2 @@
-chip_id,family,tier,name,announced,in_laptops,process,transistors_bn,mem_type,mem_bandwidth_gbs,max_ram_gb,neural_tops,hw_raytracing,mesh_shading,av1_decode,prores_engines,source_id
-m1,m1,base,M1,2020-11-10,true,TSMC N5,16,LPDDR4X-4266,68.25,16,11,false,false,false,0,fx-src
+chip_id,family,tier,name,announced,in_laptops,process,transistors_bn,mem_type,mem_bandwidth_gbs,max_ram_gb,neural_tops,hw_raytracing,mesh_shading,av1_decode,prores_engines,gpu_neural_accel,source_id
+m1,m1,base,M1,2020-11-10,true,TSMC N5,16,LPDDR4X-4266,68.25,16,11,false,false,false,0,false,fx-src
