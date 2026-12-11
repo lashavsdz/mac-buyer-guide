@@ -1,4 +1,4 @@
-# MacBook Buyer's Guide (M1 → M6)
+# MacBook Buyer's Guide (Apple Silicon)
 
 An interactive, static buyer's guide for every Apple-silicon MacBook: Air and Pro from M1 (2020) to M6 (Oct 2026), plus the A18 Pro MacBook Neo.
 
@@ -10,13 +10,13 @@ It goes beyond CPU benchmarks:
 - **Displays**
 - **Ports and external-display limits**
 - **Weight**
-- **US launch, Apple Refurbished and used prices** (used bands from Swappa's price guide)
+- **US prices**: Apple's price today, launch price, Apple Refurbished and used (bands from Swappa's price guide)
 - **macOS support**
 - A list of **gotchas** (e.g. base M1/M2 drive only one external display)
 
 Views:
 - **Find my Mac**: budget, use case and must-haves give a ranked list, with weights you can adjust and a plain-language "why" and "watch out" for each pick.
-- **Chips**: by-generation or ranked chart for any metric. You can normalise to M1 = 100, use a log scale, and show desktop Ultras for context.
+- **Chips**: one row per generation with chip tiles and a dot per tier, or a ranked chart, for any metric. Headline numbers (fastest chip, newest vs previous and vs M1) sit above it. You can normalise to M1 = 100, use a log scale, and show desktop Ultras for context.
 - **All models**: sortable, filterable table of every model × chip configuration.
 - **Compare**: 2–4 configurations side by side. The best value in each row is highlighted.
 - **Upgrade from…**: % gain of each newer MacBook over the one you own.
@@ -29,7 +29,7 @@ Every number links to a public source and the date it was read. URL hashes make 
 ```
 data/*.csv          source of truth (schema: docs/schema.md)
 scripts/build.py    validates the CSVs → site/data.json (fails on bad ids, missing sources, wrong units)
-site/               static site: index.html, app.js, styles.css (vanilla JS + ECharts from CDN)
+site/               static site: index.html, app.js, styles.css (vanilla JS + ECharts from CDN, Geist fonts from Google Fonts), img/ (Commons photos)
 tests/              validator tests with a small fixture dataset
 docs/               schema, research notes
 ```

@@ -94,3 +94,19 @@ mba13-2026,m5-10c8g,16,512,used,923,1048,2026-12-11,swappa-macbook-air-2026-m5-1
 mba13-2026,m5-10c10g,16,512,used,1070,1164,2026-12-11,swappa-macbook-air-2026-m5-13,Swappa avg list and avg sale for 'Apple M5 10-Core (10-core GPU) / 512 GB'; Swappa does not split by RAM
 mba15-2026,m5-10c10g,16,512,used,1090,1212,2026-12-11,swappa-macbook-air-2026-m5-15,Swappa avg list and avg sale for 'Apple M5 10-Core (10-core GPU) / 512 GB'; Swappa does not split by RAM
 neo13-2026,a18-pro-6c5g,8,256,used,540,584,2026-12-11,swappa-macbook-neo-2026,Swappa avg list and avg sale for 'Apple A18 Pro / 256 GB'; Swappa does not split by RAM
+mba13-2026,m5-10c8g,16,512,msrp,1299,1299,2026-12-11,apple-store-mba,Apple Store base price for this chip (embedded price data)
+mba13-2026,m5-10c10g,16,512,msrp,1399,1399,2026-12-11,apple-store-mba,Apple Store base price for this chip (embedded price data)
+mba15-2026,m5-10c10g,16,512,msrp,1499,1499,2026-12-11,apple-store-mba,Apple Store base price for this chip (embedded price data)
+mbp14-2026-10,m6-12c12g,16,1024,msrp,1999,1999,2026-12-11,apple-store-mbp,Apple Store base price for this chip (embedded price data)
+mbp14-2026-03,m5-pro-15c16g,24,1024,msrp,2499,2499,2026-12-11,apple-store-mbp,Apple Store base price for this chip (embedded price data)
+mbp14-2026-03,m5-pro-18c20g,,,msrp,2699,2699,2026-12-11,apple-store-mbp,Apple Store base price for this chip (embedded price data); RAM/SSD of this config not shown
+mbp14-2026-03,m5-max-18c32g,36,2048,msrp,4099,4099,2026-12-11,apple-store-mbp,Apple Store base price for this chip (embedded price data)
+mbp14-2026-03,m5-max-18c40g,,,msrp,4699,4699,2026-12-11,apple-store-mbp,Apple Store base price for this chip (embedded price data); RAM/SSD of this config not shown
+mbp16-2026-03,m5-pro-18c20g,24,1024,msrp,2999,2999,2026-12-11,apple-store-mbp,Apple Store base price for this chip (embedded price data)
+mbp16-2026-03,m5-max-18c32g,36,2048,msrp,4399,4399,2026-12-11,apple-store-mbp,Apple Store base price for this chip (embedded price data)
+mbp16-2026-03,m5-max-18c40g,,,msrp,4999,4999,2026-12-11,apple-store-mbp,Apple Store base price for this chip (embedded price data); RAM/SSD of this config not shown
+mbp14-2026-11,m5-pro-15c16g,,,msrp,2899,2899,2026-12-11,apple-compare-mac,"Apple compare page 'From' price for this chip (M5 Pro, cheapest bin)"
+mbp14-2026-11,m5-max-18c32g,,,msrp,4499,4499,2026-12-11,apple-compare-mac,"Apple compare page 'From' price for this chip (M5 Max, cheapest bin)"
+mbp16-2026-11,m5-pro-18c20g,,,msrp,3399,3399,2026-12-11,apple-compare-mac,Apple compare page 'From' price for this chip (M5 Pro)
+mbp16-2026-11,m5-max-18c32g,,,msrp,4799,4799,2026-12-11,apple-compare-mac,"Apple compare page 'From' price for this chip (M5 Max, cheapest bin)"
+neo13-2026,a18-pro-6c5g,,,msrp,699,699,2026-12-11,apple-compare-mac,Apple compare page 'From' price for this chip

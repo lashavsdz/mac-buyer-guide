@@ -245,9 +245,37 @@ class Gotcha(Row):
     source_id: str
 
 
+class Image(Row):
+    image_id: str
+    file: str
+    applies_to: str
+    alt: str
+    fit: Literal["cover", "contain"]
+    author: str
+    license: str
+    license_url: str
+    source_id: str
+
+    @field_validator("file")
+    @classmethod
+    def _file(cls, v):
+        if not re.fullmatch(r"img/[a-z0-9-]+\.(jpg|png|webp)", v):
+            raise ValueError("file must be img/<lowercase-name>.jpg|png|webp")
+        return v
+
+    @field_validator("license")
+    @classmethod
+    def _license(cls, v):
+        # Only licences that allow reuse on a public site with attribution.
+        if not re.fullmatch(r"CC0|Public domain|CC BY(-SA)? \d\.\d", v):
+            raise ValueError(f"license {v!r} is not CC0, public domain, CC BY or CC BY-SA")
+        return v
+
+
 FILES: dict[str, type[Row]] = {
     "sources": Source, "chips": Chip, "chip_bins": ChipBin, "models": Model,
     "variants": Variant, "benchmarks": Benchmark, "prices": Price, "gotchas": Gotcha,
+    "images": Image,
 }
 
 
@@ -289,6 +317,7 @@ def main(data_dir: Path = DATA, out: Path = OUT) -> int:
     check_unique("models", d["models"], lambda r: r.model_id, errors)
     check_unique("variants", d["variants"], lambda r: (r.model_id, r.chip_key), errors)
     check_unique("gotchas", d["gotchas"], lambda r: r.gotcha_id, errors)
+    check_unique("images", d["images"], lambda r: r.image_id, errors)
 
     sources = {r.source_id for r in d["sources"]}
     chips = {r.chip_id for r in d["chips"]}
@@ -321,6 +350,19 @@ def main(data_dir: Path = DATA, out: Path = OUT) -> int:
             for t in r.applies_to.split(";"):
                 if t not in models | chips | bins:
                     errors.append(f"gotchas {r.gotcha_id}: unknown target {t}")
+    site = data_dir.parent / "site"
+    pictured: set[str] = set()
+    for r in d["images"]:
+        for t in r.applies_to.split(";"):
+            if t not in models:
+                errors.append(f"images {r.image_id}: unknown model_id {t}")
+            elif t in pictured:
+                errors.append(f"images {r.image_id}: model {t} already has an image")
+            pictured.add(t)
+        if site.is_dir() and not (site / r.file).is_file():
+            errors.append(f"images {r.image_id}: missing file site/{r.file}")
+    for m in sorted(models - pictured):
+        warnings.append(f"model {m} has no image")
     for m in models:
         if not any(v.model_id == m for v in d["variants"]):
             warnings.append(f"model {m} has no variants")

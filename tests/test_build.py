@@ -43,6 +43,9 @@ def test_valid_fixture_builds(data, tmp_path, capsys):
     ("prices", "mba13-2020,m1-8c7g,8,256,used,500,400,2026-12-11,fx-src,", "price_low_usd"),
     ("models", "mbx13-2020,air,X,13.3,2020-11,,shipping,,,,,,,,,,,,,,,,,,,,,,fx-src", "bad model_id"),
     ("gotchas", "g2,m7,info,T,Text,fx-src", "unknown target"),
+    ("images", "x,img/x.jpg,mba99-2020,Alt,cover,A,CC BY-SA 4.0,https://x.org,fx-src", "unknown model_id"),
+    ("images", "y,img/y.jpg,mba13-2020,Alt,cover,A,All rights reserved,https://x.org,fx-src", "not CC0"),
+    ("images", "z,img/z.jpg,mba13-2020,Alt,cover,A,CC0,https://x.org,fx-src", "already has an image"),
 ])
 def test_rejects_bad_rows(data, tmp_path, capsys, name, line, needle):
     append(data, name, line)

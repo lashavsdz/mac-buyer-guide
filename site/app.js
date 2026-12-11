@@ -83,7 +83,7 @@ function displayScore(m) {
 }
 
 // ---------- data model ----------
-let D, chips, bins, models, scores, variants, variantById, sourcesById;
+let D, chips, bins, models, scores, variants, variantById, sourcesById, imageByModel;
 
 const lcFirst = s => /^[A-Z]{2}/.test(s) ? s : s[0].toLowerCase() + s.slice(1);
 function modelShort(m) {
@@ -133,6 +133,8 @@ function buildModel() {
   bins = byKey(D.chip_bins, "chip_key");
   models = byKey(D.models, "model_id");
   sourcesById = byKey(D.sources, "source_id");
+  imageByModel = {};
+  for (const im of D.images ?? []) for (const id of im.applies_to.split(";")) imageByModel[id] = im;
   scores = {};
   for (const s of D.scores) (scores[s.subject_id] ??= {})[s.metric] = s;
 
@@ -145,6 +147,8 @@ function buildModel() {
     const prices = D.prices.filter(p => p.model_id === v.model_id && p.chip_key === v.chip_key);
     const refurb = prices.filter(p => p.market === "refurb");
     const used = prices.filter(p => p.market === "used");
+    const now = prices.filter(p => p.market === "msrp");
+    const onSale = model.status === "shipping" || model.status === "announced";
     const ramOpts = (v.ram_options ?? String(v.base_ram_gb)).split(";").map(Number);
     return {
       ...v, id, model, bin, chip, m,
@@ -156,9 +160,10 @@ function buildModel() {
       batteryH: m.battery_web_h?.value ?? v.rated_web_h ?? null,
       batteryMeasured: !!m.battery_web_h,
       supported: !model.last_macos,
-      current: model.status === "shipping" || model.status === "announced",
+      current: onSale,
       price: {
-        msrp: (model.status === "shipping" || model.status === "announced") ? v.launch_price_usd ?? null : null,
+        // Apple's current price; the launch price only when no current price was recorded.
+        msrp: onSale ? (now.length ? Math.min(...now.map(p => p.price_low_usd)) : v.launch_price_usd ?? null) : null,
         launch: v.launch_price_usd ?? null,
         refurb: refurb.length ? Math.min(...refurb.map(p => p.price_low_usd)) : null,
         refurbRows: refurb,
@@ -190,6 +195,19 @@ function gotchaHtml(g, compact = false) {
   if (compact) return `<details class="gotcha ${g.severity}"><summary>${icon}<strong>${esc(g.title)}</strong></summary><p>${esc(g.text)}${src}</p></details>`;
   return `<div class="gotcha ${g.severity}">${icon}<span><strong>${esc(g.title)}.</strong> ${esc(g.text)}${src}</span></div>`;
 }
+// Chip tile: family name with the tier underneath and a tier-coloured base strip.
+function chipTile(chip, cls = "") {
+  if (!chip) return "";
+  const [fam, ...rest] = chip.name.split(" ");
+  const tier = rest.join(" ");
+  return `<span class="chip-tile ${cls}" style="--tc:var(${TIER[chip.tier]?.color ?? "--ink-2"})" title="${esc(chip.name)}"><b>${esc(fam)}</b>${tier ? `<small>${esc(tier)}</small>` : ""}</span>`;
+}
+function photo(m, cls = "") {
+  const im = m && imageByModel[m.model_id];
+  if (!im) return `<span class="photo ${cls} none" aria-hidden="true"></span>`;
+  return `<img class="photo ${cls} ${im.fit}" src="${esc(im.file)}" alt="${esc(im.alt)}" width="160" height="120" loading="lazy" decoding="async">`;
+}
+const gainTxt = r => r >= 2 ? `${(Math.round(r * 10) / 10).toFixed(1)}×` : `${r >= 1 ? "+" : "−"}${Math.abs(Math.round((r - 1) * 100))}%`;
 const ssdLabel = gb => gb >= 1024 ? `${gb / 1024} TB` : `${gb} GB`;
 
 // ---------- URL hash state ----------
@@ -230,7 +248,7 @@ function baseOpts() {
     },
     axisCommon: {
       axisLine: { lineStyle: { color: axis } }, axisTick: { show: false },
-      splitLine: { lineStyle: { color: grid, width: 1 } }, axisLabel: { color: ink2 },
+      splitLine: { lineStyle: { color: grid, width: 1 } }, axisLabel: { color: ink2, fontFamily: css("--font-mono"), fontSize: 11 },
     },
   };
 }
@@ -276,51 +294,74 @@ function renderChips() {
     c.setOption({ title: { text: "No data for this metric yet", left: "center", top: "middle", textStyle: { color: css("--ink-2"), fontSize: 14 } } });
   } else if (mode === "gen") {
     const gens = FAMILIES.filter(f => D.chips.some(x => x.family === f));
-    const series = tiers.map(t => {
-      const color = css(TIER[t].color);
-      const data = gens.map(f => {
+    const cats = gens.map(g => g.toUpperCase());
+    const pts = {}, lo = [], span = [], best = [];
+    gens.forEach((f, gi) => {
+      const vals = [];
+      let top = null;
+      for (const t of tiers) {
         const chip = D.chips.find(x => x.family === f && x.tier === t);
-        const top = chip && topBinScore(chip.chip_id, metric);
-        if (!top) return null;
-        const est = top.s.kind === "estimate";
-        return {
-          value: scale(top.s.value), chip, bin: top.b, s: top.s,
-          itemStyle: est ? { color: css("--surface"), borderColor: color, borderWidth: 2 } : { color, borderColor: css("--surface"), borderWidth: 2 },
-        };
-      });
-      return {
-        name: TIER[t].label, type: "line", data, connectNulls: false, symbol: "circle", symbolSize: 10,
-        lineStyle: { width: 2, color, type: t === "ultra" ? "dashed" : "solid" }, itemStyle: { color },
-        endLabel: { show: true, formatter: TIER[t].label.replace(" (desktop)", ""), color: css("--ink-2"), fontSize: 12 },
-        emphasis: { focus: "series" },
-      };
+        const ts = chip && topBinScore(chip.chip_id, metric);
+        if (!ts) continue;
+        const v = scale(ts.s.value), color = css(TIER[t].color), est = ts.s.kind === "estimate";
+        vals.push(v);
+        (pts[t] ??= []).push({
+          value: [v, cats[gi]], chip, bin: ts.b, s: ts.s,
+          itemStyle: est ? { color: css("--surface"), borderColor: color, borderWidth: 2.5 } : { color, borderColor: css("--surface"), borderWidth: 2.5 },
+        });
+        if (!top || v > top.v) top = { v, chip };
+      }
+      lo.push(vals.length > 1 ? Math.min(...vals) : "-");
+      span.push(vals.length > 1 ? Math.max(...vals) - Math.min(...vals) : "-");
+      best.push(top);
     });
-    hideCollidingEndLabels(series);
+    const series = [];
+    // The band runs from the slowest to the fastest chip of a generation; stacked bars cannot sit on a log axis.
+    if (!log) series.push(
+      { type: "bar", stack: "band", data: lo, barWidth: 22, itemStyle: { color: "transparent" }, silent: true, tooltip: { show: false }, emphasis: { disabled: true } },
+      { type: "bar", stack: "band", data: span, barWidth: 22, itemStyle: { color: css("--band"), borderRadius: 11 }, silent: true, tooltip: { show: false }, emphasis: { disabled: true } },
+    );
+    for (const t of tiers) if (pts[t]) series.push({ name: TIER[t].label, type: "scatter", data: pts[t], symbolSize: 15, z: 3, emphasis: { scale: 1.25 } });
     const neo = chips["a18-pro"] && topBinScore("a18-pro", metric);
-    if (neo && series[0]) {
-      series[0].markLine = {
+    const firstDots = series.find(x => x.type === "scatter");
+    if (neo && firstDots) {
+      firstDots.markLine = {
         symbol: "none", silent: true,
         lineStyle: { color: css("--ink-2"), type: [6, 4], width: 1.5 },
-        label: { formatter: `MacBook Neo ${nf.format(scale(neo.s.value))}`, position: "insideEndBottom", color: css("--ink-2") },
-        data: [{ yAxis: scale(neo.s.value) }],
+        label: { formatter: `Neo ${nf.format(scale(neo.s.value))}`, position: "end", color: css("--ink-2"), fontFamily: css("--font-mono"), fontSize: 11 },
+        data: [{ xAxis: scale(neo.s.value) }],
       };
     }
+    const ROW = 64, AXIS = 40, TOP = 28;
+    $("#c-chart").style.height = gens.length * ROW + AXIS + TOP + "px";
+    $("#c-best").hidden = false;
+    $("#c-best").style.gridAutoRows = ROW + "px";
+    $("#c-best").innerHTML = [...best].reverse().map(b => b ? `<div><b>${nf.format(b.v)}</b><span><i style="background:var(${TIER[b.chip.tier].color})"></i>${esc(b.chip.name)}</span></div>` : "<div></div>").join("");
+    c.resize();
+    $("#c-tiles").hidden = false;
+    $("#c-tiles").style.gridTemplateColumns = `repeat(${tiers.length}, auto)`;
+    $("#c-tiles").style.gridAutoRows = ROW + "px";
+    $("#c-tiles").innerHTML = [...gens].reverse().map(f => tiers.map(t => {
+      const chip = D.chips.find(x => x.family === f && x.tier === t);
+      if (!chip) return `<span class="chip-tile none tier-${t}" title="No ${f.toUpperCase()} ${TIER[t].label.replace(" (desktop)", "")}"><b>—</b><small>${t}</small></span>`;
+      return chipTile(chip, `tier-${t}${topBinScore(chip.chip_id, metric) ? "" : " nodata"}`);
+    }).join("")).join("");
     c.setOption({
-      ...o, grid: { left: 60, right: 90, top: 20, bottom: 40 },
+      ...o, grid: { left: 8, right: 30, top: TOP, bottom: AXIS },
       tooltip: {
         ...o.tooltip, trigger: "item",
         formatter: p => {
-          const d = p.data; if (!d) return "";
+          const d = p.data; if (!d?.chip) return "";
           const prevFam = FAMILIES[FAMILIES.indexOf(d.chip.family) - 1];
           const prevChip = prevFam && D.chips.find(x => x.family === prevFam && x.tier === d.chip.tier);
           const prev = prevChip && topBinScore(prevChip.chip_id, metric);
-          const gain = prev ? ` <span class="muted">(${d.s.value >= prev.s.value ? "+" : ""}${nf.format((d.s.value / prev.s.value - 1) * 100)}% vs ${prevChip.name})</span>` : "";
-          return `<strong>${esc(d.chip.name)}</strong> <span class="muted">${d.bin.cpu_cores}-core CPU · ${d.bin.gpu_cores}-core GPU</span><br>${nf.format(d.value)}${unit ? " " + unit : ""}${gain}`
+          const gain = prev ? ` <span class="muted">(${gainTxt(d.s.value / prev.s.value)} vs ${esc(prevChip.name)})</span>` : "";
+          return `<strong>${esc(d.chip.name)}</strong> <span class="muted">${d.bin.cpu_cores}-core CPU · ${d.bin.gpu_cores}-core GPU</span><br>${nf.format(d.value[0])}${unit ? " " + unit : ""}${gain}`
             + `<br><span class="muted small">${d.s.kind === "estimate" ? "Estimate · " : ""}${d.s.sources.map(id => esc(sourcesById[id]?.publisher ?? id)).join(", ")}</span>`;
         },
       },
-      xAxis: { type: "category", data: gens.map(g => g.toUpperCase()), ...o.axisCommon, splitLine: { show: false } },
-      yAxis: { type: log ? "log" : "value", scale: !zero && !log, ...o.axisCommon, axisLabel: { color: css("--ink-2"), formatter: v => nf.format(v) } },
+      xAxis: { type: log ? "log" : "value", scale: !zero && !log, ...o.axisCommon, axisLine: { show: false }, axisLabel: { ...o.axisCommon.axisLabel, formatter: v => v >= 1000 ? `${nf.format(v / 1000)}k` : nf.format(v) } },
+      yAxis: { type: "category", data: cats, axisLine: { show: false }, axisTick: { show: false }, axisLabel: { show: false }, splitLine: { show: false } },
       series,
     });
   } else {
@@ -339,26 +380,32 @@ function renderChips() {
         label: { show: true, position: "right", color: css("--ink-2"), fontSize: 11, formatter: p => nf.format(p.value) },
       }],
     });
+    $("#c-tiles").hidden = true; $("#c-best").hidden = true;
     $("#c-chart").style.height = Math.max(480, rows.length * 22 + 60) + "px";
     c.resize();
   }
-  if (mode === "gen") { $("#c-chart").style.height = ""; c.resize(); }
+  if (!rows.length) { $("#c-tiles").hidden = true; $("#c-best").hidden = true; }
+
+  const [title, bench] = CHIP_METRICS[metric].label.split(" · ");
+  $("#c-eyebrow").textContent = `Apple silicon · ${bench ?? "Chip specification"}${norm ? " · M1 = 100" : ""}`;
+  $("#c-title").textContent = title;
+  $("#c-stats").innerHTML = chipStats(metric, tiers, scale).map(x => `<div><dt>${esc(x.k)}</dt><dd>${x.v}${x.sub ? ` <span>${esc(x.sub)}</span>` : ""}</dd></div>`).join("");
 
   $("#c-note").textContent = `${CHIP_METRICS[metric].label}. ${mode === "gen" ? "Each point is the fastest core configuration of that chip; hover for the gain over the previous generation." : "Every core configuration, sorted."}${norm ? " Scaled so that M1 = 100." : ""}`;
   $("#c-table").innerHTML = `<table><thead><tr><th>Chip</th><th class="num">CPU cores</th><th class="num">GPU cores</th><th class="num">${esc(CHIP_METRICS[metric].short)}</th><th>Kind</th><th>Sources</th></tr></thead><tbody>`
     + rows.sort((a, b) => b.value - a.value).map(r => `<tr><td><span class="tier-dot" style="background:var(${TIER[r.chip.tier].color})"></span>${esc(r.chip.name)}</td><td class="num">${r.bin.cpu_cores}</td><td class="num">${r.bin.gpu_cores}</td><td class="num">${nf.format(r.value)}</td><td>${r.s.kind}</td><td class="small">${r.s.sources.map(srcLink).join(", ")}</td></tr>`).join("")
     + "</tbody></table>";
 }
-// End labels closer than ~6% of the value range collide; keep the higher one, the legend names the rest.
-function hideCollidingEndLabels(series) {
-  const ends = series.map(s => { const d = [...s.data].reverse().find(Boolean); return d ? d.value : null; });
-  const vals = ends.filter(v => v != null);
-  const gap = (Math.max(...vals) - Math.min(0, ...vals)) * 0.06;
-  const order = ends.map((v, i) => ({ v, i })).filter(x => x.v != null).sort((a, b) => b.v - a.v);
-  let last = null;
-  for (const { v, i } of order) {
-    if (last != null && last - v < gap) series[i].endLabel.show = false; else last = v;
-  }
+// Headline numbers for the chart header: fastest chip, newest base chip vs the one before it and vs the first.
+function chipStats(metric, tiers, scale) {
+  const all = D.chips.filter(c => tiers.includes(c.tier)).map(c => ({ c, t: topBinScore(c.chip_id, metric) })).filter(x => x.t);
+  if (!all.length) return [];
+  const fastest = all.reduce((a, b) => b.t.s.value > a.t.s.value ? b : a);
+  const base = FAMILIES.map(f => all.find(x => x.c.family === f && x.c.tier === "base")).filter(Boolean);
+  const out = [{ k: "Fastest", v: nf.format(scale(fastest.t.s.value)), sub: fastest.c.name }];
+  if (base.length >= 2) { const [p, l] = base.slice(-2); out.push({ k: `${l.c.name} vs ${p.c.name}`, v: gainTxt(l.t.s.value / p.t.s.value) }); }
+  if (base.length >= 3) { const f = base[0], l = base.at(-1); out.push({ k: `${l.c.name} vs ${f.c.name}`, v: gainTxt(l.t.s.value / f.t.s.value) }); }
+  return out;
 }
 function srcLink(id) {
   const s = sourcesById[id];
@@ -379,6 +426,7 @@ const MODEL_COLS = [
   { k: "kg", h: "Weight kg", num: true, get: v => v.weight_kg },
   { k: "disp", h: "Ext. displays", num: true, get: v => v.max_ext_displays },
   { k: "fan", h: "Fan", get: v => v.model.has_fan == null ? null : (v.model.has_fan ? "yes" : "no") },
+  { k: "new", h: "New $", num: true, get: v => v.price.msrp, html: v => v.price.msrp ? usd.format(v.price.msrp) : fmt(null) },
   { k: "launch", h: "Launch $", num: true, get: v => v.price.launch, html: v => v.price.launch ? usd.format(v.price.launch) : fmt(null) },
   { k: "refurb", h: "Refurb $", num: true, get: v => v.price.refurb, html: v => v.price.refurb ? usd.format(v.price.refurb) : fmt(null) },
   { k: "used", h: "Used $", num: true, get: v => v.price.used, html: v => v.price.usedBand ? `${usd.format(v.price.usedBand[0])}–${usd.format(v.price.usedBand[1])}` : fmt(null) },
@@ -403,8 +451,8 @@ function renderModels() {
       return (x > y ? 1 : x < y ? -1 : 0) * dir;
     });
   $("#m-count").textContent = `${rows.length} of ${variants.length} configurations`;
-  $("#m-table").innerHTML = `<table><thead><tr><th><span class="sr-only">Select</span></th>${MODEL_COLS.map(c => `<th class="sortable ${c.num ? "num" : ""}" data-k="${c.k}" ${c.k === sortK ? `aria-sort="${dir > 0 ? "ascending" : "descending"}"` : ""}>${c.h}</th>`).join("")}</tr></thead><tbody>`
-    + rows.map(v => `<tr><td><input type="checkbox" data-id="${esc(v.id)}" ${selected.has(v.id) ? "checked" : ""} aria-label="Select ${esc(v.label)}"></td>${MODEL_COLS.map(c => `<td class="${c.num ? "num" : ""}">${c.html ? c.html(v) : fmt(c.get(v))}</td>`).join("")}</tr>`).join("")
+  $("#m-table").innerHTML = `<table><thead><tr><th><span class="sr-only">Select</span></th>${MODEL_COLS.map(c => `<th class="sortable ${c.num ? "num" : ""} ${c.k === sortK ? "sorted" : ""}" data-k="${c.k}" ${c.k === sortK ? `aria-sort="${dir > 0 ? "ascending" : "descending"}"` : ""}>${c.h}</th>`).join("")}</tr></thead><tbody>`
+    + rows.map(v => `<tr><td><input type="checkbox" data-id="${esc(v.id)}" ${selected.has(v.id) ? "checked" : ""} aria-label="Select ${esc(v.label)}"></td>${MODEL_COLS.map(c => `<td class="${c.num ? "num" : ""} ${c.k === sortK ? "sorted" : ""}">${c.html ? c.html(v) : fmt(c.get(v))}</td>`).join("")}</tr>`).join("")
     + "</tbody></table>";
   updateCompareBtn();
 }
@@ -450,6 +498,7 @@ const CMP_ROWS = [
   ["Thickness (cm)", v => v.model.thickness_cm, { best: "min" }],
   ["Colours", v => v.model.colors?.replaceAll(";", ", ")],
   ["Price (USD)"],
+  ["Apple price today", v => v.price.msrp, { best: "min", money: true }],
   ["Launch price", v => v.price.launch, { best: "min", money: true }],
   ["Apple Refurbished from", v => v.price.refurb, { best: "min", money: true }],
   ["Used (typical)", v => v.price.used, { best: "min", money: true }],
@@ -470,7 +519,7 @@ function renderCompare() {
     + (ids.length < 4 ? `<div class="picker"><button class="btn" id="cmp-add" type="button">+ Add a model</button></div>` : "");
   const vs = ids.map(id => variantById[id]);
 
-  let html = `<table class="compare"><thead><tr><th></th>${vs.map((v, i) => `<th><span class="swatch" style="background:var(${SLOTS[i]})"></span> ${esc(v.label)}</th>`).join("")}</tr></thead><tbody>`;
+  let html = `<table class="compare"><thead><tr><th></th>${vs.map((v, i) => `<th class="cmp-head">${photo(v.model, "md")}<div class="cmp-name">${chipTile(v.chip, "sm")}<span><span class="swatch" style="background:var(${SLOTS[i]})"></span> ${esc(v.model.name)}<br><span class="muted">${v.bin.cpu_cores}-core CPU · ${v.bin.gpu_cores}-core GPU</span></span></div></th>`).join("")}</tr></thead><tbody>`;
   for (const [label, get, opt = {}] of CMP_ROWS) {
     if (!get) { html += `<tr class="group"><th colspan="${vs.length + 1}">${label}</th></tr>`; continue; }
     const vals = vs.map(get);
@@ -565,10 +614,10 @@ function renderFind() {
     const weak = Object.entries(c.parts).filter(([k, n]) => rel(k, n) < 0.6 && weights[k] >= 15).map(([k]) => lcFirst(FACTORS[k].label));
     const ramNote = minRam > v.base_ram_gb ? ` Price is for the base ${v.base_ram_gb} GB; the ${minRam} GB version costs more.` : "";
     const g = gotchasFor(v).filter(x => x.severity !== "info").slice(0, 3);
-    const sub = [binLabel(v.bin), `${v.base_ram_gb} GB · ${ssdLabel(v.base_ssd_gb)}`, v.model.has_fan === false ? "fanless" : null].filter(Boolean).join(" · ");
-    return `<article class="card result"><div class="rank" aria-label="Rank ${i + 1}">${i + 1}</div><div class="body">
+    const sub = [`${v.bin.cpu_cores}-core CPU · ${v.bin.gpu_cores}-core GPU`, `${v.base_ram_gb} GB · ${ssdLabel(v.base_ssd_gb)}`, v.model.has_fan === false ? "fanless" : null].filter(Boolean).join(" · ");
+    return `<article class="card result"><div class="rank" aria-label="Rank ${i + 1}">${i + 1}</div>${photo(v.model, "md")}<div class="body">
         <h3>${esc(v.model.name)}</h3>
-        <p class="sub">${esc(sub)}</p>
+        <div class="sub">${chipTile(v.chip, "sm")}<span>${esc(sub)}</span></div>
         <div class="fit"><span class="label">Fit ${fit}</span><div class="scorebar" aria-hidden="true"><div style="width:${Math.min(100, fit)}%"></div></div></div>
         <p class="why">${strengths.length ? `Among Macs in budget, strong on ${strengths.join(", ")}.` : "No standout strength at this budget."}${weak.length ? ` Weaker on ${weak.join(", ")}.` : ""}${ramNote}${c.coverage < 0.7 ? ` <span class="muted">Only ${Math.round(c.coverage * 100)}% of the weighting has data for this model.</span>` : ""}</p>
         ${g.length ? `<div class="gotchas">${g.map(x => gotchaHtml(x, true)).join("")}</div>` : ""}
@@ -635,14 +684,18 @@ function renderTimeline() {
     const from = vs.map(v => v.launch_price_usd).filter(Boolean);
     const [yy, mo, dd] = m.announced.split("-");
     const until = m.discontinued ? ` · sold until ${MONTHS[+m.discontinued.slice(5, 7) - 1]} ${m.discontinued.slice(0, 4)}` : "";
-    html += `<li class="${esc(m.status)}"><strong>${esc(m.name)}</strong>${m.status === "shipping" ? ' <span class="tag on-sale">On sale</span>' : ""}<span class="meta">${dd ? +dd + " " : ""}${MONTHS[+mo - 1]} ${yy} · ${esc(chipNames)}${from.length ? ` · from ${usd.format(Math.min(...from))}` : ""}${until}</span></li>`;
+    html += `<li class="${esc(m.status)}">${photo(m, "sm")}<div><strong>${esc(m.name)}</strong>${m.status === "shipping" ? ' <span class="tag on-sale">On sale</span>' : ""}<span class="meta">${dd ? +dd + " " : ""}${MONTHS[+mo - 1]} ${yy} · ${esc(chipNames)}${from.length ? ` · from ${usd.format(Math.min(...from))}` : ""}${until}</span></div></li>`;
   }
   $("#t-list").innerHTML = html;
 }
 
 // ---------- view: sources ----------
 function renderSources() {
-  const used = id => ["chips", "chip_bins", "models", "variants", "benchmarks", "prices", "gotchas"].reduce((n, k) => n + D[k].filter(r => r.source_id === id).length, 0);
+  const usedFor = im => im.applies_to.split(";").map(id => models[id]?.name ?? id);
+  $("#img-table").innerHTML = `<table><thead><tr><th>Photo</th><th>Used for</th><th>Author</th><th>Licence</th></tr></thead><tbody>`
+    + (D.images ?? []).map(im => `<tr><td><a href="${esc(sourcesById[im.source_id]?.url)}" target="_blank" rel="noopener">${photo({ model_id: im.applies_to.split(";")[0] }, "sm")}</a></td><td class="small">${usedFor(im).map(esc).join("<br>")}</td><td>${esc(im.author)}</td><td><a href="${esc(im.license_url)}" target="_blank" rel="noopener">${esc(im.license)}</a></td></tr>`).join("")
+    + "</tbody></table>";
+  const used = id => ["chips", "chip_bins", "models", "variants", "benchmarks", "prices", "gotchas", "images"].reduce((n, k) => n + D[k].filter(r => r.source_id === id).length, 0);
   $("#s-table").innerHTML = `<table><thead><tr><th>Source</th><th>Publisher</th><th class="num">Data points</th><th>Read on</th></tr></thead><tbody>`
     + [...D.sources].sort((a, b) => a.publisher.localeCompare(b.publisher)).map(s => `<tr><td><a href="${esc(s.url)}" target="_blank" rel="noopener">${esc(s.title)}</a></td><td>${esc(s.publisher)}</td><td class="num">${used(s.source_id)}</td><td>${esc(s.accessed ?? "")}</td></tr>`).join("")
     + "</tbody></table>";

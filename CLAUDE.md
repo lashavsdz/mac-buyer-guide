@@ -12,7 +12,8 @@ Static MacBook buyer's guide. The source of truth is `data/*.csv`. `scripts/buil
 - ID conventions and every column are documented in `docs/schema.md`. Keep that file, `build.py`'s models and `tests/fixtures/valid/` in step whenever a column changes.
 
 ## UI
-- Style is Swiss minimal: neutral surfaces, the system font stack (no web fonts), and tokens at the top of `site/styles.css`.
+- Style is Swiss minimal: neutral surfaces and tokens at the top of `site/styles.css`. Type is Geist for text and Geist Mono for numbers in tables and charts, stat values and small labels (SIL OFL, from Google Fonts). Prices stay in Geist, because the mono comma reads as a space.
+- Chips appear as chip tiles (`chipTile()` in app.js). Product photos come from `data/images.csv` (Wikimedia Commons only, credited on the Sources page).
 - The chart colours `--s1`…`--s4` (light and dark) are a validated colour-blind-safe palette. Do not change them. The tier colours come from them.
 - Icons are inline SVG, never emoji. Warning severity is shown by glyph, text label and colour together.
 - Check 390, 768, 1024 and 1440 px in light and dark mode. There must be no horizontal page scroll and no console errors.
@@ -26,4 +27,5 @@ Static MacBook buyer's guide. The source of truth is `data/*.csv`. `scripts/buil
 - WebFetch gets 403 from Geekbench Browser and opendata.blender.org. Geekbench Browser works in a real browser (Playwright MCP). Read its one page and do not loop.
 - The Blender values are Notebookcheck's "Blender 5.3 GPU samples/min", not Blender Open Data medians.
 - Reddit needs a login for automated fetches.
+- Apple's current US prices (`market=msrp`): the Store pages `apple.com/shop/buy-mac/macbook-air|macbook-pro` embed a JSON map of config keys (e.g. `14inch-silver-standard-m5pro-15-16`) to `amount`, the base price for that chip bin. PROLED and Neo prices are only on `apple.com/mac/compare/` as "From $" per chip.
 - Swappa (used prices) shows a Cloudflare check first. Lasha clears it in the Playwright window, then the price-guide pages (`swappa.com/prices/<model-slug>`, listed on `swappa.com/prices`) read normally. Read one page per model; never bypass the check.

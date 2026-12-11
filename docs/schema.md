@@ -114,10 +114,12 @@ Metrics, with their subject type and unit:
 ### prices.csv (US only)
 | column | meaning |
 |---|---|
-| market | `msrp` / `refurb` (Apple Certified Refurbished) / `used` |
+| market | `msrp` (Apple's current US price, new) / `refurb` (Apple Certified Refurbished) / `used` |
 | ram_gb, ssd_gb | the configuration priced; `used` rows are the variant's base config |
 | price_low_usd, price_high_usd | price range; equal when there is a single price |
 | observed | date the price was seen |
+
+`msrp` rows are Apple's price today for the cheapest configuration with that chip bin, read from the US Apple Store pages or the Mac compare page. They differ from `variants.launch_price_usd` when Apple changed prices after launch (June 2026). The site uses them for "New from Apple" and falls back to the launch price for a model on sale that has no `msrp` row. `ram_gb`/`ssd_gb` are empty when the page did not show the configuration.
 
 `used` bands come from Swappa's price guide (one page per model): low and high are Swappa's average list price and average sale price for the matching processor and base storage. Swappa does not split listings by RAM, and bins that share a processor label (e.g. both M1 Max GPU bins) share one band; the row's `note` says which Swappa row was used.
 
@@ -128,3 +130,17 @@ Metrics, with their subject type and unit:
 | severity | `info` / `warn` / `major` |
 | title | short title |
 | text | one or two plain sentences |
+
+### images.csv (product photos, one per design family)
+| column | meaning |
+|---|---|
+| image_id | short id, e.g. `air-flat` |
+| file | path under `site/`, `img/<name>.jpg\|png\|webp` (the build checks the file exists) |
+| applies_to | `;`-separated `model_id`s. Each model has at most one image; the build warns about models with none |
+| alt | alt text describing what the photo actually shows |
+| fit | `cover` for photos with a background, `contain` for cut-outs |
+| author, license, license_url | credit shown on the Sources page. `license` must be CC0, Public domain, CC BY x.y or CC BY-SA x.y |
+| source_id | the Commons file page in `sources.csv` |
+
+Photos come from Wikimedia Commons, resized to 320 px wide. Never use Apple's own product images: they are not licensed for reuse.
+

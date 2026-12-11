@@ -3,9 +3,12 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>MacBook Buyer's Guide: M1 to M6</title>
+<title>MacBook Buyer's Guide: Apple Silicon</title>
 <meta name="description" content="Interactive buyer's guide for every Apple-silicon MacBook from M1 to M6 and the MacBook Neo: CPU, GPU, local-AI, battery, displays, ports, prices and gotchas, with sources.">
 <link rel="icon" href="favicon.svg" type="image/svg+xml">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600;700;800&family=Geist+Mono:wght@400;500;600&display=swap">
 <link rel="stylesheet" href="styles.css">
 <script src="https://cdn.jsdelivr.net/npm/echarts@5.5.1/dist/echarts.min.js" defer></script>
 <script src="app.js" defer></script>
@@ -17,7 +20,7 @@
       <div class="brand">
         <span class="brand-mark" aria-hidden="true"><svg class="i" viewBox="0 0 24 24"><rect x="4" y="5" width="16" height="11" rx="1.5"/><path d="M2 19h20"/></svg></span>
         <div class="brand-text">
-          <h1>MacBook Buyer's Guide <span class="range">M1 → M6</span></h1>
+          <h1>MacBook Buyer's Guide <span class="range">Apple Silicon</span></h1>
           <p class="tagline" id="tagline"></p>
         </div>
       </div>
@@ -117,8 +120,16 @@
         <label class="inline"><input type="checkbox" id="c-log"> Log scale</label>
         <label class="inline"><input type="checkbox" id="c-ultra" checked> Desktop Ultras</label>
       </div>
+      <div class="chart-head">
+        <div><p class="eyebrow" id="c-eyebrow"></p><h3 id="c-title"></h3></div>
+        <dl class="stats" id="c-stats"></dl>
+      </div>
+      <div class="gen-chart">
+        <div class="tile-grid" id="c-tiles" aria-hidden="true"></div>
+        <div id="c-chart" class="chart" role="img" aria-label="Chip benchmark chart"></div>
+        <div class="best-col" id="c-best" aria-label="Best score per generation"></div>
+      </div>
       <div class="legend" id="c-legend"></div>
-      <div id="c-chart" class="chart" role="img" aria-label="Chip benchmark chart"></div>
       <p class="small muted" id="c-note"></p>
     </div>
     <details class="card">
@@ -199,6 +210,9 @@
       <h3>Credits</h3>
       <p>Inspired by the interactive chip chart by <a href="https://bpetrynski.github.io/apple-m-chips-benchmarks/">bpetrynski</a> (u/bar_pet) and the original r/mac chart by u/AlborzDesign.</p>
     </div>
+    <h3 class="section-title">Photos</h3>
+    <p class="muted small">Product photos come from Wikimedia Commons under the licences below. Each one shows the design family (for example every flat-design Air), not always the exact model or colour. Resized for this site.</p>
+    <div class="table-wrap" id="img-table"></div>
     <h3 class="section-title">All sources</h3>
     <div class="table-wrap" id="s-table"></div>
   </section>
