@@ -416,3 +416,5 @@ variant,mbp14-2026-11/m5-pro-18c20g,battery_web_h,16.62,h,measured,nbc-review-mb
 variant,mbp14-2026-11/m5-pro-18c20g,battery_video_h,19.35,h,measured,nbc-review-mbp14-proled-m5pro,2026-12-11,Big Buck Bunny H.264 1080p at 150 nits (19h 21min)
 variant,mbp14-2026-11/m5-pro-18c20g,noise_load_db,44.6,dB(A),measured,nbc-review-mbp14-proled-m5pro,2026-12-11,"max fan noise under load, Auto power profile (High Power profile 55.5 dB(A))"
 variant,mbp14-2026-11/m5-pro-18c20g,power_load_w,96.4,W,measured,nbc-review-mbp14-proled-m5pro,2026-12-11,"max under load (Metrahit, stress test)"
+variant,mba15-2023/m2-8c10g,sustained_pct,75,%,measured,nbc-review-mba15-m2,2026-12-11,review says performance drops by around 25 percent after a few minutes under sustained load (approximate; CB R23 Multi loop)
+variant,mbp14-2024/m4-10c10g,sustained_pct,100,%,measured,nbc-review-mbp14-m4,2026-12-11,review says CB 2024 Multi stayed constant even after 30 minutes (30-min loop)
