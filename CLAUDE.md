@@ -11,6 +11,12 @@ Static MacBook buyer's guide. The source of truth is `data/*.csv`. `scripts/buil
 - No data is copied from bpetrynski's site (it has no license). Credit it only.
 - ID conventions and every column are documented in `docs/schema.md`. Keep that file, `build.py`'s models and `tests/fixtures/valid/` in step whenever a column changes.
 
+## UI
+- Style is Swiss minimal: neutral surfaces, the system font stack (no web fonts), and tokens at the top of `site/styles.css`.
+- The chart colours `--s1`…`--s4` (light and dark) are a validated colour-blind-safe palette. Do not change them. The tier colours come from them.
+- Icons are inline SVG, never emoji. Warning severity is shown by glyph, text label and colour together.
+- Check 390, 768, 1024 and 1440 px in light and dark mode. There must be no horizontal page scroll and no console errors.
+
 ## Commands
 - Tests: `.venv/bin/python -m pytest -q`
 - Build: `.venv/bin/python scripts/build.py`. It must print `OK`. Review its WARN lines.

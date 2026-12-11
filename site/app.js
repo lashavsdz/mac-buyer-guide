@@ -177,11 +177,20 @@ function gotchasFor(v) {
   if (v.model.last_macos) out.push({ severity: "major", title: "No longer gets macOS updates", text: `Last supported macOS: ${v.model.last_macos}.` });
   return out;
 }
-function gotchaHtml(g) {
-  const icon = { info: "i", warn: "!", major: "!!" }[g.severity];
-  const src = g.source_id && sourcesById[g.source_id] ? ` <a class="small" href="${esc(sourcesById[g.source_id].url)}" target="_blank" rel="noopener">source</a>` : "";
-  return `<div class="gotcha ${g.severity}"><span class="icon" aria-label="${g.severity}">${icon}</span><span><strong>${esc(g.title)}.</strong> ${esc(g.text)}${src}</span></div>`;
+// Severity is carried by glyph shape and a text label as well as colour.
+const SEVERITY = {
+  info: { label: "Note", path: "M12 11v6M12 7h.01" },
+  warn: { label: "Caution", path: "M12 6v7M12 17h.01" },
+  major: { label: "Important", path: "M7 7l10 10M17 7 7 17" },
+};
+function gotchaHtml(g, compact = false) {
+  const sev = SEVERITY[g.severity] ?? SEVERITY.info;
+  const icon = `<span class="icon" role="img" aria-label="${sev.label}"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="${sev.path}"/></svg></span>`;
+  const src = g.source_id && sourcesById[g.source_id] ? ` <a href="${esc(sourcesById[g.source_id].url)}" target="_blank" rel="noopener">Source</a>` : "";
+  if (compact) return `<details class="gotcha ${g.severity}"><summary>${icon}<strong>${esc(g.title)}</strong></summary><p>${esc(g.text)}${src}</p></details>`;
+  return `<div class="gotcha ${g.severity}">${icon}<span><strong>${esc(g.title)}.</strong> ${esc(g.text)}${src}</span></div>`;
 }
+const ssdLabel = gb => gb >= 1024 ? `${gb / 1024} TB` : `${gb} GB`;
 
 // ---------- URL hash state ----------
 const state = { view: "find" };
@@ -365,7 +374,7 @@ const MODEL_COLS = [
   { k: "gpu", h: "GPU Metal", num: true, get: v => v.m.gb7_metal?.value, html: v => metricCell(v.m.gb7_metal) },
   { k: "bw", h: "Mem GB/s", num: true, get: v => v.chip?.mem_bandwidth_gbs },
   { k: "ram", h: "RAM (base → max)", num: true, get: v => v.maxRam, html: v => `${v.base_ram_gb} → ${v.maxRam} GB` },
-  { k: "ssd", h: "SSD base", num: true, get: v => v.base_ssd_gb, html: v => v.base_ssd_gb >= 1024 ? `${v.base_ssd_gb / 1024} TB` : `${v.base_ssd_gb} GB` },
+  { k: "ssd", h: "SSD base", num: true, get: v => v.base_ssd_gb, html: v => ssdLabel(v.base_ssd_gb) },
   { k: "bat", h: "Battery h", num: true, get: v => v.batteryH, html: v => v.batteryH == null ? fmt(null) : (v.batteryMeasured ? nf.format(v.batteryH) : `<span class="est" title="Apple's rating, not measured">${nf.format(v.batteryH)}</span>`) },
   { k: "kg", h: "Weight kg", num: true, get: v => v.weight_kg },
   { k: "disp", h: "Ext. displays", num: true, get: v => v.max_ext_displays },
@@ -429,7 +438,7 @@ const CMP_ROWS = [
   ["Brightness SDR / HDR (nits)", v => v.model.sdr_nits ? `${v.model.sdr_nits}${v.model.hdr_nits ? " / " + v.model.hdr_nits : ""}` : null],
   ["Memory & storage"],
   ["RAM options (GB)", v => v.ramOpts.join(", ")],
-  ["Base SSD", v => v.base_ssd_gb >= 1024 ? `${v.base_ssd_gb / 1024} TB` : `${v.base_ssd_gb} GB`],
+  ["Base SSD", v => ssdLabel(v.base_ssd_gb)],
   ["Ports & connectivity"],
   ["Thunderbolt / USB-C", v => v.tb_ports ? `${v.tb_ports} × ${({ "usb-c-10g": "USB-C 10Gb/s", tb3: "TB3/USB4", tb4: "TB4", tb5: "TB5" })[v.tb_version] ?? ""}` : null],
   ["External displays", v => v.max_ext_displays, { best: "max" }],
@@ -457,7 +466,7 @@ function renderCompare() {
   }
   state.ids = ids.join(","); writeHash();
   const opts = sel => variants.map(v => `<option value="${esc(v.id)}" ${v.id === sel ? "selected" : ""}>${esc(v.label)}</option>`).join("");
-  $("#cmp-pickers").innerHTML = ids.map((id, i) => `<div class="picker"><span class="swatch" style="background:var(${SLOTS[i]})"></span><select data-i="${i}" aria-label="Model ${i + 1}">${opts(id)}</select>${ids.length > 2 ? `<button class="btn" data-rm="${i}" aria-label="Remove">×</button>` : ""}</div>`).join("")
+  $("#cmp-pickers").innerHTML = ids.map((id, i) => `<div class="picker"><span class="swatch" style="background:var(${SLOTS[i]})"></span><select data-i="${i}" aria-label="Model ${i + 1}">${opts(id)}</select>${ids.length > 2 ? `<button class="btn" type="button" data-rm="${i}" aria-label="Remove model ${i + 1}">×</button>` : ""}</div>`).join("")
     + (ids.length < 4 ? `<div class="picker"><button class="btn" id="cmp-add" type="button">+ Add a model</button></div>` : "");
   const vs = ids.map(id => variantById[id]);
 
@@ -477,7 +486,7 @@ function renderCompare() {
       return `<td class="num"><span class="${x === best ? "best" : ""} ${est ? "est" : ""}">${txt}</span>${bar}</td>`;
     }).join("") + "</tr>";
   }
-  html += `<tr class="group"><th colspan="${vs.length + 1}">Watch out for</th></tr><tr><th scope="row"></th>${vs.map(v => `<td>${gotchasFor(v).map(gotchaHtml).join("") || '<span class="na">Nothing notable</span>'}</td>`).join("")}</tr>`;
+  html += `<tr class="group"><th colspan="${vs.length + 1}">Watch out for</th></tr><tr><th scope="row"></th>${vs.map(v => `<td>${gotchasFor(v).map(g => gotchaHtml(g, true)).join("") || '<span class="na">Nothing notable</span>'}</td>`).join("")}</tr>`;
   $("#cmp-table").innerHTML = html + "</tbody></table>";
 }
 
@@ -545,22 +554,27 @@ function renderFind() {
   const poolMax = {};
   cands.forEach(c => Object.entries(c.parts).forEach(([k, n]) => poolMax[k] = Math.max(poolMax[k] ?? 0, n)));
   const rel = (k, n) => poolMax[k] ? n / poolMax[k] : 0;
-  const best = top[0]?.score || 1;
+  const where = { any: "", msrp: " new", refurb: " refurbished", used: " used" }[market] ?? "";
+  $("#f-count").innerHTML = cands.length
+    ? `<strong>${cands.length} MacBook${cands.length === 1 ? "" : "s"}</strong> fit ${usd.format(budget)}${where}${cands.length > top.length ? ` <span class="muted">· top ${top.length} shown</span>` : ""}`
+    : "";
   $("#f-results").innerHTML = top.length ? top.map((c, i) => {
     const v = c.v;
+    const fit = Math.round(c.score * 100);
     const strengths = Object.entries(c.parts).filter(([k, n]) => weights[k] > 0 && rel(k, n) >= 0.9).sort((a, b) => weights[b[0]] - weights[a[0]]).slice(0, 3).map(([k]) => lcFirst(FACTORS[k].label));
     const weak = Object.entries(c.parts).filter(([k, n]) => rel(k, n) < 0.6 && weights[k] >= 15).map(([k]) => lcFirst(FACTORS[k].label));
     const ramNote = minRam > v.base_ram_gb ? ` Price is for the base ${v.base_ram_gb} GB; the ${minRam} GB version costs more.` : "";
     const g = gotchasFor(v).filter(x => x.severity !== "info").slice(0, 3);
-    return `<div class="card result"><div class="rank">${i + 1}</div><div>
-        <h3>${esc(v.label)}</h3>
-        <div class="scorebar" title="Fit ${Math.round(c.score * 100)} / 100"><div style="width:${(c.score / best) * 100}%"></div></div>
-        <div class="why">${strengths.length ? `Among Macs in budget, strong on ${strengths.join(", ")}.` : "No standout strength at this budget."}${weak.length ? ` Weaker on ${weak.join(", ")}.` : ""}${ramNote}
-        ${c.coverage < 0.7 ? ` <span class="muted">(Only ${Math.round(c.coverage * 100)}% of the weighting has data for this model.)</span>` : ""}</div>
-        ${g.map(gotchaHtml).join("")}
-        <p class="small"><a href="#view=compare&ids=${encodeURIComponent(v.id)}">Compare</a></p>
-      </div><div class="price">${usd.format(c.price.p)}<div class="small muted">${MARKET_LABEL[c.price.mk]}</div><div class="small muted">fit ${Math.round(c.score * 100)}</div></div></div>`;
-  }).join("") : `<div class="card">Nothing matches. Try a higher budget, “New, refurbished or used”, or fewer must-haves.</div>`;
+    const sub = [binLabel(v.bin), `${v.base_ram_gb} GB · ${ssdLabel(v.base_ssd_gb)}`, v.model.has_fan === false ? "fanless" : null].filter(Boolean).join(" · ");
+    return `<article class="card result"><div class="rank" aria-label="Rank ${i + 1}">${i + 1}</div><div class="body">
+        <h3>${esc(v.model.name)}</h3>
+        <p class="sub">${esc(sub)}</p>
+        <div class="fit"><span class="label">Fit ${fit}</span><div class="scorebar" aria-hidden="true"><div style="width:${Math.min(100, fit)}%"></div></div></div>
+        <p class="why">${strengths.length ? `Among Macs in budget, strong on ${strengths.join(", ")}.` : "No standout strength at this budget."}${weak.length ? ` Weaker on ${weak.join(", ")}.` : ""}${ramNote}${c.coverage < 0.7 ? ` <span class="muted">Only ${Math.round(c.coverage * 100)}% of the weighting has data for this model.</span>` : ""}</p>
+        ${g.length ? `<div class="gotchas">${g.map(x => gotchaHtml(x, true)).join("")}</div>` : ""}
+        <div class="actions"><a href="#view=compare&ids=${encodeURIComponent(v.id)}">Compare in detail</a></div>
+      </div><div class="price">${usd.format(c.price.p)}<div class="small muted">${MARKET_LABEL[c.price.mk]}</div></div></article>`;
+  }).join("") : `<div class="card empty"><p><strong>Nothing matches.</strong></p><p>Try a higher budget, “New, refurbished or used”, or fewer must-haves.</p></div>`;
 }
 
 // ---------- view: upgrade ----------
@@ -620,7 +634,8 @@ function renderTimeline() {
     const chipNames = [...new Set(vs.map(v => v.chip?.name))].join(", ");
     const from = vs.map(v => v.launch_price_usd).filter(Boolean);
     const [yy, mo, dd] = m.announced.split("-");
-    html += `<li><strong>${esc(m.name)}</strong> <span class="tag">${m.status}</span><br><span class="muted small">${dd ? +dd + " " : ""}${MONTHS[+mo - 1]} ${yy} · ${esc(chipNames)}${from.length ? ` · from ${usd.format(Math.min(...from))}` : ""}${m.discontinued ? ` · discontinued ${m.discontinued}` : ""}</span></li>`;
+    const until = m.discontinued ? ` · sold until ${MONTHS[+m.discontinued.slice(5, 7) - 1]} ${m.discontinued.slice(0, 4)}` : "";
+    html += `<li class="${esc(m.status)}"><strong>${esc(m.name)}</strong>${m.status === "shipping" ? ' <span class="tag on-sale">On sale</span>' : ""}<span class="meta">${dd ? +dd + " " : ""}${MONTHS[+mo - 1]} ${yy} · ${esc(chipNames)}${from.length ? ` · from ${usd.format(Math.min(...from))}` : ""}${until}</span></li>`;
   }
   $("#t-list").innerHTML = html;
 }
@@ -643,14 +658,16 @@ function wire() {
   bind("nav.tabs button", "click", e => setView(e.currentTarget.dataset.view));
   window.addEventListener("hashchange", () => { readHash(); setView(state.view); });
 
+  const themeNow = () => document.documentElement.dataset.theme ?? (matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light");
+  const themeLabel = () => $("#theme-toggle").setAttribute("aria-label", `Switch to ${themeNow() === "dark" ? "light" : "dark"} mode`);
+  themeLabel();
   $("#theme-toggle").addEventListener("click", () => {
-    const dark = matchMedia("(prefers-color-scheme: dark)").matches;
-    const cur = document.documentElement.dataset.theme ?? (dark ? "dark" : "light");
-    document.documentElement.dataset.theme = cur === "dark" ? "light" : "dark";
+    document.documentElement.dataset.theme = themeNow() === "dark" ? "light" : "dark";
     localStorage.setItem("theme", document.documentElement.dataset.theme);
+    themeLabel();
     RENDER[state.view]?.();
   });
-  matchMedia("(prefers-color-scheme: dark)").addEventListener("change", () => RENDER[state.view]?.());
+  matchMedia("(prefers-color-scheme: dark)").addEventListener("change", () => { themeLabel(); RENDER[state.view]?.(); });
 
   // chips
   $("#c-metric").innerHTML = chipMetricsAvailable().map(k => `<option value="${k}">${CHIP_METRICS[k].label}</option>`).join("");
@@ -722,7 +739,9 @@ async function init() {
   if (saved) document.documentElement.dataset.theme = saved;
   D = await fetch("data.json", { cache: "no-cache" }).then(r => r.json());
   buildModel();
-  $("#built").textContent = `Data updated ${D.built}`;
+  const [by, bm, bd] = D.built.split("-");
+  $("#built").textContent = `Updated ${+bd} ${MONTHS[+bm - 1]} ${by}`;
+  $("#tagline").textContent = `${D.models.length} models · ${variants.length} configurations · ${D.sources.length} sources`;
   $("#foot-built").textContent = `Built ${D.built} · ${D.sources.length} sources.`;
   readHash();
   wire();
