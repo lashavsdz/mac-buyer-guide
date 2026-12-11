@@ -990,8 +990,28 @@ function renderAI() {
     macs.sort((a, b) => (b.tps ?? 0) - (a.tps ?? 0));
   }
   $("#ai-macs-note").textContent = q
-    ? `${llm.name} as ${q.quant} is ${nf.format(q.size_gb)} GB and needs about ${nf.format(q.size_gb + overheadGB(q.size_gb, ctx))} GB with an ${ctx}k-token context. ${macs.length} configurations can hold it; the RAM column is the smallest option that does. Prices are tracked for the base RAM only, so where more is needed the price shown is the base one plus a RAM upgrade.`
+    ? `${llm.name} as ${q.quant} is ${nf.format(q.size_gb)} GB and needs about ${nf.format(q.size_gb + overheadGB(q.size_gb, ctx))} GB with an ${ctx}k-token context. ${macs.length} configurations can hold it, at the smallest RAM option that does; each row groups the bodies with the same chip, RAM and speed. Prices are tracked for the base RAM only, so where more is needed the price shown is the base one plus a RAM upgrade.`
     : `No ${AI_QUANTS[qk].label} file size recorded for ${llm.name}.`;
+  // As on Upgrade: the same chip, RAM and speed is one row listing every body with its cheapest price.
+  const groups = new Map();
+  for (const m of macs) {
+    const key = `${m.mv.chip_key}|${m.r}|${m.tps == null ? "" : m.tps.toFixed(1)}`;
+    if (!groups.has(key)) groups.set(key, { chip: m.mv.chip, bin: m.mv.bin, tier: m.mv.tier, r: m.r, tps: m.tps, measured: m.measured, bodies: [] });
+    groups.get(key).bodies.push(m);
+  }
+  const rowsG = [...groups.values()];
+  rowsG.forEach(g => g.bodies.sort((a, b) => (a.pr?.p ?? Infinity) - (b.pr?.p ?? Infinity)));
+  const maxT = Math.max(...rowsG.map(g => g.tps ?? 0), 1);
+  $("#ai-macs-groups").innerHTML = rowsG.map(g => {
+    const slow = g.tps != null && g.tps < USABLE_TPS;
+    return `<article class="upg-row ai-group">
+      <div class="upg-head">${chipTile(g.chip, "sm")}<div class="upg-name"><strong>${esc(g.chip.name)}</strong><span class="muted">${g.bin.cpu_cores}-core CPU · ${g.bin.gpu_cores}-core GPU · needs ${g.r} GB</span></div>
+        <div class="upg-val ${slow ? "down" : ""}">${g.tps != null ? nf.format(g.tps) : "—"}<small>tok/s, ${g.measured ? "measured" : "predicted"}${slow ? " · below " + USABLE_TPS : ""}</small></div></div>
+      <div class="upg-bar" role="img" aria-label="${g.tps != null ? nf.format(g.tps) : "no"} tokens per second"><span style="width:${Math.max(2, (g.tps ?? 0) / maxT * 100)}%;background:var(${slow ? "--neg" : TIER[g.tier].color})"></span></div>
+      <ul class="upg-bodies">${g.bodies.map(b => `<li><span>${esc(modelShort(b.mv.model))}</span>${b.pr ? `<b>${b.r > b.mv.base_ram_gb ? "from " : ""}${usd.format(b.pr.p)}</b><small>${MK_LABEL[b.pr.mk]}${b.r > b.mv.base_ram_gb ? " + RAM upgrade" : ""}</small>` : "<small>no price</small>"}</li>`).join("")}</ul>
+    </article>`;
+  }).join("");
+  $("#ai-macs-count").textContent = rowsG.length ? `${rowsG.length} results across ${macs.length} configurations` : "";
   $("#ai-macs").innerHTML = macs.length ? `<table><thead><tr><th>Mac</th><th class="num">RAM needed</th><th class="num">tok/s</th><th class="num">Cheapest price</th></tr></thead><tbody>`
     + macs.map(m => `<tr><td>${esc(m.mv.label)}</td><td class="num">${m.r} GB${m.r > m.mv.base_ram_gb ? ' <span class="muted">(upgrade)</span>' : ""}</td><td class="num">${tpsHtml(m)}</td><td class="num">${m.pr ? `${m.r > m.mv.base_ram_gb ? "from " : ""}${usd.format(m.pr.p)} <span class="muted">${m.pr.mk === "msrp" ? "new" : m.pr.mk}${m.r > m.mv.base_ram_gb ? " + RAM upgrade" : ""}</span>` : fmt(null)}</td></tr>`).join("")
     + "</tbody></table>" : "";

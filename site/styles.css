@@ -410,6 +410,9 @@ footer { max-width: 1320px; margin: 0 auto; padding: var(--sp-4) var(--sp-5) var
 .upg-you-name .eyebrow { grid-column: 1 / -1; margin: 0; }
 .upg-you .stats { margin: 0 0 0 auto; }
 .upg-list { display: grid; gap: var(--sp-3); }
+.ai-group { border: 1px solid var(--grid); border-radius: 12px; padding: var(--sp-3) var(--sp-4); }
+.ai-macs-table { margin-top: var(--sp-3); }
+.ai-macs-table summary { cursor: pointer; font-size: .875rem; font-weight: 500; color: var(--accent-ink); min-height: 32px; display: flex; align-items: center; }
 .upg-row { margin: 0; padding: var(--sp-4) var(--sp-5); display: grid; gap: var(--sp-2); }
 .upg-head { display: flex; align-items: center; gap: var(--sp-3); }
 .upg-name { display: grid; min-width: 0; }
