@@ -115,6 +115,7 @@ class ChipBin(Row):
     cpu_p: int
     cpu_e: int
     gpu_cores: int
+    mem_bandwidth_gbs: Optional[float] = None  # only when a cut-down bin has less than its chip
     source_id: str
 
     @model_validator(mode="after")

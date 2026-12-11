@@ -49,7 +49,7 @@ Then open http://localhost:8000.
 ## Updating data
 
 1. Edit the CSVs in `data/`. Add the source to `sources.csv` first, then cite its `source_id`.
-2. To add a new chip, add rows to `chips.csv` and `chip_bins.csv` (e.g. `m7`, `m7-12c12g`).
+2. To add a new chip, add rows to `chips.csv` and `chip_bins.csv` (e.g. `m7`, `m7-12c12g`). Fill `chip_bins.mem_bandwidth_gbs` only when Apple gives a cut-down bin less bandwidth than its chip.
 3. To add a new MacBook, add a row to `models.csv`, plus one `variants.csv` row per chip bin offered.
 4. Benchmarks go in `benchmarks.csv`, one row per source × subject × metric. If several sources cover the same value, the build publishes the median and warns when they disagree by more than 10 %.
 5. Run `scripts/build.py`. It must print `OK`.

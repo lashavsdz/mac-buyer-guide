@@ -34,8 +34,8 @@ def test_valid_fixture_builds(data, tmp_path, capsys):
 
 
 @pytest.mark.parametrize("name,line,needle", [
-    ("chip_bins", "m1-8c9g,m1,8,0,4,4,7,fx-src", "disagrees"),
-    ("chip_bins", "m1-9c7g,m1,9,0,4,4,7,fx-src", "super+p+e"),
+    ("chip_bins", "m1-8c9g,m1,8,0,4,4,7,,fx-src", "disagrees"),
+    ("chip_bins", "m1-9c7g,m1,9,0,4,4,7,,fx-src", "super+p+e"),
     ("benchmarks", "chip,m1-8c8g,gb6_multi,8000,tok/s,measured,fx-src,2026-12-11,", "unit"),
     ("benchmarks", "chip,m1-8c8g,made_up,1,points,measured,fx-src,,", "unknown metric"),
     ("benchmarks", "chip,m9-8c8g,gb6_multi,8000,points,measured,fx-src,,", "unknown chip"),

@@ -41,9 +41,11 @@ The `line` part of a `model_id` is `mba` for MacBook Air, `mbp` for MacBook Pro 
 | prores_engines | count of ProRes engines; 0 if none |
 
 ### chip_bins.csv (every CPU/GPU core configuration sold in a MacBook, plus the top desktop Ultra bin)
-`chip_key, chip_id, cpu_cores, cpu_super, cpu_p, cpu_e, gpu_cores, source_id`
+`chip_key, chip_id, cpu_cores, cpu_super, cpu_p, cpu_e, gpu_cores, mem_bandwidth_gbs, source_id`
 
 `cpu_super` is 0 before M6, and `cpu_cores = cpu_super + cpu_p + cpu_e`.
+
+`mem_bandwidth_gbs` is filled only when Apple gives a cut-down bin less bandwidth than its chip (e.g. M4 Max 14-core: 410 vs 546 GB/s); it then overrides `chips.mem_bandwidth_gbs` everywhere in the site, including the Local AI speed model. Leave it empty otherwise.
 
 ### models.csv (one row per chassis generation)
 | column | meaning |
