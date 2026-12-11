@@ -268,6 +268,10 @@ function renderChips() {
   const norm = state.cnorm === "1", zero = state.czero !== "0", log = state.clog === "1", ultra = state.cultra !== "0";
   $("#c-metric").value = metric; $("#c-norm").checked = norm; $("#c-zero").checked = zero; $("#c-log").checked = log; $("#c-ultra").checked = ultra;
   document.querySelectorAll("#view-chips [data-mode]").forEach(b => b.setAttribute("aria-pressed", b.dataset.mode === mode));
+  // Only the dot chart can start above 0: bars must start at 0 to keep their lengths honest, and a log axis has no 0.
+  const zeroLocked = mode !== "gen" || log;
+  $("#c-zero").disabled = zeroLocked;
+  $("#c-zero").closest("label").title = zeroLocked ? (log ? "A log scale has no zero" : "Bars always start at 0 so their lengths stay comparable") : "";
 
   const ref = topBinScore("m1", metric)?.s.value;
   const scale = x => norm && ref ? (x / ref) * 100 : x;
@@ -332,6 +336,13 @@ function renderChips() {
         data: [{ xAxis: scale(neo.s.value) }],
       };
     }
+    // The transparent stack base starts at 0, so ECharts would always include 0; set the minimum explicitly instead.
+    const allVals = Object.values(pts).flat().map(p => p.value[0]).concat(neo ? [scale(neo.s.value)] : []);
+    let xMin;
+    if (!zero && !log && allVals.length) {
+      const lowest = Math.min(...allVals) * 0.9, step = 10 ** Math.floor(Math.log10(lowest)) / 2;
+      xMin = Math.floor(lowest / step) * step;
+    }
     const ROW = 64, AXIS = 40, TOP = 28;
     $("#c-chart").style.height = gens.length * ROW + AXIS + TOP + "px";
     $("#c-best").hidden = false;
@@ -360,7 +371,7 @@ function renderChips() {
             + `<br><span class="muted small">${d.s.kind === "estimate" ? "Estimate · " : ""}${d.s.sources.map(id => esc(sourcesById[id]?.publisher ?? id)).join(", ")}</span>`;
         },
       },
-      xAxis: { type: log ? "log" : "value", scale: !zero && !log, ...o.axisCommon, axisLine: { show: false }, axisLabel: { ...o.axisCommon.axisLabel, formatter: v => v >= 1000 ? `${nf.format(v / 1000)}k` : nf.format(v) } },
+      xAxis: { type: log ? "log" : "value", min: xMin, ...o.axisCommon, axisLine: { show: false }, axisLabel: { ...o.axisCommon.axisLabel, formatter: v => v >= 1000 ? `${nf.format(v / 1000)}k` : nf.format(v) } },
       yAxis: { type: "category", data: cats, axisLine: { show: false }, axisTick: { show: false }, axisLabel: { show: false }, splitLine: { show: false } },
       series,
     });
@@ -425,7 +436,7 @@ const MODEL_COLS = [
   { k: "bat", h: "Battery h", num: true, get: v => v.batteryH, html: v => v.batteryH == null ? fmt(null) : (v.batteryMeasured ? nf.format(v.batteryH) : `<span class="est" title="Apple's rating, not measured">${nf.format(v.batteryH)}</span>`) },
   { k: "kg", h: "Weight kg", num: true, get: v => v.weight_kg },
   { k: "disp", h: "Ext. displays", num: true, get: v => v.max_ext_displays },
-  { k: "fan", h: "Fan", get: v => v.model.has_fan == null ? null : (v.model.has_fan ? "yes" : "no") },
+  { k: "fan", h: "Fan", get: v => v.model.has_fan == null ? null : (v.model.has_fan ? 1 : 0), html: v => v.model.has_fan == null ? fmt(null) : (v.model.has_fan ? "Yes" : "No") },
   { k: "new", h: "New $", num: true, get: v => v.price.msrp, html: v => v.price.msrp ? usd.format(v.price.msrp) : fmt(null) },
   { k: "launch", h: "Launch $", num: true, get: v => v.price.launch, html: v => v.price.launch ? usd.format(v.price.launch) : fmt(null) },
   { k: "refurb", h: "Refurb $", num: true, get: v => v.price.refurb, html: v => v.price.refurb ? usd.format(v.price.refurb) : fmt(null) },
