@@ -380,7 +380,7 @@ function renderChips() {
     c.setOption({
       ...o, grid: { left: 170, right: 70, top: 10, bottom: 30 },
       tooltip: { ...o.tooltip, trigger: "item", formatter: p => { const r = rows[p.dataIndex]; return `<strong>${esc(binLabel(r.bin))}</strong><br>${nf.format(r.value)}${unit ? " " + unit : ""}${r.s.kind === "estimate" ? " <span class='muted'>(estimate)</span>" : ""}`; } },
-      xAxis: { type: log ? "log" : "value", scale: !zero && !log, ...o.axisCommon, axisLabel: { color: css("--ink-2"), formatter: v => nf.format(v) } },
+      xAxis: { type: log ? "log" : "value", scale: !zero && !log, ...o.axisCommon, splitNumber: innerWidth < 600 ? 3 : 5, axisLabel: { color: css("--ink-2"), hideOverlap: true, formatter: v => v >= 1000 && innerWidth < 600 ? `${nf.format(v / 1000)}k` : nf.format(v) } },
       yAxis: { type: "category", data: rows.map(r => binLabel(r.bin)), ...o.axisCommon, splitLine: { show: false }, axisLabel: { color: css("--ink"), fontSize: 11 } },
       series: [{
         type: "bar", barMaxWidth: 14, barCategoryGap: "30%",
