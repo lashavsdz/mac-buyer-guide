@@ -67,7 +67,7 @@ The `line` part of a `model_id` is `mba` for MacBook Air, `mbp` for MacBook Pro 
 | bluetooth | e.g. `5.0`, `5.3`, `6` |
 | hdmi | `none` / `2.0` / `2.1` |
 | sd_slot, magsafe, touch_id, has_fan | booleans |
-| last_macos | the last macOS it gets; empty if it is still supported by the current macOS |
+| last_macos | the last macOS it gets, or `current` if the current macOS still supports it; empty if not checked yet (shown as "Unknown") |
 | apple_intelligence | boolean |
 
 ### variants.csv (one row per model × CPU/GPU bin, i.e. what you actually buy)
@@ -126,7 +126,7 @@ Metrics, with their subject type and unit:
 ### gotchas.csv
 | column | meaning |
 |---|---|
-| applies_to | `model_id`, `chip_id` or `chip_key` values, separated by `;`, or `*` for all |
+| applies_to | `model_id`, `chip_id`, `chip_key` or `model_id/chip_key` (one configuration) values, separated by `;`, or `*` for all. A row matches if any value matches, so use `model_id/chip_key` for "this chip in this model only" |
 | severity | `info` / `warn` / `major` |
 | title | short title |
 | text | one or two plain sentences |

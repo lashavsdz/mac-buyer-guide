@@ -427,7 +427,7 @@ def main(data_dir: Path = DATA, out: Path = OUT) -> int:
     for r in d["gotchas"]:
         if r.applies_to != "*":
             for t in r.applies_to.split(";"):
-                if t not in models | chips | bins:
+                if t not in models | chips | bins | variants:
                     errors.append(f"gotchas {r.gotcha_id}: unknown target {t}")
     site = data_dir.parent / "site"
     pictured: set[str] = set()

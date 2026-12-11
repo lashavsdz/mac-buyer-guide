@@ -159,7 +159,7 @@ function buildModel() {
       ramOpts,
       batteryH: m.battery_web_h?.value ?? v.rated_web_h ?? null,
       batteryMeasured: !!m.battery_web_h,
-      supported: !model.last_macos,
+      supported: model.last_macos === "current" ? true : model.last_macos ? false : null,
       current: onSale,
       price: {
         // Apple's current price; the launch price only when no current price was recorded.
@@ -177,9 +177,9 @@ function buildModel() {
 }
 
 function gotchasFor(v) {
-  const keys = new Set([v.model_id, v.chip_key, v.bin.chip_id]);
+  const keys = new Set([v.id, v.model_id, v.chip_key, v.bin.chip_id]);
   const out = D.gotchas.filter(g => g.applies_to === "*" || g.applies_to.split(";").some(t => keys.has(t)));
-  if (v.model.last_macos) out.push({ severity: "major", title: "No longer gets macOS updates", text: `Last supported macOS: ${v.model.last_macos}.` });
+  if (v.supported === false) out.push({ severity: "major", title: "No longer gets macOS updates", text: `Last supported macOS: ${v.model.last_macos}.` });
   return out;
 }
 // Severity is carried by glyph shape and a text label as well as colour.
@@ -216,16 +216,18 @@ function readHash() {
   const p = new URLSearchParams(location.hash.slice(1));
   for (const [k, v] of p) state[k] = v;
 }
-function writeHash() {
+function writeHash(push = false) {
   const p = new URLSearchParams();
   for (const [k, v] of Object.entries(state)) if (v !== "" && v != null) p.set(k, v);
-  history.replaceState(null, "", "#" + p.toString());
+  const url = "#" + p.toString();
+  if (url !== location.hash) history[push ? "pushState" : "replaceState"](null, "", url);
 }
-function setView(view) {
+function setView(view, push = false) {
+  const changed = state.view !== view;
   state.view = view;
   document.querySelectorAll("nav.tabs button").forEach(b => b.setAttribute("aria-selected", b.dataset.view === view));
   document.querySelectorAll("section.view").forEach(s => s.hidden = s.id !== `view-${view}`);
-  writeHash();
+  writeHash(push && changed);
   RENDER[view]?.();
 }
 
@@ -426,7 +428,7 @@ function srcLink(id) {
 // ---------- view: models table ----------
 const MODEL_COLS = [
   { k: "label", h: "Model · chip", get: v => v.label, html: v => `<span class="tier-dot" style="background:var(${TIER[v.tier].color})"></span>${esc(v.label)}${v.current ? ' <span class="tag">sold new</span>' : ""}` },
-  { k: "year", h: "Year", num: true, get: v => v.year },
+  { k: "year", h: "Year", num: true, get: v => v.year, html: v => String(v.year) },
   { k: "cpu1", h: "CPU 1-core", num: true, get: v => v.m.gb7_single?.value, html: v => metricCell(v.m.gb7_single) },
   { k: "cpuN", h: "CPU multi", num: true, get: v => v.m.gb7_multi?.value, html: v => metricCell(v.m.gb7_multi) },
   { k: "gpu", h: "GPU Metal", num: true, get: v => v.m.gb7_metal?.value, html: v => metricCell(v.m.gb7_metal) },
@@ -448,13 +450,14 @@ function metricCell(s) {
   return s.kind === "estimate" ? `<span class="est" ${t}>${nf.format(s.value)}</span>` : nf.format(s.value);
 }
 const selected = new Set();
+const normQ = t => t.toLowerCase().replace(/["“”″]|''/g, "″").replace(/[\s-]*inch\b/g, "″").replace(/[\s-]+/g, " ").trim();
 function renderModels() {
-  const q = (state.mq ?? "").toLowerCase(), line = state.mline ?? "", tier = state.mtier ?? "", yearMin = +(state.myear ?? 0), cur = state.mcur === "1";
+  const q = normQ(state.mq ?? ""), line = state.mline ?? "", tier = state.mtier ?? "", yearMin = +(state.myear ?? 0), cur = state.mcur === "1";
   $("#m-q").value = state.mq ?? ""; $("#m-line").value = line; $("#m-tier").value = tier; $("#m-year").value = String(yearMin || ""); $("#m-current").checked = cur;
   const sortK = state.msort ?? "year", dir = state.mdir === "asc" ? 1 : -1;
   const col = MODEL_COLS.find(c => c.k === sortK) ?? MODEL_COLS[1];
   const rows = variants.filter(v =>
-    (!q || v.label.toLowerCase().includes(q) || v.model.name.toLowerCase().includes(q)) &&
+    (!q || normQ(v.label).includes(q) || normQ(v.model.name).includes(q)) &&
     (!line || v.model.line === line) && (!tier || v.tier === tier) && v.year >= yearMin && (!cur || v.current))
     .sort((a, b) => {
       const x = col.get(a), y = col.get(b);
@@ -515,17 +518,17 @@ const CMP_ROWS = [
   ["Used (typical)", v => v.price.used, { best: "min", money: true }],
   ["Longevity"],
   ["Announced", v => v.model.announced],
-  ["macOS updates", v => v.model.last_macos ? `Ended (${v.model.last_macos})` : "Current"],
+  ["macOS updates", v => v.supported == null ? "Unknown" : v.supported ? "Current" : `Ended (${v.model.last_macos})`],
   ["Apple Intelligence", v => v.model.apple_intelligence == null ? null : v.model.apple_intelligence ? "Yes" : "No"],
 ];
 function renderCompare() {
-  const ids = (state.ids ?? "").split(",").filter(id => variantById[id]).slice(0, 4);
+  const ids = [...new Set((state.ids ?? "").split(",").filter(id => variantById[id]))].slice(0, 4);
   while (ids.length < 2 && variants.length > ids.length) {
     const pick = [...variants].reverse().find(v => !ids.includes(v.id) && v.current) ?? variants.find(v => !ids.includes(v.id));
     ids.push(pick.id);
   }
   state.ids = ids.join(","); writeHash();
-  const opts = sel => variants.map(v => `<option value="${esc(v.id)}" ${v.id === sel ? "selected" : ""}>${esc(v.label)}</option>`).join("");
+  const opts = sel => variants.map(v => `<option value="${esc(v.id)}" ${v.id === sel ? "selected" : ids.includes(v.id) ? "disabled" : ""}>${esc(v.label)}</option>`).join("");
   $("#cmp-pickers").innerHTML = ids.map((id, i) => `<div class="picker"><span class="swatch" style="background:var(${SLOTS[i]})"></span><select data-i="${i}" aria-label="Model ${i + 1}">${opts(id)}</select>${ids.length > 2 ? `<button class="btn" type="button" data-rm="${i}" aria-label="Remove model ${i + 1}">×</button>` : ""}</div>`).join("")
     + (ids.length < 4 ? `<div class="picker"><button class="btn" id="cmp-add" type="button">+ Add a model</button></div>` : "");
   const vs = ids.map(id => variantById[id]);
@@ -594,8 +597,13 @@ function renderFind() {
   const budget = +(state.budget ?? 1200), market = state.market ?? "any", use = USES[state.use] ? state.use : "everyday";
   const size = state.size ?? "any", minRam = +(state.ram ?? 0), sortBy = state.fsort ?? "fit";
   const needDisplays = state.disp === "1", needFan = state.fan === "1", needSupported = state.sup !== "0";
-  $("#f-budget").value = budget; $("#f-market").value = market; $("#f-use").value = use; $("#f-size").value = size; $("#f-ram").value = String(minRam);
+  if (document.activeElement !== $("#f-budget")) $("#f-budget").value = budget;
+  $("#f-market").value = market; $("#f-use").value = use; $("#f-size").value = size; $("#f-ram").value = String(minRam);
   $("#f-displays").checked = needDisplays; $("#f-fan").checked = needFan; $("#f-supported").checked = needSupported;
+  // Only Macs known to have lost updates are dropped; with no support data at all the filter would do nothing, so it is disabled.
+  const noMacosData = variants.every(v => v.supported == null);
+  $("#f-supported").disabled = noMacosData;
+  $("#f-supported").closest("label").title = noMacosData ? "macOS support end dates are not collected yet" : "";
   document.querySelectorAll("#view-find [data-sort]").forEach(b => b.setAttribute("aria-pressed", b.dataset.sort === sortBy));
   if (!$("#f-weights").childElementCount) renderFindWeights();
   const weights = currentWeights();
@@ -603,7 +611,7 @@ function renderFind() {
   const sizeOk = v => size === "any" || (size === "small" && v.model.size_in < 14.9) || (size === "mid" && v.model.size_in >= 14.9 && v.model.size_in < 16) || (size === "large" && v.model.size_in >= 16);
   const cands = variants.map(v => ({ v, price: priceFor(v, market) }))
     .filter(({ v, price }) => price && price.p <= budget && sizeOk(v) && v.maxRam >= minRam
-      && (!needDisplays || (v.max_ext_displays ?? 0) >= 2) && (!needFan || v.model.has_fan) && (!needSupported || v.supported))
+      && (!needDisplays || (v.max_ext_displays ?? 0) >= 2) && (!needFan || v.model.has_fan) && (!needSupported || v.supported !== false))
     .map(c => ({ ...c, ...scoreVariant(c.v, weights) }));
   // A config with more RAM than the base costs more; flag it rather than price it, since only base prices are tracked.
   cands.forEach(c => c.value = c.score / c.price.p * 1000);
@@ -851,7 +859,7 @@ function renderAI() {
     c.setOption({
       ...o, grid: { left: 40, right: 24, top: 36, bottom: 44 },
       tooltip: { ...o.tooltip, trigger: "item", formatter: p => { const r = p.data.r; return `<strong>${esc(r.llm.name)}</strong> <span class="muted">${esc(r.q.quant)} · ${nf.format(r.size)} GB</span><br>${nf.format(r.tps)} tok/s ${r.measured ? "(measured)" : "(predicted)"}<br>Intelligence index ${nf.format(r.aa)}`; } },
-      xAxis: { type: "log", name: "tokens / second (log)", nameLocation: "middle", nameGap: 28, ...o.axisCommon, axisLabel: { ...o.axisCommon.axisLabel, formatter: x => nf.format(x) } },
+      xAxis: { type: "log", min: 10 ** Math.floor(Math.log10(Math.min(USABLE_TPS, ...pts.map(r => r.tps)) * 0.8)), name: "tokens / second (log)", nameLocation: "middle", nameGap: 28, ...o.axisCommon, axisLabel: { ...o.axisCommon.axisLabel, formatter: x => nf.format(x) } },
       yAxis: { type: "value", min: 0, ...o.axisCommon },
       series: [{
         type: "scatter", symbolSize: 13,
@@ -941,8 +949,9 @@ function bind(sel, ev, fn) { document.querySelectorAll(sel).forEach(el => el.add
 function setState(patch) { Object.assign(state, patch); writeHash(); RENDER[state.view]?.(); }
 
 function wire() {
-  bind("nav.tabs button", "click", e => setView(e.currentTarget.dataset.view));
-  window.addEventListener("hashchange", () => { readHash(); setView(state.view); });
+  bind("nav.tabs button", "click", e => setView(e.currentTarget.dataset.view, true));
+  // popstate covers Back/Forward and hash links alike.
+  window.addEventListener("popstate", () => { readHash(); setView(state.view); });
 
   const themeNow = () => document.documentElement.dataset.theme ?? (matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light");
   const themeLabel = () => $("#theme-toggle").setAttribute("aria-label", `Switch to ${themeNow() === "dark" ? "light" : "dark"} mode`);
@@ -996,7 +1005,11 @@ function wire() {
   // find
   $("#f-use").innerHTML = Object.entries(USES).map(([k, u]) => `<option value="${k}">${u.label}</option>`).join("");
   const clearW = () => { for (const k of Object.keys(FACTORS)) delete state["w_" + k]; };
-  $("#f-budget").addEventListener("change", e => setState({ budget: e.target.value }));
+  let budgetTimer;
+  const setBudget = el => { const x = Math.round(+el.value); if (el.value.trim() !== "" && Number.isFinite(x)) setState({ budget: String(Math.max(0, x)) }); };
+  $("#f-budget").addEventListener("input", e => { clearTimeout(budgetTimer); budgetTimer = setTimeout(() => setBudget(e.target), 250); });
+  // On leaving the field, an empty or invalid entry snaps back to the last valid budget.
+  $("#f-budget").addEventListener("change", e => { clearTimeout(budgetTimer); setBudget(e.target); e.target.value = state.budget ?? 1200; });
   $("#f-market").addEventListener("change", e => setState({ market: e.target.value }));
   $("#f-use").addEventListener("change", e => { clearW(); setState({ use: e.target.value }); renderFindWeights(); });
   $("#f-size").addEventListener("change", e => setState({ size: e.target.value }));
