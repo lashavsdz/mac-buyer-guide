@@ -1,0 +1,2 @@
+llm_id,family,name,params_total_b,params_active_b,arch,license,released,context_k,hf_repo,source_id
+fx-llm-8b,Fixture,Fixture LLM 8B,8,,dense,Apache-2.0,2026-01,128,example/fx-llm-8b,fx-src

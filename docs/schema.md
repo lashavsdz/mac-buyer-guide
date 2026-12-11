@@ -144,3 +144,38 @@ Metrics, with their subject type and unit:
 
 Images are Apple's silver front-view renders from the background images on `apple.com/mac/compare/` (`/v/mac/compare/…/images/overview/compare_macbook_*_silver__*_large_2x.jpg`), resized to 320 px wide. Lasha decided on 2026-12-11 to use them despite the takedown risk; they are credited "© Apple Inc." with a not-affiliated note. Where Apple reuses one render for several models (M2 to M4 Air, 2021 to 2024 Pro 14/16, M5 and M6 Pro 14), one row covers them all.
 
+### llm_models.csv (open-weights language models for the Local AI tab)
+| column | meaning |
+|---|---|
+| llm_id | lowercase slug, e.g. `qwen3-30b-a3b` |
+| family, name | model family and display name |
+| params_total_b | total parameters, billions (sets the RAM needed) |
+| params_active_b | MoE only: parameters active per token, billions (sets the speed). Required when `arch` is `moe` |
+| arch | `dense` or `moe` |
+| license, released (YYYY-MM), context_k (max context, thousands of tokens), hf_repo | facts from the model card |
+
+### llm_quants.csv (file sizes per quantization)
+| column | meaning |
+|---|---|
+| llm_id, format (`gguf`\|`mlx`), quant | e.g. `gguf`, `Q4_K_M`; `mlx`, `4bit`. Unique per llm_id + format + quant |
+| size_gb | total file size in GB (10^9 bytes), all shards summed, from the Hugging Face file list |
+
+### llm_scores.csv (quality)
+| column | meaning |
+|---|---|
+| metric | `aa_index` (Artificial Analysis Intelligence Index, the one the site uses), `lmarena_text`, `livebench` |
+| value, observed | score and the date it was read; the site shows the median across sources |
+
+### llm_speed.csv (measured tokens/second on Apple silicon)
+| column | meaning |
+|---|---|
+| chip_key, llm_id, quant | what was measured. A source naming only the chip gets its top bin, with "bin assumed" in note |
+| runtime | `llama.cpp`, `mlx`, `ollama` or `lmstudio` |
+| context | prompt length, if stated |
+| pp_tps, tg_tps | prompt processing and generation speed; at least one is required |
+
+How the site uses them (`renderAI()` in app.js):
+- **Fit:** file size + a context allowance (1 GB + 8 % of the file at 8k tokens, 25 % at 32k) must be at most the default GPU memory limit, which is 2/3 of RAM up to 36 GB and 3/4 above. "Tight" means it fits under 90 % of RAM, which needs `iogpu.wired_limit_mb` raised.
+- **Speed:** a measured `tg_tps` for the same chip bin, model and quant family wins. Otherwise tok/s ≈ k × bandwidth ÷ (file GB × active share). k is calibrated per bin from the `llama_tg128` benchmark (Llama 7B Q4_0, 3.56 GiB), using the median k for bins that have none. The Local AI note prints the median error of these predictions against every measured row.
+- **Find my Mac:** the "Local AI" factor is the highest `aa_index` among models that fit the base RAM at 4-bit and run at 10 tok/s or more.
+

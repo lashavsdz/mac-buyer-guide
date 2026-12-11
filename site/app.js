@@ -33,7 +33,7 @@ const FACTORS = {
   cpu1: { label: "CPU single-core", get: v => v.m.gb7_single?.value ?? null },
   cpuN: { label: "CPU multi-core", get: v => v.m.gb7_multi?.value ?? null },
   gpu: { label: "GPU", get: v => v.m.gb7_metal?.value ?? null },
-  ai: { label: "Local AI (bandwidth)", get: v => v.chip?.mem_bandwidth_gbs ?? null },
+  ai: { label: "Local AI (smartest model it runs)", get: v => aiCapability(v) },
   ram: { label: "Max RAM you can get", get: v => v.maxRam ?? null },
   battery: { label: "Battery life", get: v => v.batteryH ?? null },
   light: { label: "Light weight", get: v => v.weight_kg ?? null, lower: true },
@@ -45,7 +45,7 @@ const USES = {
   dev: { label: "Software development", w: { cpuN: 30, cpu1: 25, ram: 20, battery: 15, light: 10 } },
   photo: { label: "Photo & video editing", w: { cpuN: 25, gpu: 25, display: 20, ram: 15, battery: 15 } },
   three_d: { label: "3D, gaming, GPU work", w: { gpu: 50, cpuN: 15, ram: 15, sustained: 10, display: 10 } },
-  llm: { label: "Local AI / LLMs", w: { ram: 40, ai: 35, gpu: 15, cpuN: 10 } },
+  llm: { label: "Local AI / LLMs", w: { ai: 60, ram: 25, cpuN: 15 } },
 };
 
 const TIER = {
@@ -683,6 +683,189 @@ function renderUpgrade() {
     + "</tbody></table>";
 }
 
+// ---------- view: local AI ----------
+// Decode speed is memory-bound: tok/s ≈ k × bandwidth ÷ GB read per token. k is calibrated per chip bin from the
+// llama.cpp "Llama 7B Q4_0" tg128 rows (3.56 GiB of weights); a bin without that row uses the median k.
+// MoE models read only their active experts per token, so they need RAM for all weights but bandwidth for the active share.
+const LLAMA7B_Q4_GB = 3.56 * 1.073741824;
+const AI_QUANTS = {
+  q4: { label: "4-bit GGUF (Q4_K_M)", format: "gguf", pick: q => q.quant === "Q4_K_M" ? 3 : /^(Q4|IQ4|MXFP4)/i.test(q.quant) ? 2 : 0, bits: 4 },
+  q8: { label: "8-bit GGUF (Q8_0)", format: "gguf", pick: q => q.quant === "Q8_0" ? 3 : /^Q8/i.test(q.quant) ? 2 : 0, bits: 8 },
+  mlx4: { label: "4-bit MLX", format: "mlx", pick: q => /^4.?bit/i.test(q.quant) ? 3 : /mxfp4/i.test(q.quant) ? 2 : 0, bits: 4 },
+};
+const AI_CTX = { 8: "8k tokens", 32: "32k tokens" };
+const USABLE_TPS = 10;
+let kByBin = null, kMedian = null;
+function calibrateAI() {
+  kByBin = {};
+  for (const b of D.chip_bins) {
+    const s = chipScore(b.chip_key, "llama_tg128"), bw = chips[b.chip_id]?.mem_bandwidth_gbs;
+    if (s && bw) kByBin[b.chip_key] = s.value * LLAMA7B_Q4_GB / bw;
+  }
+  const ks = Object.values(kByBin).sort((a, b) => a - b);
+  kMedian = ks.length ? ks[Math.floor(ks.length / 2)] : 0.6;
+}
+// macOS lets the GPU wire about 2/3 of RAM up to 36 GB and about 3/4 above; `sudo sysctl iogpu.wired_limit_mb` raises it.
+const usableGB = ram => ram <= 36 ? ram * 2 / 3 : ram * 0.75;
+// Rough KV-cache and runtime allowance: grows with context and with model size.
+const overheadGB = (size, ctx) => 1 + size * (ctx >= 32 ? 0.25 : 0.08);
+function quantFor(llmId, qk) {
+  const q = AI_QUANTS[qk];
+  let best = null;
+  for (const r of D.llm_quants ?? []) if (r.llm_id === llmId && r.format === q.format) {
+    const sc = q.pick(r);
+    if (sc && (!best || sc > best.sc)) best = { sc, r };
+  }
+  return best?.r ?? null;
+}
+const activeShare = llm => llm.arch === "moe" && llm.params_active_b ? llm.params_active_b / llm.params_total_b : 1;
+function predictTps(chipKey, llm, sizeGB) {
+  const bw = chips[bins[chipKey]?.chip_id]?.mem_bandwidth_gbs;
+  if (!bw || !sizeGB) return null;
+  return (kByBin[chipKey] ?? kMedian) * bw / (sizeGB * activeShare(llm));
+}
+function measuredTps(chipKey, llmId, qk) {
+  const q = AI_QUANTS[qk];
+  const rows = (D.llm_speed ?? []).filter(r => r.chip_key === chipKey && r.llm_id === llmId && r.tg_tps != null
+    && q.pick({ quant: r.quant }) && (q.format === "mlx" ? r.runtime === "mlx" : r.runtime !== "mlx"));
+  return rows.length ? { tps: median(rows.map(r => r.tg_tps)), rows } : null;
+}
+function aaIndex(llmId) {
+  const v = (D.llm_scores ?? []).filter(r => r.llm_id === llmId && r.metric === "aa_index").map(r => r.value);
+  return v.length ? median(v) : null;
+}
+// One row per LLM for a given Mac: does it fit, and how fast.
+function aiRows(v, ram, qk, ctx) {
+  const use = usableGB(ram);
+  return (D.llm_models ?? []).map(llm => {
+    const q = quantFor(llm.llm_id, qk);
+    const size = q?.size_gb ?? null;
+    const need = size != null ? size + overheadGB(size, ctx) : null;
+    const fit = need == null ? "unknown" : need <= use ? "fits" : need <= ram * 0.9 ? "tight" : "no";
+    const meas = size != null ? measuredTps(v.chip_key, llm.llm_id, qk) : null;
+    const tps = meas ? meas.tps : size != null ? predictTps(v.chip_key, llm, size) : null;
+    return { llm, q, size, need, fit, tps, measured: !!meas, aa: aaIndex(llm.llm_id) };
+  });
+}
+// How well the prediction matches every measured row (shown in the method note).
+function aiValidation() {
+  const errs = [];
+  for (const r of D.llm_speed ?? []) {
+    const llm = (D.llm_models ?? []).find(m => m.llm_id === r.llm_id);
+    const q = (D.llm_quants ?? []).find(x => x.llm_id === r.llm_id && x.quant === r.quant);
+    if (!llm || !q || r.tg_tps == null) continue;
+    const p = predictTps(r.chip_key, llm, q.size_gb);
+    if (p) errs.push(Math.abs(p / r.tg_tps - 1));
+  }
+  return errs.length ? { n: errs.length, mape: median(errs) * 100 } : null;
+}
+// Find-my-Mac factor: the highest intelligence index among models that fit the base RAM at 4-bit and run at
+// USABLE_TPS or faster. Without LLM data it falls back to memory bandwidth.
+function aiCapability(v) {
+  if (!(D.llm_models ?? []).length) return v.chip?.mem_bandwidth_gbs ?? null;
+  if (!kByBin) calibrateAI();
+  const ok = aiRows(v, v.base_ram_gb, "q4", 8).filter(r => r.fit === "fits" && r.tps >= USABLE_TPS && r.aa != null);
+  return ok.length ? Math.max(...ok.map(r => r.aa)) : 0;
+}
+const FIT_LABEL = { fits: "Fits", tight: "Tight", no: "Too big", unknown: "No size data" };
+function fitHtml(f) {
+  return `<span class="fit-tag ${f}">${FIT_LABEL[f]}</span>`;
+}
+function tpsHtml(r) {
+  if (r.tps == null) return fmt(null);
+  const t = nf.format(r.tps);
+  return r.measured ? `<strong>${t}</strong>` : `<span class="est" title="Predicted from memory bandwidth">${t}</span>`;
+}
+function renderAI() {
+  if (!kByBin) calibrateAI();
+  const has = (D.llm_models ?? []).length > 0;
+  $("#ai-empty").hidden = has; $("#ai-body").hidden = !has;
+  if (!has) return;
+  const vid = variantById[state.aiv] ? state.aiv : (variants.find(v => v.current && v.tier === "pro") ?? variants[variants.length - 1]).id;
+  const v = variantById[vid];
+  const ram = v.ramOpts.includes(+state.air) ? +state.air : v.base_ram_gb;
+  const qk = AI_QUANTS[state.aiq] ? state.aiq : "q4", ctx = AI_CTX[state.aictx] ? +state.aictx : 8;
+  $("#ai-mac").value = vid; $("#ai-quant").value = qk; $("#ai-ctx").value = String(ctx);
+  $("#ai-ram").innerHTML = v.ramOpts.map(r => `<option value="${r}" ${r === ram ? "selected" : ""}>${r} GB${r === v.base_ram_gb ? " (base)" : ""}</option>`).join("");
+
+  const rows = aiRows(v, ram, qk, ctx);
+  const ok = rows.filter(r => r.fit === "fits");
+  const usable = ok.filter(r => r.tps != null && r.tps >= USABLE_TPS);
+  const bestSmart = [...usable].filter(r => r.aa != null).sort((a, b) => b.aa - a.aa)[0];
+  $("#ai-stats").innerHTML = [
+    { k: "Memory for models", v: `${nf.format(usableGB(ram))} GB`, sub: `of ${ram} GB by default` },
+    { k: "Models that fit", v: `${ok.length}`, sub: `of ${rows.length}, with an ${ctx}k-token context` },
+    { k: `Smartest at ${USABLE_TPS}+ tok/s`, v: bestSmart ? `<span class="name">${esc(bestSmart.llm.name)}</span>` : "None", sub: bestSmart ? `index ${nf.format(bestSmart.aa)} · ${nf.format(bestSmart.tps)} tok/s` : "" },
+  ].map(x => `<div><dt>${esc(x.k)}</dt><dd>${x.v}${x.sub ? ` <span>${esc(x.sub)}</span>` : ""}</dd></div>`).join("");
+
+  // Smartness vs speed for the models that fit.
+  const pts = ok.filter(r => r.tps != null && r.aa != null);
+  const c = chart("ai-chart"); c.clear();
+  const o = baseOpts();
+  if (!pts.length) {
+    c.setOption({ title: { text: "No model that fits has both a speed and a score yet", left: "center", top: "middle", textStyle: { color: css("--ink-2"), fontSize: 14 } } });
+  } else {
+    const color = css("--s1");
+    const top = new Set([...pts].sort((a, b) => b.aa - a.aa).slice(0, innerWidth < 600 ? 3 : 6).map(r => r.llm.llm_id));
+    // Labels on the right half of the (log) axis go to the left of the dot so they stay inside the plot.
+    const logs = pts.map(r => Math.log(r.tps)), mid = Math.exp((Math.min(...logs) + Math.max(...logs)) / 2);
+    c.setOption({
+      ...o, grid: { left: 40, right: 24, top: 36, bottom: 44 },
+      tooltip: { ...o.tooltip, trigger: "item", formatter: p => { const r = p.data.r; return `<strong>${esc(r.llm.name)}</strong> <span class="muted">${esc(r.q.quant)} · ${nf.format(r.size)} GB</span><br>${nf.format(r.tps)} tok/s ${r.measured ? "(measured)" : "(predicted)"}<br>Intelligence index ${nf.format(r.aa)}`; } },
+      xAxis: { type: "log", name: "tokens / second (log)", nameLocation: "middle", nameGap: 28, ...o.axisCommon, axisLabel: { ...o.axisCommon.axisLabel, formatter: x => nf.format(x) } },
+      yAxis: { type: "value", min: 0, ...o.axisCommon },
+      series: [{
+        type: "scatter", symbolSize: 13,
+        data: pts.map(r => ({
+          value: [r.tps, r.aa], r,
+          itemStyle: r.measured ? { color, borderColor: css("--surface"), borderWidth: 2 } : { color: css("--surface"), borderColor: color, borderWidth: 2.5 },
+          label: { show: top.has(r.llm.llm_id), formatter: r.llm.name, position: r.tps > mid ? "left" : "right", color: css("--ink-2"), fontSize: 11 },
+        })),
+        markLine: { symbol: "none", silent: true, lineStyle: { color: css("--ink-2"), type: [6, 4], width: 1 }, label: { formatter: `${USABLE_TPS} tok/s`, position: "insideEndTop", color: css("--ink-2"), fontSize: 11 }, data: [{ xAxis: USABLE_TPS }] },
+      }],
+    });
+  }
+
+  const order = { fits: 0, tight: 1, no: 2, unknown: 3 };
+  const sorted = [...rows].sort((a, b) => order[a.fit] - order[b.fit] || (b.aa ?? -1) - (a.aa ?? -1) || (b.tps ?? 0) - (a.tps ?? 0));
+  $("#ai-table").innerHTML = `<table><thead><tr><th>Model</th><th class="num">Parameters</th><th>Quant</th><th class="num">File GB</th><th>On this Mac</th><th class="num">tok/s</th><th class="num">Intelligence index</th><th>Released</th></tr></thead><tbody>`
+    + sorted.map(r => `<tr class="${r.fit}"><td>${esc(r.llm.name)}</td><td class="num">${nf.format(r.llm.params_total_b)}B${r.llm.arch === "moe" ? ` <span class="muted">(${nf.format(r.llm.params_active_b)}B active)</span>` : ""}</td><td>${r.q ? esc(r.q.quant) : fmt(null)}</td><td class="num">${r.size != null ? nf.format(r.size) : fmt(null)}</td><td>${fitHtml(r.fit)}</td><td class="num">${r.fit === "no" ? fmt(null) : tpsHtml(r)}</td><td class="num">${r.aa != null ? nf.format(r.aa) : fmt(null)}</td><td>${esc(r.llm.released ?? "")}</td></tr>`).join("")
+    + "</tbody></table>";
+
+  // Which Mac for a chosen model.
+  // Default: the smartest model that at least one MacBook can hold.
+  const maxUse = usableGB(Math.max(...variants.map(x => x.maxRam)));
+  const holdable = m => { const qq = quantFor(m.llm_id, qk); return qq && qq.size_gb + overheadGB(qq.size_gb, ctx) <= maxUse; };
+  const lid = (D.llm_models.find(m => m.llm_id === state.ail) ?? [...D.llm_models].filter(holdable).sort((a, b) => (aaIndex(b.llm_id) ?? -1) - (aaIndex(a.llm_id) ?? -1))[0] ?? D.llm_models[0]).llm_id;
+  const llm = D.llm_models.find(m => m.llm_id === lid);
+  const scope = state.aiscope ?? "all";
+  $("#ai-llm").value = lid; $("#ai-scope").value = scope;
+  const q = quantFor(lid, qk);
+  let macs = [];
+  if (q) {
+    for (const mv of variants) {
+      if (scope === "new" && !mv.current) continue;
+      const need = q.size_gb + overheadGB(q.size_gb, ctx);
+      const r = mv.ramOpts.find(x => usableGB(x) >= need);
+      if (r == null) continue;
+      const meas = measuredTps(mv.chip_key, lid, qk);
+      const tps = meas ? meas.tps : predictTps(mv.chip_key, llm, q.size_gb);
+      const pr = r === mv.base_ram_gb ? priceFor(mv, "any") : null;
+      macs.push({ mv, r, tps, measured: !!meas, pr });
+    }
+    macs.sort((a, b) => (b.tps ?? 0) - (a.tps ?? 0));
+  }
+  $("#ai-macs-note").textContent = q
+    ? `${llm.name} as ${q.quant} is ${nf.format(q.size_gb)} GB and needs about ${nf.format(q.size_gb + overheadGB(q.size_gb, ctx))} GB with an ${ctx}k-token context. ${macs.length} configurations can hold it; the RAM column is the smallest option that does. Prices are tracked for base RAM only, so upgraded configurations show none.`
+    : `No ${AI_QUANTS[qk].label} file size recorded for ${llm.name}.`;
+  $("#ai-macs").innerHTML = macs.length ? `<table><thead><tr><th>Mac</th><th class="num">RAM needed</th><th class="num">tok/s</th><th class="num">Cheapest price</th></tr></thead><tbody>`
+    + macs.map(m => `<tr><td>${esc(m.mv.label)}</td><td class="num">${m.r} GB${m.r > m.mv.base_ram_gb ? ' <span class="muted">(upgrade)</span>' : ""}</td><td class="num">${tpsHtml(m)}</td><td class="num">${m.pr ? `${usd.format(m.pr.p)} <span class="muted">${m.pr.mk === "msrp" ? "new" : m.pr.mk}</span>` : fmt(null)}</td></tr>`).join("")
+    + "</tbody></table>" : "";
+
+  const val = aiValidation();
+  $("#ai-note").textContent = `Speeds in bold are measured; the rest are predicted from memory bandwidth, calibrated per chip on llama.cpp's Llama 7B test${val ? `, and land within ${nf.format(val.mape)}% of the ${val.n} measured results in this guide (median error)` : ""}. "Fits" uses the default GPU memory limit and a rough allowance for the context; "Tight" fits only after raising that limit.`;
+}
+
 // ---------- view: timeline ----------
 function renderTimeline() {
   const ms = [...D.models].sort((a, b) => a.announced.localeCompare(b.announced));
@@ -712,7 +895,7 @@ function renderSources() {
     + "</tbody></table>";
 }
 
-const RENDER = { chips: renderChips, models: renderModels, compare: renderCompare, find: renderFind, upgrade: renderUpgrade, timeline: renderTimeline, sources: renderSources };
+const RENDER = { chips: renderChips, models: renderModels, compare: renderCompare, find: renderFind, upgrade: renderUpgrade, ai: renderAI, timeline: renderTimeline, sources: renderSources };
 
 // ---------- wiring ----------
 function bind(sel, ev, fn) { document.querySelectorAll(sel).forEach(el => el.addEventListener(ev, fn)); }
@@ -796,6 +979,16 @@ function wire() {
   $("#u-current").addEventListener("change", e => setState({ ucur: e.target.value }));
   $("#u-metric").addEventListener("change", e => setState({ um: e.target.value }));
   $("#u-scope").addEventListener("change", e => setState({ uscope: e.target.value }));
+  $("#ai-mac").innerHTML = variants.map(v => `<option value="${esc(v.id)}">${esc(v.label)}</option>`).join("");
+  $("#ai-quant").innerHTML = Object.entries(AI_QUANTS).map(([k, q]) => `<option value="${k}">${q.label}</option>`).join("");
+  $("#ai-ctx").innerHTML = Object.entries(AI_CTX).map(([k, l]) => `<option value="${k}">${l}</option>`).join("");
+  $("#ai-llm").innerHTML = [...(D.llm_models ?? [])].sort((a, b) => a.name.localeCompare(b.name)).map(m => `<option value="${esc(m.llm_id)}">${esc(m.name)}</option>`).join("");
+  $("#ai-mac").addEventListener("change", e => setState({ aiv: e.target.value, air: "" }));
+  $("#ai-ram").addEventListener("change", e => setState({ air: e.target.value }));
+  $("#ai-quant").addEventListener("change", e => setState({ aiq: e.target.value }));
+  $("#ai-ctx").addEventListener("change", e => setState({ aictx: e.target.value }));
+  $("#ai-llm").addEventListener("change", e => setState({ ail: e.target.value }));
+  $("#ai-scope").addEventListener("change", e => setState({ aiscope: e.target.value }));
 }
 
 async function init() {

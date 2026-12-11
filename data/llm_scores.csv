@@ -1,0 +1,14 @@
+llm_id,metric,value,observed,source_id
+qwen4-35b-a3b,aa_index,25,2026-12-11,aa-leaderboard
+qwen3.8-27b,aa_index,20,2026-12-11,aa-qwen3-8-27b
+qwen3.8-flash-next,aa_index,28,2026-12-11,aa-leaderboard
+gemma-4-26b-a4b,aa_index,4,2026-12-11,aa-gemma-4-26b-a4b
+gemma-4-31b,aa_index,4,2026-12-11,aa-leaderboard
+gemma-4-e4b,aa_index,5,2026-12-11,aa-leaderboard
+gpt-oss-120b,aa_index,4,2026-12-11,aa-leaderboard
+glm-5.3-flash,aa_index,28,2026-12-11,aa-leaderboard
+deepseek-v4.1-flash,aa_index,32,2026-12-11,aa-leaderboard
+mistral-small-4-119b,aa_index,4,2026-12-11,aa-leaderboard
+minicpm5-15b-a2.5b,aa_index,11,2026-12-11,aa-leaderboard
+lfm3-1.7b,aa_index,6,2026-12-11,aa-leaderboard
+glm-5.3-flash,lmarena_text,1476,2026-12-11,lmarena-text

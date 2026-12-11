@@ -1,0 +1,2 @@
+chip_key,llm_id,quant,runtime,context,pp_tps,tg_tps,observed,source_id,note
+m1-8c8g,fx-llm-8b,Q4_K_M,llama.cpp,512,100,12.5,2026-12-11,fx-src,

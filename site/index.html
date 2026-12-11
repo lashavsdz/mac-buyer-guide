@@ -37,6 +37,7 @@
       <button role="tab" data-view="models">All models</button>
       <button role="tab" data-view="compare">Compare</button>
       <button role="tab" data-view="upgrade">Upgrade from…</button>
+      <button role="tab" data-view="ai">Local AI</button>
       <button role="tab" data-view="timeline">Timeline</button>
       <button role="tab" data-view="sources">Sources &amp; method</button>
     </nav>
@@ -183,6 +184,49 @@
       <div id="u-chart" class="chart tall" role="img" aria-label="Upgrade gains chart"></div>
     </div>
     <details class="card"><summary>Table view</summary><div class="table-wrap" id="u-table"></div></details>
+  </section>
+
+  <section class="view" id="view-ai" hidden>
+    <div class="view-head">
+      <h2>Local AI</h2>
+      <p>Which open-weights language models a MacBook can run offline, how fast, and how smart they are. Pick a Mac and its RAM, or pick a model and see which Macs can hold it.</p>
+    </div>
+    <div class="card empty" id="ai-empty" hidden><p>Local AI data is not in this build yet.</p></div>
+    <div id="ai-body">
+      <div class="card">
+        <div class="controls">
+          <label>Mac<select id="ai-mac"></select></label>
+          <label>RAM<select id="ai-ram"></select></label>
+          <label>Model files<select id="ai-quant"></select></label>
+          <label>Context<select id="ai-ctx"></select></label>
+        </div>
+        <dl class="stats" id="ai-stats"></dl>
+        <p class="eyebrow">Intelligence index (Artificial Analysis) against speed, for the models that fit</p>
+        <div id="ai-chart" class="chart" role="img" aria-label="Intelligence index against speed for the models that fit"></div>
+        <p class="legend"><span class="key"><span class="swatch" style="background:var(--s1)"></span>Measured speed</span><span class="key"><span class="swatch hollow" style="border-color:var(--s1)"></span>Predicted speed</span></p>
+        <p class="muted small" id="ai-note"></p>
+      </div>
+      <div class="card"><h3>Every model on this Mac</h3><div class="table-wrap" id="ai-table"></div></div>
+      <div class="card">
+        <h3>Which Mac for a model?</h3>
+        <div class="controls">
+          <label>Model<select id="ai-llm"></select></label>
+          <label>Macs<select id="ai-scope"><option value="all">All MacBooks</option><option value="new">Sold new today</option></select></label>
+        </div>
+        <p class="muted small" id="ai-macs-note"></p>
+        <div class="table-wrap" id="ai-macs"></div>
+      </div>
+      <details class="card how-to">
+        <summary>How to run a model locally</summary>
+        <ul class="method">
+          <li><strong>Apps:</strong> LM Studio and Ollama download a model and run it with one click; both use the Mac's GPU.</li>
+          <li><strong>MLX or GGUF:</strong> MLX is Apple's own format and is usually a little faster on Apple silicon; GGUF (llama.cpp) runs everywhere and has more quantizations. LM Studio runs both.</li>
+          <li><strong>Quantization:</strong> 4-bit files are about a quarter of the 16-bit size with a small quality loss; 8-bit is close to the original but twice as big as 4-bit.</li>
+          <li><strong>Memory limit:</strong> macOS lets the GPU use about two thirds of RAM (three quarters above 36 GB). <code>sudo sysctl iogpu.wired_limit_mb=&lt;MB&gt;</code> raises it until the next restart; leave several GB for macOS. Models marked "Tight" need this.</li>
+          <li><strong>Speed:</strong> generating text is limited by memory bandwidth, so a Max chip with 400–600 GB/s is several times faster than a base chip on the same model. Around 10 tokens per second reads comfortably.</li>
+        </ul>
+      </details>
+    </div>
   </section>
 
   <section class="view" id="view-timeline" hidden>

@@ -20,6 +20,7 @@ Views:
 - **All models**: sortable, filterable table of every model × chip configuration.
 - **Compare**: 2–4 configurations side by side. The best value in each row is highlighted.
 - **Upgrade from…**: % gain of each newer MacBook over the one you own.
+- **Local AI**: which open-weights LLMs a Mac and RAM option can run, measured or predicted tokens/second against an intelligence index, and which Macs can hold a given model.
 - **Timeline** and **Sources & method**.
 
 Every number links to a public source and the date it was read. URL hashes make every view shareable.

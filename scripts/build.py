@@ -278,10 +278,79 @@ class Image(Row):
         return self
 
 
+LLM_ID_RE = re.compile(r"^[a-z0-9][a-z0-9.\-]*$")
+
+
+class LlmModel(Row):
+    llm_id: str
+    family: str
+    name: str
+    params_total_b: float
+    params_active_b: Optional[float] = None
+    arch: Literal["dense", "moe"]
+    license: Optional[str] = None
+    released: Optional[DateStr] = None
+    context_k: Optional[float] = None
+    hf_repo: Optional[str] = None
+    source_id: str
+
+    @field_validator("llm_id")
+    @classmethod
+    def _id(cls, v):
+        if not LLM_ID_RE.match(v):
+            raise ValueError(f"bad llm_id {v!r}")
+        return v
+
+    @model_validator(mode="after")
+    def _moe(self):
+        if self.arch == "moe" and not self.params_active_b:
+            raise ValueError("a moe model needs params_active_b")
+        if self.params_active_b and self.params_active_b > self.params_total_b:
+            raise ValueError("params_active_b > params_total_b")
+        return self
+
+
+class LlmQuant(Row):
+    llm_id: str
+    format: Literal["gguf", "mlx"]
+    quant: str
+    size_gb: float
+    hf_repo: Optional[str] = None
+    source_id: str
+
+
+class LlmScore(Row):
+    llm_id: str
+    metric: Literal["aa_index", "lmarena_text", "livebench"]
+    value: float
+    observed: DateStr
+    source_id: str
+
+
+class LlmSpeed(Row):
+    chip_key: str
+    llm_id: str
+    quant: str
+    runtime: Literal["llama.cpp", "mlx", "ollama", "lmstudio"]
+    context: Optional[int] = None
+    pp_tps: Optional[float] = None
+    tg_tps: Optional[float] = None
+    observed: DateStr
+    source_id: str
+    note: Optional[str] = None
+
+    @model_validator(mode="after")
+    def _some(self):
+        if self.pp_tps is None and self.tg_tps is None:
+            raise ValueError("llm_speed row needs pp_tps or tg_tps")
+        return self
+
+
 FILES: dict[str, type[Row]] = {
     "sources": Source, "chips": Chip, "chip_bins": ChipBin, "models": Model,
     "variants": Variant, "benchmarks": Benchmark, "prices": Price, "gotchas": Gotcha,
     "images": Image,
+    "llm_models": LlmModel, "llm_quants": LlmQuant, "llm_scores": LlmScore, "llm_speed": LlmSpeed,
 }
 
 
@@ -324,6 +393,10 @@ def main(data_dir: Path = DATA, out: Path = OUT) -> int:
     check_unique("variants", d["variants"], lambda r: (r.model_id, r.chip_key), errors)
     check_unique("gotchas", d["gotchas"], lambda r: r.gotcha_id, errors)
     check_unique("images", d["images"], lambda r: r.image_id, errors)
+
+    check_unique("llm_models", d["llm_models"], lambda r: r.llm_id, errors)
+    check_unique("llm_quants", d["llm_quants"], lambda r: (r.llm_id, r.format, r.quant), errors)
+    check_unique("llm_scores", d["llm_scores"], lambda r: (r.llm_id, r.metric, r.source_id), errors)
 
     sources = {r.source_id for r in d["sources"]}
     chips = {r.chip_id for r in d["chips"]}
@@ -388,6 +461,18 @@ def main(data_dir: Path = DATA, out: Path = OUT) -> int:
             "kind": "estimate" if all(r.kind == "estimate" for r in rs) else "measured",
             "sources": sorted({r.source_id for r in rs}),
         })
+
+    llms = {r.llm_id for r in d["llm_models"]}
+    for name in ("llm_quants", "llm_scores", "llm_speed"):
+        for r in d[name]:
+            if r.llm_id not in llms:
+                errors.append(f"{name}: unknown llm_id {r.llm_id}")
+    for r in d["llm_speed"]:
+        if r.chip_key not in bins:
+            errors.append(f"llm_speed: unknown chip_key {r.chip_key}")
+    quanted = {r.llm_id for r in d["llm_quants"]}
+    for m in sorted(llms - quanted):
+        warnings.append(f"llm {m} has no quant sizes")
 
     for w in warnings:
         print(f"WARN  {w}")

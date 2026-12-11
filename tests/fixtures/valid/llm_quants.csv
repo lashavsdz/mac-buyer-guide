@@ -1,0 +1,2 @@
+llm_id,format,quant,size_gb,hf_repo,source_id
+fx-llm-8b,gguf,Q4_K_M,4.9,example/fx-llm-8b-GGUF,fx-src

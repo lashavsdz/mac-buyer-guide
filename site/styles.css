@@ -370,3 +370,16 @@ footer { max-width: 1320px; margin: 0 auto; padding: var(--sp-4) var(--sp-5) var
 @media (max-width: 480px) {
   .brand h1 .range { display: none; }
 }
+
+/* ---------- local AI ---------- */
+.fit-tag { display: inline-flex; align-items: center; gap: 6px; font-size: .8125rem; font-weight: 600; }
+.fit-tag::before { content: ""; width: 8px; height: 8px; border-radius: 50%; background: currentColor; flex: none; }
+.fit-tag.fits { color: var(--good-text); }
+.fit-tag.tight { color: var(--ink-2); }
+.fit-tag.tight::before { background: none; border: 2px solid currentColor; width: 5px; height: 5px; }
+.fit-tag.no, .fit-tag.unknown { color: var(--ink-3, var(--ink-2)); font-weight: 500; }
+.fit-tag.no::before, .fit-tag.unknown::before { border-radius: 1px; height: 2px; }
+#ai-table tr.no td { color: var(--ink-2); }
+#ai-chart { height: 420px; }
+.how-to code { font-family: var(--font-mono); font-size: .8125rem; overflow-wrap: anywhere; }
+.stats dd .name { font-family: var(--font-display); font-weight: 650; }
