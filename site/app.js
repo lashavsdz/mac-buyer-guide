@@ -647,35 +647,59 @@ function upgValue(v, k) {
   if (k === "bandwidth") return v.chip?.mem_bandwidth_gbs ?? null;
   return v.m[k]?.value ?? null;
 }
+const UPG_UNITS = { llama_tg128: "tok/s", battery: "h", bandwidth: "GB/s" };
+const MK_LABEL = { msrp: "new", refurb: "refurb", used: "used" };
 function renderUpgrade() {
   const curId = variantById[state.ucur] ? state.ucur : (variants.find(v => v.chip_key.startsWith("m1-pro")) ?? variants[0]).id;
   const k = UPG_METRICS[state.um] ? state.um : "gb7_multi", scope = state.uscope ?? "shipping";
+  const sort = ["gain", "value", "price"].includes(state.usort) ? state.usort : "gain";
   state.ucur = curId;
   $("#u-current").value = curId; $("#u-metric").value = k; $("#u-scope").value = scope;
-  const cur = variantById[curId], base = upgValue(cur, k);
-  const cands = variants.filter(v => v.id !== curId && v.model.announced > cur.model.announced && (scope === "all" || v.current))
-    .map(v => ({ v, x: upgValue(v, k) })).filter(c => c.x != null && base);
-  cands.forEach(c => c.gain = (c.x / base - 1) * 100);
-  cands.sort((a, b) => a.gain - b.gain);
-  const c = chart("u-chart"); c.clear();
-  const o = baseOpts();
-  if (!base || !cands.length) {
-    c.setOption({ title: { text: base ? "No newer models with data" : "No data for your Mac on this metric", left: "center", top: "middle", textStyle: { color: css("--ink-2"), fontSize: 14 } } });
-  } else {
-    $("#u-chart").style.height = Math.max(360, cands.length * 24 + 60) + "px"; c.resize();
-    c.setOption({
-      ...o, grid: { left: 230, right: 70, top: 10, bottom: 30 },
-      tooltip: { ...o.tooltip, trigger: "item", formatter: p => { const r = cands[p.dataIndex]; return `<strong>${esc(r.v.label)}</strong><br>${nf.format(r.x)} vs ${nf.format(base)} on yours<br>${r.gain >= 0 ? "+" : ""}${nf.format(r.gain)}%`; } },
-      xAxis: { type: "value", ...o.axisCommon, axisLabel: { color: css("--ink-2"), formatter: v => `${v > 0 ? "+" : ""}${v}%` } },
-      yAxis: { type: "category", data: cands.map(r => r.v.label), ...o.axisCommon, splitLine: { show: false }, axisLabel: { color: css("--ink"), fontSize: 11 } },
-      series: [{
-        type: "bar", barMaxWidth: 14,
-        data: cands.map(r => ({ value: Math.round(r.gain * 10) / 10, itemStyle: { color: css(r.gain >= 0 ? "--s1" : "--neg"), borderRadius: r.gain >= 0 ? [0, 4, 4, 0] : [4, 0, 0, 4] } })),
-        label: { show: true, position: "right", color: css("--ink-2"), fontSize: 11, formatter: p => `${p.value > 0 ? "+" : ""}${nf.format(p.value)}%` },
-        markLine: { symbol: "none", silent: true, data: [{ xAxis: 0 }], lineStyle: { color: css("--axis"), type: "solid", width: 1 }, label: { show: false } },
-      }],
-    });
+  document.querySelectorAll("[data-usort]").forEach(b => b.setAttribute("aria-pressed", b.dataset.usort === sort));
+  const cur = variantById[curId], base = upgValue(cur, k), unit = UPG_UNITS[k] ? ` ${UPG_UNITS[k]}` : "";
+  const curPrice = priceFor(cur, "any");
+  $("#u-you").innerHTML = `${photo(cur.model, "sm")}<div class="upg-you-name"><span class="eyebrow">Your Mac</span>${chipTile(cur.chip, "sm")}<strong>${esc(cur.label)}</strong></div>`
+    + `<dl class="stats"><div><dt>${esc(UPG_METRICS[k])}</dt><dd>${base != null ? nf.format(base) + `<span>${esc(unit)}</span>` : "—"}</dd></div>`
+    + `<div><dt>Worth today</dt><dd>${curPrice ? `<span class="price">${usd.format(curPrice.p)}</span> <span>${MK_LABEL[curPrice.mk]}</span>` : "—"}</dd></div></dl>`;
+
+  // Rows with the same chip and the same value are one result: the number is shown once, with every body that has it.
+  const groups = new Map();
+  for (const v of variants) {
+    if (v.id === curId || v.model.announced <= cur.model.announced || (scope !== "all" && !v.current)) continue;
+    const x = upgValue(v, k);
+    if (x == null || !base) continue;
+    const key = `${v.chip_key}|${x}`;
+    if (!groups.has(key)) groups.set(key, { chip: v.chip, bin: v.bin, tier: v.tier, x, r: x / base, bodies: [] });
+    groups.get(key).bodies.push({ v, pr: priceFor(v, "any") });
   }
+  const rows = [...groups.values()];
+  for (const g of rows) {
+    g.bodies.sort((a, b) => (a.pr?.p ?? Infinity) - (b.pr?.p ?? Infinity));
+    g.best = g.bodies[0].pr;
+    g.perK = g.best && g.r > 1 ? (g.r - 1) * 100 / (g.best.p / 1000) : null;
+  }
+  const byGain = (a, b) => b.r - a.r;
+  rows.sort(sort === "gain" ? byGain
+    : sort === "value" ? (a, b) => (b.perK ?? -Infinity) - (a.perK ?? -Infinity) || byGain(a, b)
+    : (a, b) => (a.best?.p ?? Infinity) - (b.best?.p ?? Infinity) || byGain(a, b));
+  const maxR = Math.max(...rows.map(g => Math.abs(g.r - 1)), 0.01);
+  const nBodies = rows.reduce((n, g) => n + g.bodies.length, 0);
+  $("#u-count").textContent = rows.length ? `${rows.length} results across ${nBodies} newer MacBooks` : "";
+  const others = ["gb7_single", "gb7_multi", "gb7_metal", "llama_tg128"].filter(x => x !== k);
+  $("#u-list").innerHTML = !base ? `<div class="card empty"><p>No ${esc(UPG_METRICS[k])} data for your Mac.</p></div>`
+    : !rows.length ? `<div class="card empty"><p>No newer MacBooks with data for this.</p></div>`
+    : rows.map(g => {
+      const v0 = g.bodies[0].v, up = g.r >= 1;
+      const extra = others.map(x => { const a = upgValue(cur, x), b = upgValue(v0, x); return a && b ? `<span>${esc(UPG_METRICS[x])} <b>${gainTxt(b / a)}</b></span>` : ""; }).filter(Boolean).join("");
+      return `<article class="card upg-row">
+        <div class="upg-head">${chipTile(g.chip, "sm")}<div class="upg-name"><strong>${esc(g.chip.name)}</strong><span class="muted">${g.bin.cpu_cores}-core CPU · ${g.bin.gpu_cores}-core GPU · ${nf.format(g.x)}${esc(unit)}</span></div>
+          <div class="upg-val ${up ? "" : "down"}">${up ? "" : '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M6 13l6 6 6-6"/></svg>'}${gainTxt(g.r)}<small>${up ? "faster than yours" : "slower than yours"}</small></div></div>
+        <div class="upg-bar" role="img" aria-label="${gainTxt(g.r)} versus your Mac"><span style="width:${Math.max(2, Math.abs(g.r - 1) / maxR * 100)}%;background:var(${up ? TIER[g.tier].color : "--neg"})"></span></div>
+        ${extra ? `<p class="upg-extra">${extra}</p>` : ""}
+        <ul class="upg-bodies">${g.bodies.map(b => `<li><span>${esc(modelShort(b.v.model))}</span>${b.pr ? `<b>${usd.format(b.pr.p)}</b><small>${MK_LABEL[b.pr.mk]}</small>` : '<small>no price</small>'}</li>`).join("")}</ul>
+        ${g.perK != null ? `<p class="upg-perk muted small">+${nf.format(g.perK)}% per $1,000 at the cheapest price</p>` : ""}
+      </article>`;
+    }).join("");
   const ks = Object.keys(UPG_METRICS);
   const all = variants.filter(v => v.id !== curId && v.model.announced > cur.model.announced && (scope === "all" || v.current));
   $("#u-table").innerHTML = `<table><thead><tr><th>Model</th>${ks.map(x => `<th class="num">${UPG_METRICS[x]}</th>`).join("")}<th class="num">Price</th></tr></thead><tbody>`
@@ -979,6 +1003,7 @@ function wire() {
   $("#u-current").addEventListener("change", e => setState({ ucur: e.target.value }));
   $("#u-metric").addEventListener("change", e => setState({ um: e.target.value }));
   $("#u-scope").addEventListener("change", e => setState({ uscope: e.target.value }));
+  document.querySelectorAll("[data-usort]").forEach(b => b.addEventListener("click", () => setState({ usort: b.dataset.usort })));
   $("#ai-mac").innerHTML = variants.map(v => `<option value="${esc(v.id)}">${esc(v.label)}</option>`).join("");
   $("#ai-quant").innerHTML = Object.entries(AI_QUANTS).map(([k, q]) => `<option value="${k}">${q.label}</option>`).join("");
   $("#ai-ctx").innerHTML = Object.entries(AI_CTX).map(([k, l]) => `<option value="${k}">${l}</option>`).join("");

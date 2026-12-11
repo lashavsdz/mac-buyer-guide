@@ -173,7 +173,7 @@
   <section class="view" id="view-upgrade" hidden>
     <div class="view-head">
       <h2>Upgrade from…</h2>
-      <p>Pick the Mac you have now and see how much faster or better each newer MacBook is. A bar to the right means the candidate beats yours.</p>
+      <p>Pick the Mac you have now and see how much faster or better each newer MacBook is. Macs with the same chip and the same result share one row, with every body and its cheapest price listed.</p>
     </div>
     <div class="card">
       <div class="controls">
@@ -181,8 +181,13 @@
         <label>Compare on<select id="u-metric"></select></label>
         <label>Candidates<select id="u-scope"><option value="shipping">Sold new today</option><option value="all">All newer MacBooks</option></select></label>
       </div>
-      <div id="u-chart" class="chart tall" role="img" aria-label="Upgrade gains chart"></div>
+      <div class="upg-you" id="u-you"></div>
     </div>
+    <div class="results-head">
+      <p id="u-count" class="muted" aria-live="polite"></p>
+      <span class="seg" role="group" aria-label="Sort by"><button type="button" data-usort="gain">Biggest gain</button><button type="button" data-usort="value">Best value</button><button type="button" data-usort="price">Cheapest</button></span>
+    </div>
+    <div id="u-list" class="upg-list"></div>
     <details class="card"><summary>Table view</summary><div class="table-wrap" id="u-table"></div></details>
   </section>
 

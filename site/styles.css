@@ -383,3 +383,34 @@ footer { max-width: 1320px; margin: 0 auto; padding: var(--sp-4) var(--sp-5) var
 #ai-chart { height: 420px; }
 .how-to code { font-family: var(--font-mono); font-size: .8125rem; overflow-wrap: anywhere; }
 .stats dd .name { font-family: var(--font-display); font-weight: 650; }
+
+/* ---------- upgrade ---------- */
+.upg-you { display: flex; flex-wrap: wrap; align-items: center; gap: var(--sp-3) var(--sp-5); margin-top: var(--sp-4); padding-top: var(--sp-4); border-top: 1px solid var(--border); }
+.upg-you-name { display: grid; grid-template-columns: auto 1fr; align-items: center; gap: 2px var(--sp-2); }
+.upg-you-name .eyebrow { grid-column: 1 / -1; margin: 0; }
+.upg-you .stats { margin: 0 0 0 auto; }
+.upg-list { display: grid; gap: var(--sp-3); }
+.upg-row { margin: 0; padding: var(--sp-4) var(--sp-5); display: grid; gap: var(--sp-2); }
+.upg-head { display: flex; align-items: center; gap: var(--sp-3); }
+.upg-name { display: grid; min-width: 0; }
+.upg-name .muted { font-size: .8125rem; font-family: var(--font-mono); }
+.upg-val { margin-left: auto; text-align: right; font: 700 1.5rem/1.1 var(--font-mono); font-variant-numeric: tabular-nums; display: grid; justify-items: end; }
+.upg-val small { font: 500 .75rem/1.3 var(--font); color: var(--ink-2); }
+.upg-val.down { color: var(--neg); }
+.upg-val svg { width: 18px; height: 18px; stroke: currentColor; stroke-width: 2.5; fill: none; stroke-linecap: round; stroke-linejoin: round; }
+.upg-bar { height: 10px; background: var(--surface-2); border-radius: 5px; overflow: hidden; }
+.upg-bar span { display: block; height: 100%; border-radius: 5px; }
+.upg-extra { margin: 0; display: flex; flex-wrap: wrap; gap: 4px var(--sp-4); font-size: .8125rem; color: var(--ink-2); }
+.upg-extra b { font-family: var(--font-mono); color: var(--ink); font-weight: 600; }
+.upg-bodies { list-style: none; margin: 0; padding: 0; display: flex; flex-wrap: wrap; gap: var(--sp-2); }
+.upg-bodies li { display: inline-flex; align-items: baseline; gap: 6px; padding: 5px 10px; border-radius: 999px; background: var(--surface-2); font-size: .8125rem; }
+.upg-bodies li:first-child { box-shadow: inset 0 0 0 1.5px var(--ink); }
+.upg-bodies b { font-weight: 650; }
+.upg-bodies small { color: var(--ink-2); }
+.upg-perk { margin: 0; }
+@media (max-width: 600px) {
+  .upg-row { padding: var(--sp-3) var(--sp-4); }
+  .upg-val { font-size: 1.25rem; }
+  .upg-extra span:nth-child(n+3) { display: none; }
+  .upg-you .stats { margin-left: 0; }
+}
