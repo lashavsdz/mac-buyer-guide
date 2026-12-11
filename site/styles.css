@@ -210,15 +210,17 @@ tbody tr:hover { background: var(--wash); }
 /* ---------- compare ---------- */
 table.compare thead th.cmp-head { position: static; vertical-align: bottom; font-weight: 600; background: var(--surface); }
 th.cmp-head .photo { width: 100%; max-width: 200px; margin-bottom: var(--sp-2); }
-.cmp-name { display: flex; gap: var(--sp-2); align-items: flex-start; white-space: normal; font-size: .875rem; line-height: 1.35; }
+.cmp-name { min-width: 0; overflow-wrap: anywhere; display: flex; gap: var(--sp-2); align-items: flex-start; white-space: normal; font-size: .875rem; line-height: 1.35; }
 .cmp-name .muted { font-weight: 400; font-size: .8125rem; }
 .compare-pickers { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 330px), 1fr)); gap: var(--sp-3); margin-bottom: var(--sp-4); }
 .compare-pickers .btn[data-rm] { width: var(--ctl-h); padding: 0; flex: none; }
 .compare-pickers .picker { display: flex; align-items: center; gap: var(--sp-2); }
 .compare-pickers select { flex: 1; }
-table.compare td { min-width: 160px; }
+/* Fixed layout: the columns share the card width evenly, so long names (PROLED XDR) wrap instead of widening the table; min-width (set in app.js) makes it scroll only on narrow screens */
+table.compare { table-layout: fixed; width: 100%; }
+table.compare col.label { width: 170px; }
 table.compare thead th { font-size: .875rem; color: var(--ink); }
-table.compare th[scope="row"] { position: static; color: var(--ink-2); font-weight: 500; white-space: normal; min-width: 180px; }
+table.compare th[scope="row"] { position: static; color: var(--ink-2); font-weight: 500; white-space: normal; }
 table.compare tr.group th { background: var(--surface); color: var(--ink); font-family: var(--font-display); font-size: .9375rem; font-weight: 650; padding-top: var(--sp-5); border-bottom: 2px solid var(--ink); }
 table.compare tr.group:hover { background: none; }
 .best { font-weight: 700; }

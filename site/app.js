@@ -530,7 +530,7 @@ function renderCompare() {
     + (ids.length < 4 ? `<div class="picker"><button class="btn" id="cmp-add" type="button">+ Add a model</button></div>` : "");
   const vs = ids.map(id => variantById[id]);
 
-  let html = `<table class="compare"><thead><tr><th></th>${vs.map((v, i) => `<th class="cmp-head">${photo(v.model, "md")}<div class="cmp-name">${chipTile(v.chip, "sm")}<span><span class="swatch" style="background:var(${SLOTS[i]})"></span> ${esc(v.model.name)}<br><span class="muted">${v.bin.cpu_cores}-core CPU · ${v.bin.gpu_cores}-core GPU</span></span></div></th>`).join("")}</tr></thead><tbody>`;
+  let html = `<table class="compare" style="min-width:${170 + vs.length * 150}px"><colgroup><col class="label">${vs.map(() => "<col>").join("")}</colgroup><thead><tr><th></th>${vs.map((v, i) => `<th class="cmp-head">${photo(v.model, "md")}<div class="cmp-name">${chipTile(v.chip, "sm")}<span><span class="swatch" style="background:var(${SLOTS[i]})"></span> ${esc(v.model.name)}<br><span class="muted">${v.bin.cpu_cores}-core CPU · ${v.bin.gpu_cores}-core GPU</span></span></div></th>`).join("")}</tr></thead><tbody>`;
   for (const [label, get, opt = {}] of CMP_ROWS) {
     if (!get) { html += `<tr class="group"><th colspan="${vs.length + 1}">${label}</th></tr>`; continue; }
     const vals = vs.map(get);
