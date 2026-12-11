@@ -99,7 +99,7 @@ The `line` part of a `model_id` is `mba` for MacBook Air, `mbp` for MacBook Pro 
 | retrieved | date the value was read from the source |
 | note | free text, e.g. "median of 412 results" |
 
-Geekbench Browser pools a Mac's GPU options into one entry. A pooled CPU score applies to every bin with that CPU (`measured`). A pooled Metal score goes to the top bin only (`estimate`). If a bin has no entry of its own, it gets the CPU score of another bin with the same CPU, marked `estimate`, with the origin in `note`. Its Metal score stays empty unless a source measured that GPU option.
+Geekbench Browser pools a Mac's GPU options into one entry. A pooled CPU score applies to every bin with that CPU (`measured`). A pooled Metal score goes to the top bin only (`estimate`). If a bin has no entry of its own, it gets the CPU score of another bin with the same CPU, marked `estimate`, with the origin in `note`. Its Metal score stays empty unless a source measured that GPU option. Notebookcheck's processor pages are per CPU and also pool the GPU options, so their Cinebench 2024 median goes to every bin with that CPU (`measured`); a bin with less memory bandwidth than the tested one (M5 Max 32-core GPU) gets it as `estimate`. llama.cpp discussion 4167 lists results by GPU core count, so a row applies to every bin with that GPU (e.g. both 14-core-GPU M1 Pro bins).
 
 Metrics, with their subject type and unit:
 | metric | subject | unit | meaning |

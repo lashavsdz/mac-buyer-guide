@@ -418,3 +418,37 @@ variant,mbp14-2026-11/m5-pro-18c20g,noise_load_db,44.6,dB(A),measured,nbc-review
 variant,mbp14-2026-11/m5-pro-18c20g,power_load_w,96.4,W,measured,nbc-review-mbp14-proled-m5pro,2026-12-11,"max under load (Metrahit, stress test)"
 variant,mba15-2023/m2-8c10g,sustained_pct,75,%,measured,nbc-review-mba15-m2,2026-12-11,review says performance drops by around 25 percent after a few minutes under sustained load (approximate; CB R23 Multi loop)
 variant,mbp14-2024/m4-10c10g,sustained_pct,100,%,measured,nbc-review-mbp14-m4,2026-12-11,review says CB 2024 Multi stayed constant even after 30 minutes (30-min loop)
+chip,m1-8c7g,cb24_single,110,points,measured,nbc-m1-cpu,2026-12-11,Cinebench 2024; single listed result; Notebookcheck's page pools the GPU options
+chip,m1-8c7g,cb24_multi,444,points,measured,nbc-m1-cpu,2026-12-11,Cinebench 2024; single listed result; Notebookcheck's page pools the GPU options
+chip,m1-8c8g,cb24_single,110,points,measured,nbc-m1-cpu,2026-12-11,Cinebench 2024; single listed result; Notebookcheck's page pools the GPU options
+chip,m1-8c8g,cb24_multi,444,points,measured,nbc-m1-cpu,2026-12-11,Cinebench 2024; single listed result; Notebookcheck's page pools the GPU options
+chip,m1-pro-10c14g,cb24_single,112,points,measured,nbc-m1-pro-cpu,2026-12-11,Cinebench 2024; single listed result; Notebookcheck's page pools the GPU options
+chip,m1-pro-10c14g,cb24_multi,824,points,measured,nbc-m1-pro-cpu,2026-12-11,Cinebench 2024; single listed result; Notebookcheck's page pools the GPU options
+chip,m1-pro-10c16g,cb24_single,112,points,measured,nbc-m1-pro-cpu,2026-12-11,Cinebench 2024; single listed result; Notebookcheck's page pools the GPU options
+chip,m1-pro-10c16g,cb24_multi,824,points,measured,nbc-m1-pro-cpu,2026-12-11,Cinebench 2024; single listed result; Notebookcheck's page pools the GPU options
+chip,m2-8c8g,cb24_single,121,points,measured,nbc-m2-cpu,2026-12-11,Cinebench 2024; single listed result; Notebookcheck's page pools the GPU options
+chip,m2-8c8g,cb24_multi,513,points,measured,nbc-m2-cpu,2026-12-11,Cinebench 2024; single listed result; Notebookcheck's page pools the GPU options
+chip,m2-8c10g,cb24_single,121,points,measured,nbc-m2-cpu,2026-12-11,Cinebench 2024; single listed result; Notebookcheck's page pools the GPU options
+chip,m2-8c10g,cb24_multi,513,points,measured,nbc-m2-cpu,2026-12-11,Cinebench 2024; single listed result; Notebookcheck's page pools the GPU options
+chip,m3-pro-11c14g,cb24_single,144,points,measured,nbc-m3-pro-11c-cpu,2026-12-11,Cinebench 2024; single listed result (MacBook Pro 14 2023)
+chip,m3-pro-11c14g,cb24_multi,908,points,measured,nbc-m3-pro-11c-cpu,2026-12-11,Cinebench 2024; single listed result (MacBook Pro 14 2023)
+chip,m3-pro-12c18g,cb24_single,143,points,measured,nbc-m3-pro-12c-cpu,2026-12-11,Cinebench 2024; single listed result (MacBook Pro 16 2023)
+chip,m3-pro-12c18g,cb24_multi,1059,points,measured,nbc-m3-pro-12c-cpu,2026-12-11,Cinebench 2024; single listed result (MacBook Pro 16 2023)
+chip,m3-8c8g,cb24_single,141,points,measured,nbc-m3-cpu,2026-12-11,Cinebench 2024; approximate as stated on page; Notebookcheck's page pools the GPU options
+chip,m3-8c8g,cb24_multi,600,points,measured,nbc-m3-cpu,2026-12-11,Cinebench 2024; approximate as stated on page; Notebookcheck's page pools the GPU options
+chip,m4-10c8g,cb24_single,174,points,measured,nbc-m4-cpu,2026-12-11,Cinebench 2024; median of 5 devices (MacBook Air/Pro and Mac mini); Notebookcheck's page pools the GPU options
+chip,m4-10c8g,cb24_multi,958,points,measured,nbc-m4-cpu,2026-12-11,Cinebench 2024; median of 5 devices (MacBook Air/Pro and Mac mini); Notebookcheck's page pools the GPU options
+chip,m5-10c8g,cb24_single,200,points,measured,nbc-m5-cpu,2026-12-11,"Cinebench 2024; median of 3 (MacBook Air 13/15, MBP14); Notebookcheck's page pools the GPU options"
+chip,m5-10c8g,cb24_multi,962,points,measured,nbc-m5-cpu,2026-12-11,"Cinebench 2024; median of 3 (MacBook Air 13/15, MBP14); Notebookcheck's page pools the GPU options"
+chip,m5-max-18c32g,cb24_single,200,points,estimate,nbc-m5-max-cpu,2026-12-11,Same 18-core M5 Max CPU as the 40-core GPU bin but less memory bandwidth (460 vs 614 GB/s). Copied from: Cinebench 2024; median of 3 results
+chip,m5-max-18c32g,cb24_multi,2437,points,estimate,nbc-m5-max-cpu,2026-12-11,Same 18-core M5 Max CPU as the 40-core GPU bin but less memory bandwidth (460 vs 614 GB/s). Copied from: Cinebench 2024; median of 3 results
+chip,m1-pro-8c14g,llama_pp512,232.55,tok/s,measured,llama-cpp-4167,2026-12-11,"Llama 7B Q4_0, 14 GPU cores in table; the table lists GPU cores only and this test runs on the GPU"
+chip,m1-pro-8c14g,llama_tg128,35.52,tok/s,measured,llama-cpp-4167,2026-12-11,"Llama 7B Q4_0, 14 GPU cores in table; the table lists GPU cores only and this test runs on the GPU"
+chip,m1-pro-10c14g,llama_pp512,232.55,tok/s,measured,llama-cpp-4167,2026-12-11,"Llama 7B Q4_0, 14 GPU cores in table; the table lists GPU cores only and this test runs on the GPU"
+chip,m1-pro-10c14g,llama_tg128,35.52,tok/s,measured,llama-cpp-4167,2026-12-11,"Llama 7B Q4_0, 14 GPU cores in table; the table lists GPU cores only and this test runs on the GPU"
+chip,m2-pro-10c16g,llama_pp512,294.24,tok/s,measured,llama-cpp-4167,2026-12-11,"Llama 7B Q4_0, 16 GPU cores in table"
+chip,m2-pro-10c16g,llama_tg128,37.87,tok/s,measured,llama-cpp-4167,2026-12-11,"Llama 7B Q4_0, 16 GPU cores in table"
+chip,m4-pro-12c16g,llama_pp512,364.06,tok/s,measured,llama-cpp-4167,2026-12-11,"Llama 7B Q4_0, 16 GPU cores in table"
+chip,m4-pro-12c16g,llama_tg128,49.64,tok/s,measured,llama-cpp-4167,2026-12-11,"Llama 7B Q4_0, 16 GPU cores in table"
+chip,m5-pro-15c16g,llama_pp512,1340.44,tok/s,measured,llama-cpp-4167,2026-12-11,"Llama 7B Q4_0, 16 GPU cores in table"
+chip,m5-pro-15c16g,llama_tg128,67.59,tok/s,measured,llama-cpp-4167,2026-12-11,"Llama 7B Q4_0, 16 GPU cores in table"
