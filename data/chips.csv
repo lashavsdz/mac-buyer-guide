@@ -18,5 +18,5 @@ m5,m5,base,M5,2025-10-15,true,TSMC N3P,,LPDDR5X-9600,153.6,32,,true,true,true,1,
 m5-pro,m5,pro,M5 Pro,2026-03-03,true,TSMC N3P,,LPDDR5X-9600,307.2,64,,true,true,true,1,wiki-apple-m5
 m5-max,m5,max,M5 Max,2026-03-03,true,TSMC N3P,,LPDDR5X-9600,614.4,128,,true,true,true,2,wiki-apple-m5
 m5-ultra,m5,ultra,M5 Ultra,2026-08-25,false,TSMC N3P,,LPDDR5X-9600,1228.8,512,,true,true,true,4,apple-newsroom-m6-m5-ultra-2026-08
-m6,m6,base,M6,2026-08-25,true,TSMC N2,,,170,32,,true,true,true,1,apple-newsroom-m6-m5-ultra-2026-08
+m6,m6,base,M6,2026-08-25,true,TSMC N2,,,170,32,,true,,true,1,apple-newsroom-m6-m5-ultra-2026-08
 a18-pro,a18,a,A18 Pro,2024-09-09,true,TSMC N3E,20,LPDDR5X-7500,60,8,35,true,true,true,1,wiki-apple-a18

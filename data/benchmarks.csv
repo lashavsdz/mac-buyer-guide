@@ -401,3 +401,8 @@ chip,m2-ultra-24c76g,cb24_multi,1920,points,measured,nbc-m2-ultra-cpu,2026-12-11
 chip,m3-ultra-32c80g,gb6_single,3262,points,measured,nbc-m3-ultra-gb-debut,2026-12-11,"Geekbench 6.4; n=1 launch result, 32-core CPU / 80-core GPU Mac Studio"
 chip,m3-ultra-32c80g,gb6_multi,28333,points,measured,nbc-m3-ultra-gb-debut,2026-12-11,"Geekbench 6.4; n=1 launch result, 32-core CPU / 80-core GPU Mac Studio"
 chip,m3-ultra-32c80g,gb6_metal,259277,points,measured,nbc-m3-ultra-gb-debut,2026-12-11,"Geekbench 6.4 Metal; n=1 launch result, 80-core GPU"
+chip,m3-8c8g,gb7_multi,11526,points,estimate,gb7-mac-benchmarks,2026-12-11,"Same 8-core M3 CPU as the 10-core GPU bin; no 8-core GPU entry exists. Copied from: Median of 1 Geekbench Browser Mac averages: MacBook Pro (14-inch, Nov 2023)"
+chip,m3-8c8g,gb7_single,2777,points,estimate,gb7-mac-benchmarks,2026-12-11,"Same 8-core M3 CPU as the 10-core GPU bin; no 8-core GPU entry exists. Copied from: Median of 1 Geekbench Browser Mac averages: MacBook Pro (14-inch, Nov 2023)"
+chip,m3-8c8g,gb7_single,2902,points,estimate,nbc-m3-cpu,2026-12-11,Same 8-core M3 CPU as the 10-core GPU bin; no 8-core GPU entry exists. Copied from: Geekbench 7.0; as stated on page
+chip,m3-8c8g,gb7_multi,11879,points,estimate,nbc-m3-cpu,2026-12-11,Same 8-core M3 CPU as the 10-core GPU bin; no 8-core GPU entry exists. Copied from: Geekbench 7.0; as stated on page
+chip,m3-8c8g,gb7_metal,43989,points,measured,nbc-m3-8c-gpu,2026-12-11,"Geekbench 7.0.0; n=1, Mac15,4 (desktop with the same M3 8-core GPU)"

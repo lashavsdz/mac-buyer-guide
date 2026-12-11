@@ -37,7 +37,7 @@ The `line` part of a `model_id` is `mba` for MacBook Air, `mbp` for MacBook Pro 
 | mem_bandwidth_gbs | peak memory bandwidth in GB/s |
 | max_ram_gb | most unified memory offered on this chip |
 | neural_tops | Neural Engine TOPS as Apple states it. Not comparable across M3 → M4 (reportedly FP16 before, INT8 from M4); the Chips tab says so |
-| hw_raytracing, mesh_shading, av1_decode | booleans |
+| hw_raytracing, mesh_shading, av1_decode | booleans. Checked on 2026-12-11 against the row's source and Apple's Tech Specs "Media Engine" and GPU lines (Mac Studio pages for the Ultras). M6 `mesh_shading` is empty: no Apple or Wikipedia text states it |
 | prores_engines | count of ProRes engines; 0 if none |
 
 ### chip_bins.csv (every CPU/GPU core configuration sold in a MacBook, plus the top desktop Ultra bin)
@@ -56,7 +56,7 @@ The `line` part of a `model_id` is `mba` for MacBook Air, `mbp` for MacBook Pro 
 | discontinued | date it left Apple's lineup; empty if still sold |
 | status | `shipping` / `discontinued` / `announced` / `rumored` |
 | model_identifiers | e.g. `Mac15,3;Mac15,6`, separated by `;` |
-| display_type | `ips` / `mini-led` / `oled` |
+| display_type | `ips` / `mini-led` / `oled`. Apple's spec pages say "Liquid Retina XDR" rather than mini-LED; Apple's 2021 MacBook Pro announcement (`apple-newsroom-mbp-2021-10`) says that panel is mini-LED, so every Liquid Retina XDR model is `mini-led`. "PROLED XDR" is `oled` |
 | display_res | e.g. `3024x1964` |
 | ppi, sdr_nits, hdr_nits | numbers; `hdr_nits` is empty if the display has no HDR |
 | promotion | 120 Hz ProMotion |
@@ -97,6 +97,8 @@ The `line` part of a `model_id` is `mba` for MacBook Air, `mbp` for MacBook Pro 
 | kind | `measured` / `estimate` |
 | retrieved | date the value was read from the source |
 | note | free text, e.g. "median of 412 results" |
+
+Geekbench Browser pools a Mac's GPU options into one entry. A pooled CPU score applies to every bin with that CPU (`measured`). A pooled Metal score goes to the top bin only (`estimate`). If a bin has no entry of its own, it gets the CPU score of another bin with the same CPU, marked `estimate`, with the origin in `note`. Its Metal score stays empty unless a source measured that GPU option.
 
 Metrics, with their subject type and unit:
 | metric | subject | unit | meaning |

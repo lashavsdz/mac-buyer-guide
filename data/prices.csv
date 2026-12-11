@@ -105,8 +105,11 @@ mbp14-2026-03,m5-max-18c40g,,,msrp,4699,4699,2026-12-11,apple-store-mbp,Apple St
 mbp16-2026-03,m5-pro-18c20g,24,1024,msrp,2999,2999,2026-12-11,apple-store-mbp,Apple Store base price for this chip (embedded price data)
 mbp16-2026-03,m5-max-18c32g,36,2048,msrp,4399,4399,2026-12-11,apple-store-mbp,Apple Store base price for this chip (embedded price data)
 mbp16-2026-03,m5-max-18c40g,,,msrp,4999,4999,2026-12-11,apple-store-mbp,Apple Store base price for this chip (embedded price data); RAM/SSD of this config not shown
-mbp14-2026-11,m5-pro-15c16g,,,msrp,2899,2899,2026-12-11,apple-compare-mac,"Apple compare page 'From' price for this chip (M5 Pro, cheapest bin)"
-mbp14-2026-11,m5-max-18c32g,,,msrp,4499,4499,2026-12-11,apple-compare-mac,"Apple compare page 'From' price for this chip (M5 Max, cheapest bin)"
-mbp16-2026-11,m5-pro-18c20g,,,msrp,3399,3399,2026-12-11,apple-compare-mac,Apple compare page 'From' price for this chip (M5 Pro)
-mbp16-2026-11,m5-max-18c32g,,,msrp,4799,4799,2026-12-11,apple-compare-mac,"Apple compare page 'From' price for this chip (M5 Max, cheapest bin)"
 neo13-2026,a18-pro-6c5g,,,msrp,699,699,2026-12-11,apple-compare-mac,Apple compare page 'From' price for this chip
+mbp14-2026-11,m5-pro-15c16g,24,1024,msrp,2899,2899,2026-12-11,apple-store-mbp-proled,Apple Store base price for this chip (embedded price data)
+mbp14-2026-11,m5-pro-18c20g,24,1024,msrp,3099,3099,2026-12-11,apple-store-mbp-proled,Apple Store base price for this chip (embedded price data)
+mbp14-2026-11,m5-max-18c32g,36,2048,msrp,4499,4499,2026-12-11,apple-store-mbp-proled,Apple Store base price for this chip (embedded price data)
+mbp14-2026-11,m5-max-18c40g,48,2048,msrp,5099,5099,2026-12-11,apple-store-mbp-proled,Apple Store base price for this chip (embedded price data)
+mbp16-2026-11,m5-pro-18c20g,24,1024,msrp,3399,3399,2026-12-11,apple-store-mbp-proled,Apple Store base price for this chip (embedded price data)
+mbp16-2026-11,m5-max-18c32g,36,2048,msrp,4799,4799,2026-12-11,apple-store-mbp-proled,Apple Store base price for this chip (embedded price data)
+mbp16-2026-11,m5-max-18c40g,48,2048,msrp,5399,5399,2026-12-11,apple-store-mbp-proled,Apple Store base price for this chip (embedded price data)

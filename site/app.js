@@ -522,7 +522,7 @@ const CMP_ROWS = [
   ["Noise at full load (dB)", v => v.m.noise_load_db?.value, { best: "min" }],
   ["Display"],
   ["Size", v => v.model.size_in ? `${v.model.size_in}″` : null],
-  ["Panel", v => [v.model.display_type?.toUpperCase().replace("IPS", "IPS LCD"), v.model.promotion ? "ProMotion 120 Hz" : null].filter(Boolean).join(", ") || null],
+  ["Panel", v => [({ ips: "IPS LCD", "mini-led": "Mini-LED", oled: "OLED" })[v.model.display_type], v.model.promotion ? "ProMotion 120 Hz" : null].filter(Boolean).join(", ") || null],
   ["Resolution", v => v.model.display_res],
   ["Brightness SDR / HDR (nits)", v => v.model.sdr_nits ? `${v.model.sdr_nits}${v.model.hdr_nits ? " / " + v.model.hdr_nits : ""}` : null],
   ["Memory & storage"],
