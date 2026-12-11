@@ -1,0 +1,130 @@
+# Data schema
+
+All data lives in `data/*.csv` (UTF-8, comma-separated, header row, RFC 4180 quoting). `scripts/build.py` validates every file and writes `site/data.json`. **Every row carries a `source_id`** that must exist in `sources.csv`.
+
+Conventions:
+- Booleans are `true` / `false`. Unknown values are left empty, never guessed.
+- Dates are `YYYY-MM-DD`, or `YYYY-MM` when only the month is known.
+- Lists inside a cell are separated by `;`, for example `8;16;24`.
+- Prices are US dollars, without `$` or thousands separators.
+
+## IDs
+| id | format | examples |
+|---|---|---|
+| `chip_id` | `{family}` or `{family}-{tier}` | `m1`, `m1-pro`, `m3-max`, `m5-ultra`, `a18-pro` |
+| `chip_key` (one CPU/GPU bin) | `{chip_id}-{cpu}c{gpu}g` | `m1-8c7g`, `m1-8c8g`, `m3-pro-11c14g`, `m5-max-18c40g`, `a18-pro-6c5g` |
+| `model_id` (one chassis generation) | `{line}{size}-{yyyy}` or `{line}{size}-{yyyy}-{mm}` when two models share a year and size | `mba13-2020`, `mba15-2023`, `mbp14-2021`, `mbp14-2023-01`, `mbp14-2023-11`, `mbp14-2026-03`, `mbp14-2026-10`, `neo13-2026` |
+| `source_id` | short kebab slug | `apple-spec-mba13-2020`, `gb-mac-benchmarks`, `nbc-review-mbp14-m4pro` |
+
+The `line` part of a `model_id` is `mba` for MacBook Air, `mbp` for MacBook Pro and `neo` for MacBook Neo. The size part is the marketed screen size rounded to an integer.
+
+## Files
+
+### sources.csv
+`source_id, publisher, title, url, accessed`
+
+### chips.csv (one row per chip, including desktop-only Ultras)
+| column | meaning |
+|---|---|
+| family | `m1`..`m6`, `a18` |
+| tier | `base` / `pro` / `max` / `ultra` / `a` |
+| name | display name, e.g. `M3 Pro` |
+| announced | date of first announcement |
+| in_laptops | `false` for Ultras |
+| process | e.g. `TSMC N5`, `TSMC N3B` |
+| transistors_bn | billions |
+| mem_type | e.g. `LPDDR4X-4266`, `LPDDR5X-9600` |
+| mem_bandwidth_gbs | peak memory bandwidth in GB/s |
+| max_ram_gb | most unified memory offered on this chip |
+| neural_tops | Neural Engine TOPS as Apple states it |
+| hw_raytracing, mesh_shading, av1_decode | booleans |
+| prores_engines | count of ProRes engines; 0 if none |
+
+### chip_bins.csv (every CPU/GPU core configuration sold in a MacBook, plus the top desktop Ultra bin)
+`chip_key, chip_id, cpu_cores, cpu_super, cpu_p, cpu_e, gpu_cores, source_id`
+
+`cpu_super` is 0 before M6, and `cpu_cores = cpu_super + cpu_p + cpu_e`.
+
+### models.csv (one row per chassis generation)
+| column | meaning |
+|---|---|
+| line | `air` / `pro` / `neo` |
+| name | e.g. `MacBook Pro 14-inch (Nov 2023)` |
+| size_in | marketed diagonal, e.g. `13.6`, `14.2`, `16.2` |
+| discontinued | date it left Apple's lineup; empty if still sold |
+| status | `shipping` / `discontinued` / `announced` / `rumored` |
+| model_identifiers | e.g. `Mac15,3;Mac15,6`, separated by `;` |
+| display_type | `ips` / `mini-led` / `oled` |
+| display_res | e.g. `3024x1964` |
+| ppi, sdr_nits, hdr_nits | numbers; `hdr_nits` is empty if the display has no HDR |
+| promotion | 120 Hz ProMotion |
+| nano_texture_option | whether a nano-texture display can be ordered |
+| notch | whether the display has a notch |
+| webcam | `720p` / `1080p` / `12MP Center Stage` |
+| colors | colour names, separated by `;` |
+| thickness_cm | thickness in cm |
+| wifi | e.g. `6`, `6E`, `7` |
+| bluetooth | e.g. `5.0`, `5.3`, `6` |
+| hdmi | `none` / `2.0` / `2.1` |
+| sd_slot, magsafe, touch_id, has_fan | booleans |
+| last_macos | the last macOS it gets; empty if it is still supported by the current macOS |
+| apple_intelligence | boolean |
+
+### variants.csv (one row per model × CPU/GPU bin, i.e. what you actually buy)
+| column | meaning |
+|---|---|
+| weight_kg | weight of this variant |
+| battery_wh | battery capacity |
+| rated_web_h, rated_video_h | Apple's claimed battery hours |
+| tb_ports | number of Thunderbolt/USB-C ports |
+| tb_version | `usb-c-10g` / `tb3` / `tb4` / `tb5` |
+| max_ext_displays | maximum number of external displays with the lid open |
+| base_ram_gb, ram_options | base RAM and every RAM option, separated by `;` |
+| base_ssd_gb, ssd_options | base SSD and every SSD option, separated by `;` |
+| launch_price_usd | US price of the cheapest configuration with this bin at launch |
+| adapter_w | wattage of the power adapter in the box (for the base configuration) |
+
+### benchmarks.csv (long format)
+| column | meaning |
+|---|---|
+| subject_type | `chip` (a `chip_key`) or `variant` (`{model_id}/{chip_key}`) |
+| subject_id | the `chip_key` or the `{model_id}/{chip_key}` pair |
+| metric | one of the metrics listed below |
+| value | number |
+| unit | unit of the value |
+| kind | `measured` / `estimate` |
+| retrieved | date the value was read from the source |
+| note | free text, e.g. "median of 412 results" |
+
+Metrics, with their subject type and unit:
+| metric | subject | unit | meaning |
+|---|---|---|---|
+| `gb6_single`, `gb6_multi` | chip | points | Geekbench 6 CPU |
+| `gb6_metal` | chip | points | Geekbench 6 GPU (Metal) |
+| `gb7_single`, `gb7_multi`, `gb7_metal` | chip | points | Geekbench 7 |
+| `cb24_single`, `cb24_multi`, `cb24_gpu` | chip | points | Cinebench 2024 |
+| `blender_median` | chip | points | Blender Open Data median score (Metal GPU) |
+| `steel_nomad_light` | chip | points | 3DMark Steel Nomad Light |
+| `llama_pp512`, `llama_tg128` | chip | tok/s | llama.cpp Llama 7B Q4_0, prompt and generation, from discussion #4167 |
+| `sustained_pct` | variant | % | last run ÷ first run of a ~10-min Cinebench loop, × 100 |
+| `battery_web_h`, `battery_video_h` | variant | h | measured battery runtime (Notebookcheck Wi-Fi v1.3 / video) |
+| `noise_load_db` | variant | dB(A) | fan noise under maximum load |
+| `power_load_w` | variant | W | maximum system power draw under load |
+
+### prices.csv (US only)
+| column | meaning |
+|---|---|
+| market | `msrp` / `refurb` (Apple Certified Refurbished) / `used` |
+| ram_gb, ssd_gb | the configuration priced; `used` rows are the variant's base config |
+| price_low_usd, price_high_usd | price range; equal when there is a single price |
+| observed | date the price was seen |
+
+`used` bands come from Swappa's price guide (one page per model): low and high are Swappa's average list price and average sale price for the matching processor and base storage. Swappa does not split listings by RAM, and bins that share a processor label (e.g. both M1 Max GPU bins) share one band; the row's `note` says which Swappa row was used.
+
+### gotchas.csv
+| column | meaning |
+|---|---|
+| applies_to | `model_id`, `chip_id` or `chip_key` values, separated by `;`, or `*` for all |
+| severity | `info` / `warn` / `major` |
+| title | short title |
+| text | one or two plain sentences |

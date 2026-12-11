@@ -1,0 +1,9 @@
+.venv/
+__pycache__/
+.cache/
+.playwright-mcp/
+.claude/settings.local.json
+.DS_Store
+site/data.json
+data/_staging/
+handoff-*.md

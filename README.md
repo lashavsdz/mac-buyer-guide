@@ -1,0 +1,61 @@
+# MacBook Buyer's Guide (M1 → M6)
+
+An interactive, static buyer's guide for every Apple-silicon MacBook: Air and Pro from M1 (2020) to M6 (Oct 2026), plus the A18 Pro MacBook Neo.
+
+It goes beyond CPU benchmarks:
+- **GPU** scores (Geekbench 7 Metal, Blender, 3DMark)
+- **Local-AI** speed (llama.cpp tok/s, memory bandwidth, max RAM)
+- **Battery life**: Apple's rating and measured runtimes
+- **Thermals and noise**
+- **Displays**
+- **Ports and external-display limits**
+- **Weight**
+- **US launch, Apple Refurbished and used prices** (used bands from Swappa's price guide)
+- **macOS support**
+- A list of **gotchas** (e.g. base M1/M2 drive only one external display)
+
+Views:
+- **Find my Mac**: budget, use case and must-haves give a ranked list, with weights you can adjust and a plain-language "why" and "watch out" for each pick.
+- **Chips**: by-generation or ranked chart for any metric. You can normalise to M1 = 100, use a log scale, and show desktop Ultras for context.
+- **All models**: sortable, filterable table of every model × chip configuration.
+- **Compare**: 2–4 configurations side by side. The best value in each row is highlighted.
+- **Upgrade from…**: % gain of each newer MacBook over the one you own.
+- **Timeline** and **Sources & method**.
+
+Every number links to a public source and the date it was read. URL hashes make every view shareable.
+
+## Layout
+
+```
+data/*.csv          source of truth (schema: docs/schema.md)
+scripts/build.py    validates the CSVs → site/data.json (fails on bad ids, missing sources, wrong units)
+site/               static site: index.html, app.js, styles.css (vanilla JS + ECharts from CDN)
+tests/              validator tests with a small fixture dataset
+docs/               schema, research notes
+```
+
+## Run locally
+
+```bash
+python3 -m venv .venv && .venv/bin/pip install -r requirements-dev.txt
+.venv/bin/python -m pytest -q
+.venv/bin/python scripts/build.py          # writes site/data.json
+.venv/bin/python -m http.server 8000 -d site
+```
+
+Then open http://localhost:8000.
+
+## Updating data
+
+1. Edit the CSVs in `data/`. Add the source to `sources.csv` first, then cite its `source_id`.
+2. To add a new chip, add rows to `chips.csv` and `chip_bins.csv` (e.g. `m7`, `m7-12c12g`).
+3. To add a new MacBook, add a row to `models.csv`, plus one `variants.csv` row per chip bin offered.
+4. Benchmarks go in `benchmarks.csv`, one row per source × subject × metric. If several sources cover the same value, the build publishes the median and warns when they disagree by more than 10 %.
+5. Run `scripts/build.py`. It must print `OK`.
+
+Pushing to `main` runs the tests and the build, then deploys `site/` to GitHub Pages (`.github/workflows/pages.yml`).
+
+## Credits
+
+- Inspired by [bpetrynski's M-chip benchmark chart](https://bpetrynski.github.io/apple-m-chips-benchmarks/) and the r/mac chart by u/AlborzDesign. No data is copied from either. All values are re-collected from the sources listed in the guide.
+- Not affiliated with Apple.

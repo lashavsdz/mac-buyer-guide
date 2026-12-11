@@ -1,0 +1,4 @@
+subject_type,subject_id,metric,value,unit,kind,source_id,retrieved,note
+chip,m1-8c8g,gb6_single,2300,points,measured,fx-src,2026-12-11,
+chip,m1-8c8g,gb6_single,2350,points,measured,fx-src,2026-12-11,second source
+variant,mba13-2020/m1-8c8g,battery_web_h,15.5,h,measured,fx-src,2026-12-11,

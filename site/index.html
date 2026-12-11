@@ -1,0 +1,162 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>MacBook Buyer's Guide: M1 to M6</title>
+<meta name="description" content="Interactive buyer's guide for every Apple-silicon MacBook from M1 to M6 and the MacBook Neo: CPU, GPU, local-AI, battery, displays, ports, prices and gotchas, with sources.">
+<link rel="icon" href="favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="styles.css">
+<script src="https://cdn.jsdelivr.net/npm/echarts@5.5.1/dist/echarts.min.js" defer></script>
+<script src="app.js" defer></script>
+</head>
+<body>
+<header class="top">
+  <div class="top-inner">
+    <div class="title-row">
+      <h1>MacBook Buyer's Guide <span class="muted">M1 → M6</span></h1>
+      <span class="spacer"></span>
+      <span class="muted small" id="built"></span>
+      <button class="btn" id="theme-toggle" type="button" aria-label="Toggle dark mode">◐</button>
+    </div>
+    <nav class="tabs" role="tablist" aria-label="Views">
+      <button role="tab" data-view="find">Find my Mac</button>
+      <button role="tab" data-view="chips">Chips</button>
+      <button role="tab" data-view="models">All models</button>
+      <button role="tab" data-view="compare">Compare</button>
+      <button role="tab" data-view="upgrade">Upgrade from…</button>
+      <button role="tab" data-view="timeline">Timeline</button>
+      <button role="tab" data-view="sources">Sources &amp; method</button>
+    </nav>
+  </div>
+</header>
+
+<main>
+  <section class="view" id="view-find" hidden>
+    <div class="card">
+      <p class="lead">Tell the guide your budget and what you do. It ranks every MacBook you can buy at that price, new, Apple refurbished or used, and says why each one fits and what to watch out for.</p>
+      <div class="controls">
+        <label>Budget (USD)<input type="number" id="f-budget" min="200" step="50" value="1200"></label>
+        <label>Buying
+          <select id="f-market">
+            <option value="any">New, refurbished or used</option>
+            <option value="msrp">New from Apple</option>
+            <option value="refurb">Apple Refurbished</option>
+            <option value="used">Used</option>
+          </select>
+        </label>
+        <label>Main use
+          <select id="f-use"></select>
+        </label>
+        <label>Screen
+          <select id="f-size">
+            <option value="any">Any size</option>
+            <option value="small">13–14″</option>
+            <option value="mid">15″</option>
+            <option value="large">16″</option>
+          </select>
+        </label>
+        <label>RAM at least
+          <select id="f-ram">
+            <option value="0">Any</option><option value="16">16 GB</option><option value="24">24 GB</option>
+            <option value="32">32 GB</option><option value="64">64 GB</option><option value="128">128 GB</option>
+          </select>
+        </label>
+        <label class="inline"><input type="checkbox" id="f-displays"> 2+ external displays</label>
+        <label class="inline"><input type="checkbox" id="f-fan"> Has a fan</label>
+        <label class="inline"><input type="checkbox" id="f-supported" checked> Still gets macOS updates</label>
+        <span class="seg" role="group" aria-label="Sort by">
+          <button type="button" data-sort="fit" aria-pressed="true">Best fit</button>
+          <button type="button" data-sort="value">Best value per $</button>
+        </span>
+      </div>
+      <details>
+        <summary class="small">How the score is weighted (adjust)</summary>
+        <div class="weights" id="f-weights"></div>
+      </details>
+    </div>
+    <div class="results" id="f-results"></div>
+  </section>
+
+  <section class="view" id="view-chips" hidden>
+    <div class="card">
+      <div class="controls">
+        <label>Metric<select id="c-metric"></select></label>
+        <span class="seg" role="group" aria-label="Chart type">
+          <button type="button" data-mode="gen" aria-pressed="true">By generation</button>
+          <button type="button" data-mode="rank">Ranked</button>
+        </span>
+        <label class="inline"><input type="checkbox" id="c-norm"> M1 = 100</label>
+        <label class="inline"><input type="checkbox" id="c-zero" checked> Axis from 0</label>
+        <label class="inline"><input type="checkbox" id="c-log"> Log scale</label>
+        <label class="inline"><input type="checkbox" id="c-ultra" checked> Desktop Ultras</label>
+      </div>
+      <div class="legend" id="c-legend"></div>
+      <div id="c-chart" class="chart" role="img" aria-label="Chip benchmark chart"></div>
+      <p class="small muted" id="c-note"></p>
+    </div>
+    <details class="card">
+      <summary>Table view</summary>
+      <div class="table-wrap" id="c-table"></div>
+    </details>
+  </section>
+
+  <section class="view" id="view-models" hidden>
+    <div class="card">
+      <div class="controls">
+        <label>Search<input type="search" id="m-q" placeholder="e.g. M3 Pro, 15″, Neo"></label>
+        <label>Line<select id="m-line"><option value="">All</option><option value="air">Air</option><option value="pro">Pro</option><option value="neo">Neo</option></select></label>
+        <label>Chip tier<select id="m-tier"><option value="">All</option><option value="base">Base</option><option value="pro">Pro</option><option value="max">Max</option><option value="a">A-series</option></select></label>
+        <label>From year<select id="m-year"></select></label>
+        <label class="inline"><input type="checkbox" id="m-current"> Sold new today</label>
+        <button class="btn" id="m-compare" type="button" disabled>Compare selected (0)</button>
+      </div>
+      <p class="small muted" id="m-count"></p>
+      <div class="table-wrap" id="m-table"></div>
+      <p class="small muted">Values in <span class="est">italics</span> are estimates or come from a different core configuration of the same chip. “—” means no reliable source yet.</p>
+    </div>
+  </section>
+
+  <section class="view" id="view-compare" hidden>
+    <div class="card">
+      <div class="compare-pickers" id="cmp-pickers"></div>
+      <div class="table-wrap" id="cmp-table"></div>
+    </div>
+  </section>
+
+  <section class="view" id="view-upgrade" hidden>
+    <div class="card">
+      <p class="lead">Pick the Mac you have now and see how much faster or better each newer MacBook is. A bar to the right means the candidate is better than yours.</p>
+      <div class="controls">
+        <label>My Mac<select id="u-current"></select></label>
+        <label>Compare on<select id="u-metric"></select></label>
+        <label>Candidates<select id="u-scope"><option value="shipping">Sold new today</option><option value="all">All newer MacBooks</option></select></label>
+      </div>
+      <div id="u-chart" class="chart tall" role="img" aria-label="Upgrade gains chart"></div>
+    </div>
+    <details class="card"><summary>Table view</summary><div class="table-wrap" id="u-table"></div></details>
+  </section>
+
+  <section class="view" id="view-timeline" hidden>
+    <div class="card"><ul class="timeline" id="t-list"></ul></div>
+  </section>
+
+  <section class="view" id="view-sources" hidden>
+    <div class="card lead">
+      <h2>Method</h2>
+      <ul>
+        <li>Every number in this guide comes from a public source listed below, with the date it was read. Nothing is copied from other comparison sites.</li>
+        <li>Benchmarks are <strong>averages or medians</strong>, not best runs. The main CPU and GPU scores are Geekbench 7 averages from the official Geekbench Browser chart, which only lists Macs with at least five results. Geekbench 6 and Cinebench 2024 are on the Chips tab as extra views. When two sources give a value, the guide shows the median and flags any disagreement above 10 % during the build.</li>
+        <li>CPU and GPU scores are measured per <strong>chip and core count</strong>. Battery, noise and sustained performance are measured per <strong>laptop</strong>, because the same chip behaves differently in a fanless Air than in a 16″ Pro.</li>
+        <li>Prices are in US dollars. Launch prices come from Apple. Refurbished prices come from Apple's Certified Refurbished store, and used prices are bands from resale price guides on the date shown.</li>
+        <li>The “Find my Mac” score is a weighted mean of metrics, each scaled against the best MacBook on that metric. The weights are shown and can be changed. Missing metrics are left out, never treated as zero, and the result shows how much of the weighting had data.</li>
+      </ul>
+      <h2>Credits</h2>
+      <p>Inspired by the interactive chip chart by <a href="https://bpetrynski.github.io/apple-m-chips-benchmarks/">bpetrynski</a> (u/bar_pet) and the original r/mac chart by u/AlborzDesign.</p>
+    </div>
+    <div class="table-wrap" id="s-table"></div>
+  </section>
+</main>
+<footer>Not affiliated with Apple. Data is static; check the dates before buying. <span id="foot-built"></span></footer>
+</body>
+</html>

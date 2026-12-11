@@ -1,0 +1,56 @@
+import shutil
+import sys
+from pathlib import Path
+
+import pytest
+
+sys.path.insert(0, str(Path(__file__).resolve().parent.parent / "scripts"))
+import build  # noqa: E402
+
+VALID = Path(__file__).parent / "fixtures" / "valid"
+
+
+@pytest.fixture
+def data(tmp_path):
+    d = tmp_path / "data"
+    shutil.copytree(VALID, d)
+    return d
+
+
+def run(d, tmp_path):
+    return build.main(d, tmp_path / "out.json")
+
+
+def append(d, name, line):
+    with (d / f"{name}.csv").open("a") as f:
+        f.write(line + "\n")
+
+
+def test_valid_fixture_builds(data, tmp_path, capsys):
+    assert run(data, tmp_path) == 0
+    out = (tmp_path / "out.json").read_text()
+    assert '"MacBookAir10,1"' in out
+    assert '"value":2325.0' in out
+
+
+@pytest.mark.parametrize("name,line,needle", [
+    ("chip_bins", "m1-8c9g,m1,8,0,4,4,7,fx-src", "disagrees"),
+    ("chip_bins", "m1-9c7g,m1,9,0,4,4,7,fx-src", "super+p+e"),
+    ("benchmarks", "chip,m1-8c8g,gb6_multi,8000,tok/s,measured,fx-src,2026-12-11,", "unit"),
+    ("benchmarks", "chip,m1-8c8g,made_up,1,points,measured,fx-src,,", "unknown metric"),
+    ("benchmarks", "chip,m9-8c8g,gb6_multi,8000,points,measured,fx-src,,", "unknown chip"),
+    ("variants", "mba13-2020,m1-8c7g,1.29,49.9,15,18,2,tb3,1,8,8;16,256,256;512,999,30,nope", "unknown source_id"),
+    ("prices", "mba13-2020,m1-8c7g,8,256,used,500,400,2026-12-11,fx-src,", "price_low_usd"),
+    ("models", "mbx13-2020,air,X,13.3,2020-11,,shipping,,,,,,,,,,,,,,,,,,,,,,fx-src", "bad model_id"),
+    ("gotchas", "g2,m7,info,T,Text,fx-src", "unknown target"),
+])
+def test_rejects_bad_rows(data, tmp_path, capsys, name, line, needle):
+    append(data, name, line)
+    assert run(data, tmp_path) == 1
+    assert needle in capsys.readouterr().out
+
+
+def test_disagreeing_sources_warn(data, tmp_path, capsys):
+    append(data, "benchmarks", "chip,m1-8c8g,gb6_single,3000,points,measured,fx-src,2026-12-11,")
+    assert run(data, tmp_path) == 0
+    assert "disagree" in capsys.readouterr().out

@@ -1,0 +1,734 @@
+"use strict";
+
+// ---------- metric registry ----------
+// Chip metrics come from benchmarks (subject = chip_key) or chips.csv (spec:*).
+const CHIP_METRICS = {
+  gb7_single: { label: "CPU single-core · Geekbench 7", short: "CPU 1-core" },
+  gb7_multi: { label: "CPU multi-core · Geekbench 7", short: "CPU multi" },
+  gb7_metal: { label: "GPU · Geekbench 7 Metal", short: "GPU (Metal)" },
+  gb6_single: { label: "CPU single-core · Geekbench 6", short: "GB6 1-core" },
+  gb6_multi: { label: "CPU multi-core · Geekbench 6", short: "GB6 multi" },
+  gb6_metal: { label: "GPU · Geekbench 6 Metal", short: "GB6 Metal" },
+  cb24_single: { label: "CPU single-core · Cinebench 2024", short: "CB24 1-core" },
+  cb24_multi: { label: "CPU multi-core · Cinebench 2024", short: "CB24 multi" },
+  cb24_gpu: { label: "GPU · Cinebench 2024", short: "CB24 GPU" },
+  blender_median: { label: "GPU 3D rendering · Blender 5.3 (samples/min)", short: "Blender" },
+  steel_nomad_light: { label: "GPU gaming · 3DMark Steel Nomad Light", short: "Steel Nomad L" },
+  llama_tg128: { label: "Local AI · llama.cpp generation (7B Q4_0)", short: "LLM tok/s", unit: "tok/s" },
+  llama_pp512: { label: "Local AI · llama.cpp prompt processing (7B Q4_0)", short: "LLM prompt tok/s", unit: "tok/s" },
+  "spec:mem_bandwidth_gbs": { label: "Memory bandwidth (GB/s)", short: "Bandwidth", unit: "GB/s" },
+  "spec:max_ram_gb": { label: "Maximum unified memory (GB)", short: "Max RAM", unit: "GB" },
+  "spec:neural_tops": { label: "Neural Engine (TOPS)", short: "NE TOPS", unit: "TOPS" },
+};
+const VARIANT_METRICS = {
+  battery_web_h: { label: "Battery, web browsing (measured)", short: "Battery web", unit: "h" },
+  battery_video_h: { label: "Battery, video (measured)", short: "Battery video", unit: "h" },
+  sustained_pct: { label: "Sustained CPU (10-min loop)", short: "Sustained", unit: "%" },
+  noise_load_db: { label: "Fan noise at full load", short: "Noise", unit: "dB(A)", lower: true },
+  power_load_w: { label: "Power draw at full load", short: "Power", unit: "W", lower: true },
+};
+
+// Composite scoring factors: each maps a variant to a number (higher = better unless lower).
+const FACTORS = {
+  cpu1: { label: "CPU single-core", get: v => v.m.gb7_single?.value ?? null },
+  cpuN: { label: "CPU multi-core", get: v => v.m.gb7_multi?.value ?? null },
+  gpu: { label: "GPU", get: v => v.m.gb7_metal?.value ?? null },
+  ai: { label: "Local AI (bandwidth)", get: v => v.chip?.mem_bandwidth_gbs ?? null },
+  ram: { label: "Max RAM you can get", get: v => v.maxRam ?? null },
+  battery: { label: "Battery life", get: v => v.batteryH ?? null },
+  light: { label: "Light weight", get: v => v.weight_kg ?? null, lower: true },
+  display: { label: "Display quality", get: v => displayScore(v.model) },
+  sustained: { label: "Sustained performance", get: v => v.m.sustained_pct?.value ?? null },
+};
+const USES = {
+  everyday: { label: "Study, office, browsing", w: { cpu1: 25, battery: 35, light: 25, cpuN: 10, display: 5 } },
+  dev: { label: "Software development", w: { cpuN: 30, cpu1: 25, ram: 20, battery: 15, light: 10 } },
+  photo: { label: "Photo & video editing", w: { cpuN: 25, gpu: 25, display: 20, ram: 15, battery: 15 } },
+  three_d: { label: "3D, gaming, GPU work", w: { gpu: 50, cpuN: 15, ram: 15, sustained: 10, display: 10 } },
+  llm: { label: "Local AI / LLMs", w: { ram: 40, ai: 35, gpu: 15, cpuN: 10 } },
+};
+
+const TIER = {
+  base: { label: "Base", color: "--s1" },
+  pro: { label: "Pro", color: "--s2" },
+  max: { label: "Max", color: "--s3" },
+  ultra: { label: "Ultra (desktop)", color: "--ink-2" },
+  a: { label: "A-series (Neo)", color: "--ink-2" },
+};
+const FAMILIES = ["m1", "m2", "m3", "m4", "m5", "m6"];
+const SLOTS = ["--s1", "--s2", "--s3", "--s4"];
+
+// ---------- helpers ----------
+const $ = sel => document.querySelector(sel);
+const css = name => getComputedStyle(document.documentElement).getPropertyValue(name).trim();
+const NF = [0, 1, 2].map(d => new Intl.NumberFormat("en-US", { maximumFractionDigits: d }));
+// Fewer decimals as values grow: 3,552 points, 15.5 h, 1.24 kg.
+const nf = { format: x => NF[Math.abs(x) >= 100 ? 0 : Math.abs(x) >= 10 ? 1 : 2].format(x) };
+const usd = new Intl.NumberFormat("en-US", { style: "currency", currency: "USD", maximumFractionDigits: 0 });
+const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+const fmt = (x, unit) => x == null ? '<span class="na">—</span>' : `${nf.format(x)}${unit ? `<span class="muted"> ${unit}</span>` : ""}`;
+const median = a => { const s = [...a].sort((x, y) => x - y); const n = s.length; return n ? (n % 2 ? s[(n - 1) / 2] : (s[n / 2 - 1] + s[n / 2]) / 2) : null; };
+const byKey = (rows, k) => Object.fromEntries(rows.map(r => [r[k], r]));
+const MONTHS = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
+
+function displayScore(m) {
+  if (!m) return null;
+  let s = 0.4;
+  if (m.display_type === "mini-led") s += 0.3;
+  if (m.display_type === "oled") s += 0.4;
+  if (m.promotion) s += 0.15;
+  if (m.hdr_nits) s += 0.1;
+  if (m.ppi && m.ppi >= 250) s += 0.05;
+  return Math.min(s, 1);
+}
+
+// ---------- data model ----------
+let D, chips, bins, models, scores, variants, variantById, sourcesById;
+
+const lcFirst = s => /^[A-Z]{2}/.test(s) ? s : s[0].toLowerCase() + s.slice(1);
+function modelShort(m) {
+  const line = { air: "Air", pro: "Pro", neo: "Neo" }[m.line];
+  const size = Math.floor(m.size_in);
+  const [y, mo] = m.announced.split("-");
+  const sameYear = D.models.filter(o => o.line === m.line && Math.floor(o.size_in) === size && o.announced.startsWith(y)).length > 1;
+  return `${line} ${size}″${m.display_type === "oled" ? " OLED" : ""} ${sameYear ? MONTHS[+mo - 1] + " " : ""}${y}`;
+}
+function binLabel(b) {
+  const c = chips[b.chip_id];
+  return `${c ? c.name : b.chip_id} ${b.cpu_cores}C/${b.gpu_cores}G`;
+}
+
+function chipScore(chipKey, metric) {
+  if (metric.startsWith("spec:")) {
+    const b = bins[chipKey]; const c = b && chips[b.chip_id];
+    const v = c?.[metric.slice(5)];
+    return v == null ? null : { value: v, kind: "measured", sources: [c.source_id] };
+  }
+  return scores[chipKey]?.[metric] ?? null;
+}
+
+// Value for a bin, falling back to another bin of the same chip (marked approximate).
+function chipScoreWithFallback(chipKey, metric) {
+  const direct = chipScore(chipKey, metric);
+  if (direct) return direct;
+  const b = bins[chipKey];
+  if (!b) return null;
+  const siblings = D.chip_bins.filter(o => o.chip_id === b.chip_id && o.chip_key !== chipKey)
+    .map(o => ({ o, s: chipScore(o.chip_key, metric) })).filter(x => x.s)
+    .sort((x, y) => Math.abs(x.o.gpu_cores - b.gpu_cores) - Math.abs(y.o.gpu_cores - b.gpu_cores));
+  if (!siblings.length) return null;
+  const { o, s } = siblings[0];
+  return { ...s, kind: "estimate", via: o.chip_key };
+}
+
+// Typical used price: midpoint of the base-RAM bands, else of all bands.
+function usedTypical(rows, baseRam) {
+  const mid = p => (p.price_low_usd + p.price_high_usd) / 2;
+  const base = rows.filter(p => p.ram_gb == null || p.ram_gb === baseRam);
+  return median((base.length ? base : rows).map(mid));
+}
+
+function buildModel() {
+  chips = byKey(D.chips, "chip_id");
+  bins = byKey(D.chip_bins, "chip_key");
+  models = byKey(D.models, "model_id");
+  sourcesById = byKey(D.sources, "source_id");
+  scores = {};
+  for (const s of D.scores) (scores[s.subject_id] ??= {})[s.metric] = s;
+
+  variants = D.variants.filter(v => models[v.model_id] && bins[v.chip_key]).map(v => {
+    const model = models[v.model_id], bin = bins[v.chip_key], chip = chips[bin.chip_id];
+    const id = `${v.model_id}/${v.chip_key}`;
+    const m = {};
+    for (const k of Object.keys(CHIP_METRICS)) { const s = chipScoreWithFallback(v.chip_key, k); if (s) m[k] = s; }
+    for (const k of Object.keys(VARIANT_METRICS)) { const s = scores[id]?.[k]; if (s) m[k] = s; }
+    const prices = D.prices.filter(p => p.model_id === v.model_id && p.chip_key === v.chip_key);
+    const refurb = prices.filter(p => p.market === "refurb");
+    const used = prices.filter(p => p.market === "used");
+    const ramOpts = (v.ram_options ?? String(v.base_ram_gb)).split(";").map(Number);
+    return {
+      ...v, id, model, bin, chip, m,
+      label: `${modelShort(model)} · ${binLabel(bin)}`,
+      tier: chip?.tier ?? "base",
+      year: +model.announced.slice(0, 4),
+      maxRam: Math.max(...ramOpts),
+      ramOpts,
+      batteryH: m.battery_web_h?.value ?? v.rated_web_h ?? null,
+      batteryMeasured: !!m.battery_web_h,
+      supported: !model.last_macos,
+      current: model.status === "shipping" || model.status === "announced",
+      price: {
+        msrp: (model.status === "shipping" || model.status === "announced") ? v.launch_price_usd ?? null : null,
+        launch: v.launch_price_usd ?? null,
+        refurb: refurb.length ? Math.min(...refurb.map(p => p.price_low_usd)) : null,
+        refurbRows: refurb,
+        used: usedTypical(used, v.base_ram_gb),
+        usedBand: used.length ? [Math.min(...used.map(p => p.price_low_usd)), Math.max(...used.map(p => p.price_high_usd))] : null,
+        usedRows: used,
+      },
+    };
+  }).sort((a, b) => a.model.announced.localeCompare(b.model.announced) || a.label.localeCompare(b.label));
+  variantById = byKey(variants, "id");
+}
+
+function gotchasFor(v) {
+  const keys = new Set([v.model_id, v.chip_key, v.bin.chip_id]);
+  const out = D.gotchas.filter(g => g.applies_to === "*" || g.applies_to.split(";").some(t => keys.has(t)));
+  if (v.model.last_macos) out.push({ severity: "major", title: "No longer gets macOS updates", text: `Last supported macOS: ${v.model.last_macos}.` });
+  return out;
+}
+function gotchaHtml(g) {
+  const icon = { info: "i", warn: "!", major: "!!" }[g.severity];
+  const src = g.source_id && sourcesById[g.source_id] ? ` <a class="small" href="${esc(sourcesById[g.source_id].url)}" target="_blank" rel="noopener">source</a>` : "";
+  return `<div class="gotcha ${g.severity}"><span class="icon" aria-label="${g.severity}">${icon}</span><span><strong>${esc(g.title)}.</strong> ${esc(g.text)}${src}</span></div>`;
+}
+
+// ---------- URL hash state ----------
+const state = { view: "find" };
+function readHash() {
+  const p = new URLSearchParams(location.hash.slice(1));
+  for (const [k, v] of p) state[k] = v;
+}
+function writeHash() {
+  const p = new URLSearchParams();
+  for (const [k, v] of Object.entries(state)) if (v !== "" && v != null) p.set(k, v);
+  history.replaceState(null, "", "#" + p.toString());
+}
+function setView(view) {
+  state.view = view;
+  document.querySelectorAll("nav.tabs button").forEach(b => b.setAttribute("aria-selected", b.dataset.view === view));
+  document.querySelectorAll("section.view").forEach(s => s.hidden = s.id !== `view-${view}`);
+  writeHash();
+  RENDER[view]?.();
+}
+
+// ---------- charts ----------
+const charts = {};
+function chart(id) {
+  const el = document.getElementById(id);
+  if (!charts[id]) charts[id] = echarts.init(el, null, { renderer: "svg" });
+  return charts[id];
+}
+window.addEventListener("resize", () => Object.values(charts).forEach(c => c.resize()));
+function baseOpts() {
+  const ink2 = css("--ink-2"), grid = css("--grid"), axis = css("--axis");
+  return {
+    textStyle: { fontFamily: css("--font"), color: ink2 },
+    animationDuration: 300,
+    tooltip: {
+      backgroundColor: css("--surface"), borderColor: css("--border"), textStyle: { color: css("--ink"), fontSize: 13 },
+      extraCssText: "box-shadow: 0 4px 16px rgba(0,0,0,.12); border-radius: 8px;",
+    },
+    axisCommon: {
+      axisLine: { lineStyle: { color: axis } }, axisTick: { show: false },
+      splitLine: { lineStyle: { color: grid, width: 1 } }, axisLabel: { color: ink2 },
+    },
+  };
+}
+
+// ---------- view: chips ----------
+function chipMetricsAvailable() {
+  return Object.keys(CHIP_METRICS).filter(k => D.chip_bins.some(b => chipScore(b.chip_key, k)));
+}
+function topBinScore(chipId, metric) {
+  const cands = D.chip_bins.filter(b => b.chip_id === chipId).map(b => ({ b, s: chipScore(b.chip_key, metric) })).filter(x => x.s);
+  cands.sort((x, y) => y.s.value - x.s.value);
+  return cands[0] ?? null;
+}
+function renderChips() {
+  const metric = state.cm && CHIP_METRICS[state.cm] ? state.cm : "gb7_multi";
+  const mode = state.cmode || "gen";
+  const norm = state.cnorm === "1", zero = state.czero !== "0", log = state.clog === "1", ultra = state.cultra !== "0";
+  $("#c-metric").value = metric; $("#c-norm").checked = norm; $("#c-zero").checked = zero; $("#c-log").checked = log; $("#c-ultra").checked = ultra;
+  document.querySelectorAll("#view-chips [data-mode]").forEach(b => b.setAttribute("aria-pressed", b.dataset.mode === mode));
+
+  const ref = topBinScore("m1", metric)?.s.value;
+  const scale = x => norm && ref ? (x / ref) * 100 : x;
+  const unit = norm ? "" : (CHIP_METRICS[metric].unit ?? "");
+  const o = baseOpts();
+  const tiers = ["base", "pro", "max", ...(ultra ? ["ultra"] : [])];
+
+  const rows = [];
+  for (const c of D.chips) {
+    if (c.tier === "ultra" && !ultra) continue;
+    for (const b of D.chip_bins.filter(x => x.chip_id === c.chip_id)) {
+      const s = chipScore(b.chip_key, metric);
+      if (s) rows.push({ chip: c, bin: b, s, value: scale(s.value) });
+    }
+  }
+
+  $("#c-legend").innerHTML = tiers.map(t => `<span class="key"><span class="swatch" style="background:var(${TIER[t].color})"></span>${TIER[t].label}</span>`).join("")
+    + `<span class="key"><span class="swatch hollow"></span>Estimate</span>`
+    + (chips["a18-pro"] ? `<span class="key"><span class="swatch line"></span>MacBook Neo (A18 Pro)</span>` : "");
+
+  const c = chart("c-chart");
+  c.clear();
+  if (!rows.length) {
+    c.setOption({ title: { text: "No data for this metric yet", left: "center", top: "middle", textStyle: { color: css("--ink-2"), fontSize: 14 } } });
+  } else if (mode === "gen") {
+    const gens = FAMILIES.filter(f => D.chips.some(x => x.family === f));
+    const series = tiers.map(t => {
+      const color = css(TIER[t].color);
+      const data = gens.map(f => {
+        const chip = D.chips.find(x => x.family === f && x.tier === t);
+        const top = chip && topBinScore(chip.chip_id, metric);
+        if (!top) return null;
+        const est = top.s.kind === "estimate";
+        return {
+          value: scale(top.s.value), chip, bin: top.b, s: top.s,
+          itemStyle: est ? { color: css("--surface"), borderColor: color, borderWidth: 2 } : { color, borderColor: css("--surface"), borderWidth: 2 },
+        };
+      });
+      return {
+        name: TIER[t].label, type: "line", data, connectNulls: false, symbol: "circle", symbolSize: 10,
+        lineStyle: { width: 2, color, type: t === "ultra" ? "dashed" : "solid" }, itemStyle: { color },
+        endLabel: { show: true, formatter: TIER[t].label.replace(" (desktop)", ""), color: css("--ink-2"), fontSize: 12 },
+        emphasis: { focus: "series" },
+      };
+    });
+    hideCollidingEndLabels(series);
+    const neo = chips["a18-pro"] && topBinScore("a18-pro", metric);
+    if (neo && series[0]) {
+      series[0].markLine = {
+        symbol: "none", silent: true,
+        lineStyle: { color: css("--ink-2"), type: [6, 4], width: 1.5 },
+        label: { formatter: `MacBook Neo ${nf.format(scale(neo.s.value))}`, position: "insideEndBottom", color: css("--ink-2") },
+        data: [{ yAxis: scale(neo.s.value) }],
+      };
+    }
+    c.setOption({
+      ...o, grid: { left: 60, right: 90, top: 20, bottom: 40 },
+      tooltip: {
+        ...o.tooltip, trigger: "item",
+        formatter: p => {
+          const d = p.data; if (!d) return "";
+          const prevFam = FAMILIES[FAMILIES.indexOf(d.chip.family) - 1];
+          const prevChip = prevFam && D.chips.find(x => x.family === prevFam && x.tier === d.chip.tier);
+          const prev = prevChip && topBinScore(prevChip.chip_id, metric);
+          const gain = prev ? ` <span class="muted">(${d.s.value >= prev.s.value ? "+" : ""}${nf.format((d.s.value / prev.s.value - 1) * 100)}% vs ${prevChip.name})</span>` : "";
+          return `<strong>${esc(d.chip.name)}</strong> <span class="muted">${d.bin.cpu_cores}-core CPU · ${d.bin.gpu_cores}-core GPU</span><br>${nf.format(d.value)}${unit ? " " + unit : ""}${gain}`
+            + `<br><span class="muted small">${d.s.kind === "estimate" ? "Estimate · " : ""}${d.s.sources.map(id => esc(sourcesById[id]?.publisher ?? id)).join(", ")}</span>`;
+        },
+      },
+      xAxis: { type: "category", data: gens.map(g => g.toUpperCase()), ...o.axisCommon, splitLine: { show: false } },
+      yAxis: { type: log ? "log" : "value", scale: !zero && !log, ...o.axisCommon, axisLabel: { color: css("--ink-2"), formatter: v => nf.format(v) } },
+      series,
+    });
+  } else {
+    rows.sort((a, b) => a.value - b.value);
+    c.setOption({
+      ...o, grid: { left: 170, right: 70, top: 10, bottom: 30 },
+      tooltip: { ...o.tooltip, trigger: "item", formatter: p => { const r = rows[p.dataIndex]; return `<strong>${esc(binLabel(r.bin))}</strong><br>${nf.format(r.value)}${unit ? " " + unit : ""}${r.s.kind === "estimate" ? " <span class='muted'>(estimate)</span>" : ""}`; } },
+      xAxis: { type: log ? "log" : "value", scale: !zero && !log, ...o.axisCommon, axisLabel: { color: css("--ink-2"), formatter: v => nf.format(v) } },
+      yAxis: { type: "category", data: rows.map(r => binLabel(r.bin)), ...o.axisCommon, splitLine: { show: false }, axisLabel: { color: css("--ink"), fontSize: 11 } },
+      series: [{
+        type: "bar", barMaxWidth: 14, barCategoryGap: "30%",
+        data: rows.map(r => {
+          const color = css(TIER[r.chip.tier].color);
+          return { value: r.value, itemStyle: r.s.kind === "estimate" ? { color: css("--surface"), borderColor: color, borderWidth: 1.5, borderRadius: [0, 4, 4, 0] } : { color, borderRadius: [0, 4, 4, 0] } };
+        }),
+        label: { show: true, position: "right", color: css("--ink-2"), fontSize: 11, formatter: p => nf.format(p.value) },
+      }],
+    });
+    $("#c-chart").style.height = Math.max(480, rows.length * 22 + 60) + "px";
+    c.resize();
+  }
+  if (mode === "gen") { $("#c-chart").style.height = ""; c.resize(); }
+
+  $("#c-note").textContent = `${CHIP_METRICS[metric].label}. ${mode === "gen" ? "Each point is the fastest core configuration of that chip; hover for the gain over the previous generation." : "Every core configuration, sorted."}${norm ? " Scaled so that M1 = 100." : ""}`;
+  $("#c-table").innerHTML = `<table><thead><tr><th>Chip</th><th class="num">CPU cores</th><th class="num">GPU cores</th><th class="num">${esc(CHIP_METRICS[metric].short)}</th><th>Kind</th><th>Sources</th></tr></thead><tbody>`
+    + rows.sort((a, b) => b.value - a.value).map(r => `<tr><td><span class="tier-dot" style="background:var(${TIER[r.chip.tier].color})"></span>${esc(r.chip.name)}</td><td class="num">${r.bin.cpu_cores}</td><td class="num">${r.bin.gpu_cores}</td><td class="num">${nf.format(r.value)}</td><td>${r.s.kind}</td><td class="small">${r.s.sources.map(srcLink).join(", ")}</td></tr>`).join("")
+    + "</tbody></table>";
+}
+// End labels closer than ~6% of the value range collide; keep the higher one, the legend names the rest.
+function hideCollidingEndLabels(series) {
+  const ends = series.map(s => { const d = [...s.data].reverse().find(Boolean); return d ? d.value : null; });
+  const vals = ends.filter(v => v != null);
+  const gap = (Math.max(...vals) - Math.min(0, ...vals)) * 0.06;
+  const order = ends.map((v, i) => ({ v, i })).filter(x => x.v != null).sort((a, b) => b.v - a.v);
+  let last = null;
+  for (const { v, i } of order) {
+    if (last != null && last - v < gap) series[i].endLabel.show = false; else last = v;
+  }
+}
+function srcLink(id) {
+  const s = sourcesById[id];
+  return s ? `<a href="${esc(s.url)}" target="_blank" rel="noopener">${esc(s.publisher)}</a>` : esc(id);
+}
+
+// ---------- view: models table ----------
+const MODEL_COLS = [
+  { k: "label", h: "Model · chip", get: v => v.label, html: v => `<span class="tier-dot" style="background:var(${TIER[v.tier].color})"></span>${esc(v.label)}${v.current ? ' <span class="tag">sold new</span>' : ""}` },
+  { k: "year", h: "Year", num: true, get: v => v.year },
+  { k: "cpu1", h: "CPU 1-core", num: true, get: v => v.m.gb7_single?.value, html: v => metricCell(v.m.gb7_single) },
+  { k: "cpuN", h: "CPU multi", num: true, get: v => v.m.gb7_multi?.value, html: v => metricCell(v.m.gb7_multi) },
+  { k: "gpu", h: "GPU Metal", num: true, get: v => v.m.gb7_metal?.value, html: v => metricCell(v.m.gb7_metal) },
+  { k: "bw", h: "Mem GB/s", num: true, get: v => v.chip?.mem_bandwidth_gbs },
+  { k: "ram", h: "RAM (base → max)", num: true, get: v => v.maxRam, html: v => `${v.base_ram_gb} → ${v.maxRam} GB` },
+  { k: "ssd", h: "SSD base", num: true, get: v => v.base_ssd_gb, html: v => v.base_ssd_gb >= 1024 ? `${v.base_ssd_gb / 1024} TB` : `${v.base_ssd_gb} GB` },
+  { k: "bat", h: "Battery h", num: true, get: v => v.batteryH, html: v => v.batteryH == null ? fmt(null) : (v.batteryMeasured ? nf.format(v.batteryH) : `<span class="est" title="Apple's rating, not measured">${nf.format(v.batteryH)}</span>`) },
+  { k: "kg", h: "Weight kg", num: true, get: v => v.weight_kg },
+  { k: "disp", h: "Ext. displays", num: true, get: v => v.max_ext_displays },
+  { k: "fan", h: "Fan", get: v => v.model.has_fan == null ? null : (v.model.has_fan ? "yes" : "no") },
+  { k: "launch", h: "Launch $", num: true, get: v => v.price.launch, html: v => v.price.launch ? usd.format(v.price.launch) : fmt(null) },
+  { k: "refurb", h: "Refurb $", num: true, get: v => v.price.refurb, html: v => v.price.refurb ? usd.format(v.price.refurb) : fmt(null) },
+  { k: "used", h: "Used $", num: true, get: v => v.price.used, html: v => v.price.usedBand ? `${usd.format(v.price.usedBand[0])}–${usd.format(v.price.usedBand[1])}` : fmt(null) },
+];
+function metricCell(s) {
+  if (!s) return fmt(null);
+  const t = s.via ? `title="From ${esc(s.via)}"` : "";
+  return s.kind === "estimate" ? `<span class="est" ${t}>${nf.format(s.value)}</span>` : nf.format(s.value);
+}
+const selected = new Set();
+function renderModels() {
+  const q = (state.mq ?? "").toLowerCase(), line = state.mline ?? "", tier = state.mtier ?? "", yearMin = +(state.myear ?? 0), cur = state.mcur === "1";
+  $("#m-q").value = state.mq ?? ""; $("#m-line").value = line; $("#m-tier").value = tier; $("#m-year").value = String(yearMin || ""); $("#m-current").checked = cur;
+  const sortK = state.msort ?? "year", dir = state.mdir === "asc" ? 1 : -1;
+  const col = MODEL_COLS.find(c => c.k === sortK) ?? MODEL_COLS[1];
+  const rows = variants.filter(v =>
+    (!q || v.label.toLowerCase().includes(q) || v.model.name.toLowerCase().includes(q)) &&
+    (!line || v.model.line === line) && (!tier || v.tier === tier) && v.year >= yearMin && (!cur || v.current))
+    .sort((a, b) => {
+      const x = col.get(a), y = col.get(b);
+      if (x == null && y == null) return 0; if (x == null) return 1; if (y == null) return -1;
+      return (x > y ? 1 : x < y ? -1 : 0) * dir;
+    });
+  $("#m-count").textContent = `${rows.length} of ${variants.length} configurations`;
+  $("#m-table").innerHTML = `<table><thead><tr><th><span class="sr-only">Select</span></th>${MODEL_COLS.map(c => `<th class="sortable ${c.num ? "num" : ""}" data-k="${c.k}" ${c.k === sortK ? `aria-sort="${dir > 0 ? "ascending" : "descending"}"` : ""}>${c.h}</th>`).join("")}</tr></thead><tbody>`
+    + rows.map(v => `<tr><td><input type="checkbox" data-id="${esc(v.id)}" ${selected.has(v.id) ? "checked" : ""} aria-label="Select ${esc(v.label)}"></td>${MODEL_COLS.map(c => `<td class="${c.num ? "num" : ""}">${c.html ? c.html(v) : fmt(c.get(v))}</td>`).join("")}</tr>`).join("")
+    + "</tbody></table>";
+  updateCompareBtn();
+}
+function updateCompareBtn() {
+  const b = $("#m-compare");
+  b.textContent = `Compare selected (${selected.size})`;
+  b.disabled = selected.size < 2;
+}
+
+// ---------- view: compare ----------
+const CMP_ROWS = [
+  ["Performance"],
+  ["CPU single-core (Geekbench 7)", v => v.m.gb7_single?.value, { best: "max", est: v => v.m.gb7_single?.kind === "estimate" }],
+  ["CPU multi-core (Geekbench 7)", v => v.m.gb7_multi?.value, { best: "max", est: v => v.m.gb7_multi?.kind === "estimate" }],
+  ["GPU (Geekbench 7 Metal)", v => v.m.gb7_metal?.value, { best: "max", est: v => v.m.gb7_metal?.kind === "estimate" }],
+  ["Blender 5.3 GPU (samples/min)", v => v.m.blender_median?.value, { best: "max" }],
+  ["LLM generation (tok/s)", v => v.m.llama_tg128?.value, { best: "max" }],
+  ["Memory bandwidth (GB/s)", v => v.chip?.mem_bandwidth_gbs, { best: "max" }],
+  ["CPU / GPU cores", v => `${v.bin.cpu_cores} / ${v.bin.gpu_cores}`],
+  ["Sustained (10-min loop, %)", v => v.m.sustained_pct?.value, { best: "max" }],
+  ["Battery & thermals"],
+  ["Battery, web (measured h)", v => v.m.battery_web_h?.value, { best: "max" }],
+  ["Battery, Apple rating (h)", v => v.rated_web_h, { best: "max" }],
+  ["Battery capacity (Wh)", v => v.battery_wh, { best: "max" }],
+  ["Fan", v => v.model.has_fan == null ? null : v.model.has_fan ? "Yes" : "No (silent)"],
+  ["Noise at full load (dB)", v => v.m.noise_load_db?.value, { best: "min" }],
+  ["Display"],
+  ["Size", v => v.model.size_in ? `${v.model.size_in}″` : null],
+  ["Panel", v => [v.model.display_type?.toUpperCase().replace("IPS", "IPS LCD"), v.model.promotion ? "ProMotion 120 Hz" : null].filter(Boolean).join(", ") || null],
+  ["Resolution", v => v.model.display_res],
+  ["Brightness SDR / HDR (nits)", v => v.model.sdr_nits ? `${v.model.sdr_nits}${v.model.hdr_nits ? " / " + v.model.hdr_nits : ""}` : null],
+  ["Memory & storage"],
+  ["RAM options (GB)", v => v.ramOpts.join(", ")],
+  ["Base SSD", v => v.base_ssd_gb >= 1024 ? `${v.base_ssd_gb / 1024} TB` : `${v.base_ssd_gb} GB`],
+  ["Ports & connectivity"],
+  ["Thunderbolt / USB-C", v => v.tb_ports ? `${v.tb_ports} × ${({ "usb-c-10g": "USB-C 10Gb/s", tb3: "TB3/USB4", tb4: "TB4", tb5: "TB5" })[v.tb_version] ?? ""}` : null],
+  ["External displays", v => v.max_ext_displays, { best: "max" }],
+  ["HDMI / SD / MagSafe", v => [v.model.hdmi && v.model.hdmi !== "none" ? `HDMI ${v.model.hdmi}` : null, v.model.sd_slot ? "SD" : null, v.model.magsafe ? "MagSafe" : null].filter(Boolean).join(" · ") || "—"],
+  ["Wi-Fi / Bluetooth", v => v.model.wifi ? `Wi-Fi ${v.model.wifi} / BT ${v.model.bluetooth ?? "?"}` : null],
+  ["Webcam", v => v.model.webcam],
+  ["Physical"],
+  ["Weight (kg)", v => v.weight_kg, { best: "min" }],
+  ["Thickness (cm)", v => v.model.thickness_cm, { best: "min" }],
+  ["Colours", v => v.model.colors?.replaceAll(";", ", ")],
+  ["Price (USD)"],
+  ["Launch price", v => v.price.launch, { best: "min", money: true }],
+  ["Apple Refurbished from", v => v.price.refurb, { best: "min", money: true }],
+  ["Used (typical)", v => v.price.used, { best: "min", money: true }],
+  ["Longevity"],
+  ["Announced", v => v.model.announced],
+  ["macOS updates", v => v.model.last_macos ? `Ended (${v.model.last_macos})` : "Current"],
+  ["Apple Intelligence", v => v.model.apple_intelligence == null ? null : v.model.apple_intelligence ? "Yes" : "No"],
+];
+function renderCompare() {
+  const ids = (state.ids ?? "").split(",").filter(id => variantById[id]).slice(0, 4);
+  while (ids.length < 2 && variants.length > ids.length) {
+    const pick = [...variants].reverse().find(v => !ids.includes(v.id) && v.current) ?? variants.find(v => !ids.includes(v.id));
+    ids.push(pick.id);
+  }
+  state.ids = ids.join(","); writeHash();
+  const opts = sel => variants.map(v => `<option value="${esc(v.id)}" ${v.id === sel ? "selected" : ""}>${esc(v.label)}</option>`).join("");
+  $("#cmp-pickers").innerHTML = ids.map((id, i) => `<div class="picker"><span class="swatch" style="background:var(${SLOTS[i]})"></span><select data-i="${i}" aria-label="Model ${i + 1}">${opts(id)}</select>${ids.length > 2 ? `<button class="btn" data-rm="${i}" aria-label="Remove">×</button>` : ""}</div>`).join("")
+    + (ids.length < 4 ? `<div class="picker"><button class="btn" id="cmp-add" type="button">+ Add a model</button></div>` : "");
+  const vs = ids.map(id => variantById[id]);
+
+  let html = `<table class="compare"><thead><tr><th></th>${vs.map((v, i) => `<th><span class="swatch" style="background:var(${SLOTS[i]})"></span> ${esc(v.label)}</th>`).join("")}</tr></thead><tbody>`;
+  for (const [label, get, opt = {}] of CMP_ROWS) {
+    if (!get) { html += `<tr class="group"><th colspan="${vs.length + 1}">${label}</th></tr>`; continue; }
+    const vals = vs.map(get);
+    const nums = vals.filter(x => typeof x === "number");
+    const best = opt.best && nums.length > 1 && new Set(nums).size > 1 ? (opt.best === "max" ? Math.max(...nums) : Math.min(...nums)) : null;
+    const max = nums.length ? Math.max(...nums) : 0;
+    html += `<tr><th scope="row">${label}</th>` + vals.map((x, i) => {
+      if (x == null || x === "") return `<td class="na">—</td>`;
+      if (typeof x !== "number") return `<td>${esc(x)}</td>`;
+      const txt = opt.money ? usd.format(x) : nf.format(x);
+      const est = opt.est?.(vs[i]);
+      const bar = opt.best && max > 0 ? `<div class="minibar" style="width:${(x / max) * 100}%;background:var(${SLOTS[i]})"></div>` : "";
+      return `<td class="num"><span class="${x === best ? "best" : ""} ${est ? "est" : ""}">${txt}</span>${bar}</td>`;
+    }).join("") + "</tr>";
+  }
+  html += `<tr class="group"><th colspan="${vs.length + 1}">Watch out for</th></tr><tr><th scope="row"></th>${vs.map(v => `<td>${gotchasFor(v).map(gotchaHtml).join("") || '<span class="na">Nothing notable</span>'}</td>`).join("")}</tr>`;
+  $("#cmp-table").innerHTML = html + "</tbody></table>";
+}
+
+// ---------- view: find my Mac ----------
+function factorMax(key) {
+  const f = FACTORS[key];
+  const vals = variants.map(f.get).filter(x => x != null && x > 0);
+  return vals.length ? (f.lower ? Math.min(...vals) : Math.max(...vals)) : null;
+}
+function scoreVariant(v, weights) {
+  let sum = 0, wsum = 0, wtotal = 0;
+  const parts = {};
+  for (const [k, w] of Object.entries(weights)) {
+    if (!w) continue;
+    wtotal += w;
+    const x = FACTORS[k].get(v), ref = factorMax(k);
+    if (x == null || ref == null) continue;
+    const n = FACTORS[k].lower ? ref / x : x / ref;
+    parts[k] = n; sum += n * w; wsum += w;
+  }
+  return { score: wsum ? sum / wsum : 0, coverage: wtotal ? wsum / wtotal : 0, parts };
+}
+function priceFor(v, market) {
+  const opts = market === "any" ? ["msrp", "refurb", "used"] : [market];
+  let best = null;
+  for (const mk of opts) {
+    const p = v.price[mk];
+    if (p != null && (best == null || p < best.p)) best = { p, mk };
+  }
+  return best;
+}
+const MARKET_LABEL = { msrp: "new", refurb: "Apple refurbished", used: "used, typical" };
+function currentWeights() {
+  const use = USES[state.use] ? state.use : "everyday";
+  const w = { ...USES[use].w };
+  for (const k of Object.keys(FACTORS)) if (state["w_" + k] != null) w[k] = +state["w_" + k];
+  return w;
+}
+function renderFindWeights() {
+  const w = currentWeights();
+  $("#f-weights").innerHTML = Object.entries(FACTORS).map(([k, f]) => `<label>${f.label}<output>${w[k] ?? 0}</output><input type="range" min="0" max="60" step="5" value="${w[k] ?? 0}" data-w="${k}"></label>`).join("")
+    + `<p class="small"><button class="btn" type="button" id="f-reset">Reset to preset</button></p>`;
+}
+function renderFind() {
+  const budget = +(state.budget ?? 1200), market = state.market ?? "any", use = USES[state.use] ? state.use : "everyday";
+  const size = state.size ?? "any", minRam = +(state.ram ?? 0), sortBy = state.fsort ?? "fit";
+  const needDisplays = state.disp === "1", needFan = state.fan === "1", needSupported = state.sup !== "0";
+  $("#f-budget").value = budget; $("#f-market").value = market; $("#f-use").value = use; $("#f-size").value = size; $("#f-ram").value = String(minRam);
+  $("#f-displays").checked = needDisplays; $("#f-fan").checked = needFan; $("#f-supported").checked = needSupported;
+  document.querySelectorAll("#view-find [data-sort]").forEach(b => b.setAttribute("aria-pressed", b.dataset.sort === sortBy));
+  if (!$("#f-weights").childElementCount) renderFindWeights();
+  const weights = currentWeights();
+
+  const sizeOk = v => size === "any" || (size === "small" && v.model.size_in < 14.9) || (size === "mid" && v.model.size_in >= 14.9 && v.model.size_in < 16) || (size === "large" && v.model.size_in >= 16);
+  const cands = variants.map(v => ({ v, price: priceFor(v, market) }))
+    .filter(({ v, price }) => price && price.p <= budget && sizeOk(v) && v.maxRam >= minRam
+      && (!needDisplays || (v.max_ext_displays ?? 0) >= 2) && (!needFan || v.model.has_fan) && (!needSupported || v.supported))
+    .map(c => ({ ...c, ...scoreVariant(c.v, weights) }));
+  // A config with more RAM than the base costs more; flag it rather than price it, since only base prices are tracked.
+  cands.forEach(c => c.value = c.score / c.price.p * 1000);
+  cands.sort((a, b) => sortBy === "value" ? b.value - a.value : b.score - a.score || a.price.p - b.price.p);
+
+  const top = cands.slice(0, 10);
+  // Strengths are judged against what this budget can buy, not against the best MacBook overall.
+  const poolMax = {};
+  cands.forEach(c => Object.entries(c.parts).forEach(([k, n]) => poolMax[k] = Math.max(poolMax[k] ?? 0, n)));
+  const rel = (k, n) => poolMax[k] ? n / poolMax[k] : 0;
+  const best = top[0]?.score || 1;
+  $("#f-results").innerHTML = top.length ? top.map((c, i) => {
+    const v = c.v;
+    const strengths = Object.entries(c.parts).filter(([k, n]) => weights[k] > 0 && rel(k, n) >= 0.9).sort((a, b) => weights[b[0]] - weights[a[0]]).slice(0, 3).map(([k]) => lcFirst(FACTORS[k].label));
+    const weak = Object.entries(c.parts).filter(([k, n]) => rel(k, n) < 0.6 && weights[k] >= 15).map(([k]) => lcFirst(FACTORS[k].label));
+    const ramNote = minRam > v.base_ram_gb ? ` Price is for the base ${v.base_ram_gb} GB; the ${minRam} GB version costs more.` : "";
+    const g = gotchasFor(v).filter(x => x.severity !== "info").slice(0, 3);
+    return `<div class="card result"><div class="rank">${i + 1}</div><div>
+        <h3>${esc(v.label)}</h3>
+        <div class="scorebar" title="Fit ${Math.round(c.score * 100)} / 100"><div style="width:${(c.score / best) * 100}%"></div></div>
+        <div class="why">${strengths.length ? `Among Macs in budget, strong on ${strengths.join(", ")}.` : "No standout strength at this budget."}${weak.length ? ` Weaker on ${weak.join(", ")}.` : ""}${ramNote}
+        ${c.coverage < 0.7 ? ` <span class="muted">(Only ${Math.round(c.coverage * 100)}% of the weighting has data for this model.)</span>` : ""}</div>
+        ${g.map(gotchaHtml).join("")}
+        <p class="small"><a href="#view=compare&ids=${encodeURIComponent(v.id)}">Compare</a></p>
+      </div><div class="price">${usd.format(c.price.p)}<div class="small muted">${MARKET_LABEL[c.price.mk]}</div><div class="small muted">fit ${Math.round(c.score * 100)}</div></div></div>`;
+  }).join("") : `<div class="card">Nothing matches. Try a higher budget, “New, refurbished or used”, or fewer must-haves.</div>`;
+}
+
+// ---------- view: upgrade ----------
+const UPG_METRICS = {
+  gb7_single: "CPU single-core", gb7_multi: "CPU multi-core", gb7_metal: "GPU (Metal)", blender_median: "GPU 3D (Blender)",
+  llama_tg128: "Local AI tok/s", battery: "Battery life", bandwidth: "Memory bandwidth",
+};
+function upgValue(v, k) {
+  if (k === "battery") return v.batteryH;
+  if (k === "bandwidth") return v.chip?.mem_bandwidth_gbs ?? null;
+  return v.m[k]?.value ?? null;
+}
+function renderUpgrade() {
+  const curId = variantById[state.ucur] ? state.ucur : (variants.find(v => v.chip_key.startsWith("m1-pro")) ?? variants[0]).id;
+  const k = UPG_METRICS[state.um] ? state.um : "gb7_multi", scope = state.uscope ?? "shipping";
+  state.ucur = curId;
+  $("#u-current").value = curId; $("#u-metric").value = k; $("#u-scope").value = scope;
+  const cur = variantById[curId], base = upgValue(cur, k);
+  const cands = variants.filter(v => v.id !== curId && v.model.announced > cur.model.announced && (scope === "all" || v.current))
+    .map(v => ({ v, x: upgValue(v, k) })).filter(c => c.x != null && base);
+  cands.forEach(c => c.gain = (c.x / base - 1) * 100);
+  cands.sort((a, b) => a.gain - b.gain);
+  const c = chart("u-chart"); c.clear();
+  const o = baseOpts();
+  if (!base || !cands.length) {
+    c.setOption({ title: { text: base ? "No newer models with data" : "No data for your Mac on this metric", left: "center", top: "middle", textStyle: { color: css("--ink-2"), fontSize: 14 } } });
+  } else {
+    $("#u-chart").style.height = Math.max(360, cands.length * 24 + 60) + "px"; c.resize();
+    c.setOption({
+      ...o, grid: { left: 230, right: 70, top: 10, bottom: 30 },
+      tooltip: { ...o.tooltip, trigger: "item", formatter: p => { const r = cands[p.dataIndex]; return `<strong>${esc(r.v.label)}</strong><br>${nf.format(r.x)} vs ${nf.format(base)} on yours<br>${r.gain >= 0 ? "+" : ""}${nf.format(r.gain)}%`; } },
+      xAxis: { type: "value", ...o.axisCommon, axisLabel: { color: css("--ink-2"), formatter: v => `${v > 0 ? "+" : ""}${v}%` } },
+      yAxis: { type: "category", data: cands.map(r => r.v.label), ...o.axisCommon, splitLine: { show: false }, axisLabel: { color: css("--ink"), fontSize: 11 } },
+      series: [{
+        type: "bar", barMaxWidth: 14,
+        data: cands.map(r => ({ value: Math.round(r.gain * 10) / 10, itemStyle: { color: css(r.gain >= 0 ? "--s1" : "--neg"), borderRadius: r.gain >= 0 ? [0, 4, 4, 0] : [4, 0, 0, 4] } })),
+        label: { show: true, position: "right", color: css("--ink-2"), fontSize: 11, formatter: p => `${p.value > 0 ? "+" : ""}${nf.format(p.value)}%` },
+        markLine: { symbol: "none", silent: true, data: [{ xAxis: 0 }], lineStyle: { color: css("--axis"), type: "solid", width: 1 }, label: { show: false } },
+      }],
+    });
+  }
+  const ks = Object.keys(UPG_METRICS);
+  const all = variants.filter(v => v.id !== curId && v.model.announced > cur.model.announced && (scope === "all" || v.current));
+  $("#u-table").innerHTML = `<table><thead><tr><th>Model</th>${ks.map(x => `<th class="num">${UPG_METRICS[x]}</th>`).join("")}<th class="num">Price</th></tr></thead><tbody>`
+    + all.map(v => `<tr><td>${esc(v.label)}</td>${ks.map(x => { const a = upgValue(cur, x), b = upgValue(v, x); return `<td class="num">${a && b ? `${b >= a ? "+" : ""}${nf.format((b / a - 1) * 100)}%` : fmt(null)}</td>`; }).join("")}<td class="num">${priceFor(v, "any") ? usd.format(priceFor(v, "any").p) : fmt(null)}</td></tr>`).join("")
+    + "</tbody></table>";
+}
+
+// ---------- view: timeline ----------
+function renderTimeline() {
+  const ms = [...D.models].sort((a, b) => a.announced.localeCompare(b.announced));
+  let year = null, html = "";
+  for (const m of ms) {
+    const y = m.announced.slice(0, 4);
+    if (y !== year) { html += `<li class="yearrow"><div class="year">${y}</div></li>`; year = y; }
+    const vs = variants.filter(v => v.model_id === m.model_id);
+    const chipNames = [...new Set(vs.map(v => v.chip?.name))].join(", ");
+    const from = vs.map(v => v.launch_price_usd).filter(Boolean);
+    const [yy, mo, dd] = m.announced.split("-");
+    html += `<li><strong>${esc(m.name)}</strong> <span class="tag">${m.status}</span><br><span class="muted small">${dd ? +dd + " " : ""}${MONTHS[+mo - 1]} ${yy} · ${esc(chipNames)}${from.length ? ` · from ${usd.format(Math.min(...from))}` : ""}${m.discontinued ? ` · discontinued ${m.discontinued}` : ""}</span></li>`;
+  }
+  $("#t-list").innerHTML = html;
+}
+
+// ---------- view: sources ----------
+function renderSources() {
+  const used = id => ["chips", "chip_bins", "models", "variants", "benchmarks", "prices", "gotchas"].reduce((n, k) => n + D[k].filter(r => r.source_id === id).length, 0);
+  $("#s-table").innerHTML = `<table><thead><tr><th>Source</th><th>Publisher</th><th class="num">Data points</th><th>Read on</th></tr></thead><tbody>`
+    + [...D.sources].sort((a, b) => a.publisher.localeCompare(b.publisher)).map(s => `<tr><td><a href="${esc(s.url)}" target="_blank" rel="noopener">${esc(s.title)}</a></td><td>${esc(s.publisher)}</td><td class="num">${used(s.source_id)}</td><td>${esc(s.accessed ?? "")}</td></tr>`).join("")
+    + "</tbody></table>";
+}
+
+const RENDER = { chips: renderChips, models: renderModels, compare: renderCompare, find: renderFind, upgrade: renderUpgrade, timeline: renderTimeline, sources: renderSources };
+
+// ---------- wiring ----------
+function bind(sel, ev, fn) { document.querySelectorAll(sel).forEach(el => el.addEventListener(ev, fn)); }
+function setState(patch) { Object.assign(state, patch); writeHash(); RENDER[state.view]?.(); }
+
+function wire() {
+  bind("nav.tabs button", "click", e => setView(e.currentTarget.dataset.view));
+  window.addEventListener("hashchange", () => { readHash(); setView(state.view); });
+
+  $("#theme-toggle").addEventListener("click", () => {
+    const dark = matchMedia("(prefers-color-scheme: dark)").matches;
+    const cur = document.documentElement.dataset.theme ?? (dark ? "dark" : "light");
+    document.documentElement.dataset.theme = cur === "dark" ? "light" : "dark";
+    localStorage.setItem("theme", document.documentElement.dataset.theme);
+    RENDER[state.view]?.();
+  });
+  matchMedia("(prefers-color-scheme: dark)").addEventListener("change", () => RENDER[state.view]?.());
+
+  // chips
+  $("#c-metric").innerHTML = chipMetricsAvailable().map(k => `<option value="${k}">${CHIP_METRICS[k].label}</option>`).join("");
+  $("#c-metric").addEventListener("change", e => setState({ cm: e.target.value }));
+  bind("#view-chips [data-mode]", "click", e => setState({ cmode: e.currentTarget.dataset.mode }));
+  $("#c-norm").addEventListener("change", e => setState({ cnorm: e.target.checked ? "1" : "0" }));
+  $("#c-zero").addEventListener("change", e => setState({ czero: e.target.checked ? "1" : "0" }));
+  $("#c-log").addEventListener("change", e => setState({ clog: e.target.checked ? "1" : "0" }));
+  $("#c-ultra").addEventListener("change", e => setState({ cultra: e.target.checked ? "1" : "0" }));
+
+  // models
+  const years = [...new Set(variants.map(v => v.year))].sort();
+  $("#m-year").innerHTML = `<option value="">Any</option>` + years.map(y => `<option>${y}</option>`).join("");
+  $("#m-q").addEventListener("input", e => setState({ mq: e.target.value }));
+  $("#m-line").addEventListener("change", e => setState({ mline: e.target.value }));
+  $("#m-tier").addEventListener("change", e => setState({ mtier: e.target.value }));
+  $("#m-year").addEventListener("change", e => setState({ myear: e.target.value }));
+  $("#m-current").addEventListener("change", e => setState({ mcur: e.target.checked ? "1" : "" }));
+  $("#m-table").addEventListener("click", e => {
+    const th = e.target.closest("th.sortable");
+    if (th) setState({ msort: th.dataset.k, mdir: state.msort === th.dataset.k && state.mdir !== "asc" ? "asc" : "desc" });
+  });
+  $("#m-table").addEventListener("change", e => {
+    const id = e.target.dataset.id; if (!id) return;
+    if (e.target.checked) { if (selected.size >= 4) { e.target.checked = false; return; } selected.add(id); } else selected.delete(id);
+    updateCompareBtn();
+  });
+  $("#m-compare").addEventListener("click", () => { state.ids = [...selected].join(","); setView("compare"); });
+
+  // compare
+  $("#cmp-pickers").addEventListener("change", e => {
+    const ids = state.ids.split(","); ids[+e.target.dataset.i] = e.target.value; setState({ ids: ids.join(",") });
+  });
+  $("#cmp-pickers").addEventListener("click", e => {
+    const ids = state.ids.split(",");
+    if (e.target.id === "cmp-add") { const next = variants.find(v => !ids.includes(v.id) && v.current) ?? variants.find(v => !ids.includes(v.id)); if (next) ids.push(next.id); setState({ ids: ids.join(",") }); }
+    if (e.target.dataset.rm != null) { ids.splice(+e.target.dataset.rm, 1); setState({ ids: ids.join(",") }); }
+  });
+
+  // find
+  $("#f-use").innerHTML = Object.entries(USES).map(([k, u]) => `<option value="${k}">${u.label}</option>`).join("");
+  const clearW = () => { for (const k of Object.keys(FACTORS)) delete state["w_" + k]; };
+  $("#f-budget").addEventListener("change", e => setState({ budget: e.target.value }));
+  $("#f-market").addEventListener("change", e => setState({ market: e.target.value }));
+  $("#f-use").addEventListener("change", e => { clearW(); setState({ use: e.target.value }); renderFindWeights(); });
+  $("#f-size").addEventListener("change", e => setState({ size: e.target.value }));
+  $("#f-ram").addEventListener("change", e => setState({ ram: e.target.value }));
+  $("#f-displays").addEventListener("change", e => setState({ disp: e.target.checked ? "1" : "" }));
+  $("#f-fan").addEventListener("change", e => setState({ fan: e.target.checked ? "1" : "" }));
+  $("#f-supported").addEventListener("change", e => setState({ sup: e.target.checked ? "" : "0" }));
+  bind("#view-find [data-sort]", "click", e => setState({ fsort: e.currentTarget.dataset.sort }));
+  $("#f-weights").addEventListener("input", e => {
+    const k = e.target.dataset.w; if (!k) return;
+    e.target.previousElementSibling.textContent = e.target.value;
+    setState({ ["w_" + k]: e.target.value });
+  });
+  $("#f-weights").addEventListener("click", e => { if (e.target.id === "f-reset") { clearW(); setState({}); renderFindWeights(); } });
+
+  // upgrade
+  $("#u-current").innerHTML = variants.map(v => `<option value="${esc(v.id)}">${esc(v.label)}</option>`).join("");
+  $("#u-metric").innerHTML = Object.entries(UPG_METRICS).map(([k, l]) => `<option value="${k}">${l}</option>`).join("");
+  $("#u-current").addEventListener("change", e => setState({ ucur: e.target.value }));
+  $("#u-metric").addEventListener("change", e => setState({ um: e.target.value }));
+  $("#u-scope").addEventListener("change", e => setState({ uscope: e.target.value }));
+}
+
+async function init() {
+  const saved = localStorage.getItem("theme");
+  if (saved) document.documentElement.dataset.theme = saved;
+  D = await fetch("data.json", { cache: "no-cache" }).then(r => r.json());
+  buildModel();
+  $("#built").textContent = `Data updated ${D.built}`;
+  $("#foot-built").textContent = `Built ${D.built} · ${D.sources.length} sources.`;
+  readHash();
+  wire();
+  setView(RENDER[state.view] ? state.view : "find");
+}
+init().catch(err => {
+  document.querySelector("main").innerHTML = `<div class="card">Could not load data.json (${esc(err.message)}). Serve the site over HTTP, e.g. <code>python -m http.server -d site</code>.</div>`;
+  console.error(err);
+});

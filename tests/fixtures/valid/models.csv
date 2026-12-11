@@ -1,0 +1,2 @@
+model_id,line,name,size_in,announced,discontinued,status,model_identifiers,display_type,display_res,ppi,sdr_nits,hdr_nits,promotion,nano_texture_option,notch,webcam,colors,thickness_cm,wifi,bluetooth,hdmi,sd_slot,magsafe,touch_id,has_fan,last_macos,apple_intelligence,source_id
+mba13-2020,air,MacBook Air 13-inch (M1 2020),13.3,2020-11-10,2024-03-04,discontinued,"MacBookAir10,1",ips,2560x1600,227,400,,false,false,false,720p,Gold;Silver;Space Gray,1.61,6,5.0,none,false,false,true,false,,true,fx-src

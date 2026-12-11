@@ -1,0 +1,2 @@
+model_id,chip_key,ram_gb,ssd_gb,market,price_low_usd,price_high_usd,observed,source_id,note
+mba13-2020,m1-8c7g,8,256,used,350,450,2026-12-11,fx-src,

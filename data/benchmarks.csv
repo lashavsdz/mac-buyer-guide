@@ -1,0 +1,390 @@
+subject_type,subject_id,metric,value,unit,kind,source_id,retrieved,note
+chip,a18-pro-6c5g,gb7_metal,31174,points,measured,gb7-mac-benchmarks,2026-12-11,Median of 1 Geekbench Browser Mac averages: MacBook Neo
+chip,a18-pro-6c5g,gb7_multi,7264,points,measured,gb7-mac-benchmarks,2026-12-11,Median of 1 Geekbench Browser Mac averages: MacBook Neo
+chip,a18-pro-6c5g,gb7_single,2930,points,measured,gb7-mac-benchmarks,2026-12-11,Median of 1 Geekbench Browser Mac averages: MacBook Neo
+chip,m1-8c7g,gb7_metal,26822,points,measured,gb7-mac-benchmarks,2026-12-11,Median of 1 Geekbench Browser Mac averages: MacBook Air (Late 2020)
+chip,m1-8c7g,gb7_multi,8207,points,measured,gb7-mac-benchmarks,2026-12-11,Median of 1 Geekbench Browser Mac averages: MacBook Air (Late 2020)
+chip,m1-8c7g,gb7_single,2164,points,measured,gb7-mac-benchmarks,2026-12-11,Median of 1 Geekbench Browser Mac averages: MacBook Air (Late 2020)
+chip,m1-8c8g,gb7_metal,28246,points,measured,gb7-mac-benchmarks,2026-12-11,Median of 2 Geekbench Browser Mac averages: MacBook Air (Late 2020); MacBook Pro (13-inch Late 2020)
+chip,m1-8c8g,gb7_multi,8284,points,measured,gb7-mac-benchmarks,2026-12-11,Median of 2 Geekbench Browser Mac averages: MacBook Air (Late 2020); MacBook Pro (13-inch Late 2020)
+chip,m1-8c8g,gb7_single,2168,points,measured,gb7-mac-benchmarks,2026-12-11,Median of 2 Geekbench Browser Mac averages: MacBook Air (Late 2020); MacBook Pro (13-inch Late 2020)
+chip,m1-max-10c24g,gb7_multi,14128,points,measured,gb7-mac-benchmarks,2026-12-11,"Median of 2 Geekbench Browser Mac averages: MacBook Pro (14-inch, 2021) (GPU bins pooled); MacBook Pro (16-inch, 2021) (GPU bins pooled)"
+chip,m1-max-10c24g,gb7_single,2215,points,measured,gb7-mac-benchmarks,2026-12-11,"Median of 2 Geekbench Browser Mac averages: MacBook Pro (14-inch, 2021) (GPU bins pooled); MacBook Pro (16-inch, 2021) (GPU bins pooled)"
+chip,m1-max-10c32g,gb7_metal,107350,points,estimate,gb7-mac-benchmarks,2026-12-11,"Median of 2 Geekbench Browser Mac averages: MacBook Pro (14-inch, 2021) (GPU bins pooled; assigned to top bin); MacBook Pro (16-inch, 2021) (GPU bins pooled; assigned to top bin)"
+chip,m1-max-10c32g,gb7_multi,14128,points,measured,gb7-mac-benchmarks,2026-12-11,"Median of 2 Geekbench Browser Mac averages: MacBook Pro (14-inch, 2021) (GPU bins pooled); MacBook Pro (16-inch, 2021) (GPU bins pooled)"
+chip,m1-max-10c32g,gb7_single,2215,points,measured,gb7-mac-benchmarks,2026-12-11,"Median of 2 Geekbench Browser Mac averages: MacBook Pro (14-inch, 2021) (GPU bins pooled); MacBook Pro (16-inch, 2021) (GPU bins pooled)"
+chip,m1-pro-10c14g,gb7_multi,13914,points,measured,gb7-mac-benchmarks,2026-12-11,"Median of 2 Geekbench Browser Mac averages: MacBook Pro (14-inch, 2021) (GPU bins pooled); MacBook Pro (16-inch, 2021) (GPU bins pooled)"
+chip,m1-pro-10c14g,gb7_single,2202,points,measured,gb7-mac-benchmarks,2026-12-11,"Median of 2 Geekbench Browser Mac averages: MacBook Pro (14-inch, 2021) (GPU bins pooled); MacBook Pro (16-inch, 2021) (GPU bins pooled)"
+chip,m1-pro-10c16g,gb7_metal,65552,points,estimate,gb7-mac-benchmarks,2026-12-11,"Median of 1 Geekbench Browser Mac averages: MacBook Pro (14-inch, 2021) (GPU bins pooled; assigned to top bin)"
+chip,m1-pro-10c16g,gb7_multi,13914,points,measured,gb7-mac-benchmarks,2026-12-11,"Median of 2 Geekbench Browser Mac averages: MacBook Pro (14-inch, 2021) (GPU bins pooled); MacBook Pro (16-inch, 2021) (GPU bins pooled)"
+chip,m1-pro-10c16g,gb7_single,2202,points,measured,gb7-mac-benchmarks,2026-12-11,"Median of 2 Geekbench Browser Mac averages: MacBook Pro (14-inch, 2021) (GPU bins pooled); MacBook Pro (16-inch, 2021) (GPU bins pooled)"
+chip,m1-pro-8c14g,gb7_metal,60952,points,measured,gb7-mac-benchmarks,2026-12-11,"Median of 1 Geekbench Browser Mac averages: MacBook Pro (14-inch, 2021) (GPU bins pooled)"
+chip,m1-pro-8c14g,gb7_multi,11176,points,measured,gb7-mac-benchmarks,2026-12-11,"Median of 1 Geekbench Browser Mac averages: MacBook Pro (14-inch, 2021) (GPU bins pooled)"
+chip,m1-pro-8c14g,gb7_single,2190,points,measured,gb7-mac-benchmarks,2026-12-11,"Median of 1 Geekbench Browser Mac averages: MacBook Pro (14-inch, 2021) (GPU bins pooled)"
+chip,m1-ultra-20c64g,gb7_metal,146734,points,measured,gb7-mac-benchmarks,2026-12-11,Median of 1 Geekbench Browser Mac averages: Mac Studio (GPU bins pooled)
+chip,m1-ultra-20c64g,gb7_multi,23544,points,measured,gb7-mac-benchmarks,2026-12-11,Median of 1 Geekbench Browser Mac averages: Mac Studio (GPU bins pooled)
+chip,m1-ultra-20c64g,gb7_single,2222,points,measured,gb7-mac-benchmarks,2026-12-11,Median of 1 Geekbench Browser Mac averages: Mac Studio (GPU bins pooled)
+chip,m2-8c10g,gb7_metal,42799,points,measured,gb7-mac-benchmarks,2026-12-11,"Median of 3 Geekbench Browser Mac averages: MacBook Air (15-inch, 2023); MacBook Air (2022) (GPU bins pooled; assigned to top bin); MacBook Pro (13-inch, 2022)"
+chip,m2-8c10g,gb7_multi,9638,points,measured,gb7-mac-benchmarks,2026-12-11,"Median of 3 Geekbench Browser Mac averages: MacBook Air (15-inch, 2023); MacBook Air (2022) (GPU bins pooled); MacBook Pro (13-inch, 2022)"
+chip,m2-8c10g,gb7_single,2349,points,measured,gb7-mac-benchmarks,2026-12-11,"Median of 3 Geekbench Browser Mac averages: MacBook Air (15-inch, 2023); MacBook Air (2022) (GPU bins pooled); MacBook Pro (13-inch, 2022)"
+chip,m2-8c8g,gb7_multi,9670,points,measured,gb7-mac-benchmarks,2026-12-11,Median of 1 Geekbench Browser Mac averages: MacBook Air (2022) (GPU bins pooled)
+chip,m2-8c8g,gb7_single,2349,points,measured,gb7-mac-benchmarks,2026-12-11,Median of 1 Geekbench Browser Mac averages: MacBook Air (2022) (GPU bins pooled)
+chip,m2-max-12c30g,gb7_multi,17002,points,measured,gb7-mac-benchmarks,2026-12-11,"Median of 1 Geekbench Browser Mac averages: MacBook Pro (16-inch, 2023)"
+chip,m2-max-12c30g,gb7_single,2491,points,measured,gb7-mac-benchmarks,2026-12-11,"Median of 1 Geekbench Browser Mac averages: MacBook Pro (16-inch, 2023)"
+chip,m2-max-12c38g,gb7_metal,139638,points,measured,gb7-mac-benchmarks,2026-12-11,"Median of 1 Geekbench Browser Mac averages: MacBook Pro (16-inch, 2023)"
+chip,m2-max-12c38g,gb7_multi,17002,points,measured,gb7-mac-benchmarks,2026-12-11,"Median of 1 Geekbench Browser Mac averages: MacBook Pro (16-inch, 2023)"
+chip,m2-max-12c38g,gb7_single,2491,points,measured,gb7-mac-benchmarks,2026-12-11,"Median of 1 Geekbench Browser Mac averages: MacBook Pro (16-inch, 2023)"
+chip,m2-pro-10c16g,gb7_metal,74335,points,measured,gb7-mac-benchmarks,2026-12-11,"Median of 1 Geekbench Browser Mac averages: MacBook Pro (14-inch, 2023)"
+chip,m2-pro-10c16g,gb7_multi,13689,points,measured,gb7-mac-benchmarks,2026-12-11,"Median of 1 Geekbench Browser Mac averages: MacBook Pro (14-inch, 2023)"
+chip,m2-pro-10c16g,gb7_single,2400,points,measured,gb7-mac-benchmarks,2026-12-11,"Median of 1 Geekbench Browser Mac averages: MacBook Pro (14-inch, 2023)"
+chip,m2-pro-12c19g,gb7_metal,82804,points,measured,gb7-mac-benchmarks,2026-12-11,"Median of 2 Geekbench Browser Mac averages: MacBook Pro (14-inch, 2023); MacBook Pro (16-inch, 2023)"
+chip,m2-pro-12c19g,gb7_multi,16492,points,measured,gb7-mac-benchmarks,2026-12-11,"Median of 2 Geekbench Browser Mac averages: MacBook Pro (14-inch, 2023); MacBook Pro (16-inch, 2023)"
+chip,m2-pro-12c19g,gb7_single,2422,points,measured,gb7-mac-benchmarks,2026-12-11,"Median of 2 Geekbench Browser Mac averages: MacBook Pro (14-inch, 2023); MacBook Pro (16-inch, 2023)"
+chip,m2-ultra-24c76g,gb7_metal,221459,points,measured,gb7-mac-benchmarks,2026-12-11,Median of 1 Geekbench Browser Mac averages: Mac Studio (2023)
+chip,m2-ultra-24c76g,gb7_multi,28309,points,measured,gb7-mac-benchmarks,2026-12-11,Median of 1 Geekbench Browser Mac averages: Mac Studio (2023)
+chip,m2-ultra-24c76g,gb7_single,2558,points,measured,gb7-mac-benchmarks,2026-12-11,Median of 1 Geekbench Browser Mac averages: Mac Studio (2023)
+chip,m3-8c10g,gb7_metal,47750,points,measured,gb7-mac-benchmarks,2026-12-11,"Median of 1 Geekbench Browser Mac averages: MacBook Pro (14-inch, Nov 2023)"
+chip,m3-8c10g,gb7_multi,11526,points,measured,gb7-mac-benchmarks,2026-12-11,"Median of 1 Geekbench Browser Mac averages: MacBook Pro (14-inch, Nov 2023)"
+chip,m3-8c10g,gb7_single,2777,points,measured,gb7-mac-benchmarks,2026-12-11,"Median of 1 Geekbench Browser Mac averages: MacBook Pro (14-inch, Nov 2023)"
+chip,m3-max-14c30g,gb7_metal,132164,points,measured,gb7-mac-benchmarks,2026-12-11,"Median of 2 Geekbench Browser Mac averages: MacBook Pro (14-inch, Nov 2023); MacBook Pro (16-inch, Nov 2023)"
+chip,m3-max-14c30g,gb7_multi,22126,points,measured,gb7-mac-benchmarks,2026-12-11,"Median of 2 Geekbench Browser Mac averages: MacBook Pro (14-inch, Nov 2023); MacBook Pro (16-inch, Nov 2023)"
+chip,m3-max-14c30g,gb7_single,2818,points,measured,gb7-mac-benchmarks,2026-12-11,"Median of 2 Geekbench Browser Mac averages: MacBook Pro (14-inch, Nov 2023); MacBook Pro (16-inch, Nov 2023)"
+chip,m3-max-16c40g,gb7_metal,165887,points,measured,gb7-mac-benchmarks,2026-12-11,"Median of 2 Geekbench Browser Mac averages: MacBook Pro (14-inch, Nov 2023); MacBook Pro (16-inch, Nov 2023)"
+chip,m3-max-16c40g,gb7_multi,24650,points,measured,gb7-mac-benchmarks,2026-12-11,"Median of 2 Geekbench Browser Mac averages: MacBook Pro (14-inch, Nov 2023); MacBook Pro (16-inch, Nov 2023)"
+chip,m3-max-16c40g,gb7_single,2814,points,measured,gb7-mac-benchmarks,2026-12-11,"Median of 2 Geekbench Browser Mac averages: MacBook Pro (14-inch, Nov 2023); MacBook Pro (16-inch, Nov 2023)"
+chip,m3-pro-11c14g,gb7_metal,70322,points,measured,gb7-mac-benchmarks,2026-12-11,"Median of 1 Geekbench Browser Mac averages: MacBook Pro (14-inch, Nov 2023)"
+chip,m3-pro-11c14g,gb7_multi,15299,points,measured,gb7-mac-benchmarks,2026-12-11,"Median of 1 Geekbench Browser Mac averages: MacBook Pro (14-inch, Nov 2023)"
+chip,m3-pro-11c14g,gb7_single,2807,points,measured,gb7-mac-benchmarks,2026-12-11,"Median of 1 Geekbench Browser Mac averages: MacBook Pro (14-inch, Nov 2023)"
+chip,m3-pro-12c18g,gb7_metal,76946,points,measured,gb7-mac-benchmarks,2026-12-11,"Median of 2 Geekbench Browser Mac averages: MacBook Pro (14-inch, Nov 2023); MacBook Pro (16-inch, Nov 2023)"
+chip,m3-pro-12c18g,gb7_multi,16793,points,measured,gb7-mac-benchmarks,2026-12-11,"Median of 2 Geekbench Browser Mac averages: MacBook Pro (14-inch, Nov 2023); MacBook Pro (16-inch, Nov 2023)"
+chip,m3-pro-12c18g,gb7_single,2809,points,measured,gb7-mac-benchmarks,2026-12-11,"Median of 2 Geekbench Browser Mac averages: MacBook Pro (14-inch, Nov 2023); MacBook Pro (16-inch, Nov 2023)"
+chip,m3-ultra-32c80g,gb7_metal,247806,points,measured,gb7-mac-benchmarks,2026-12-11,Median of 1 Geekbench Browser Mac averages: Mac Studio (2025)
+chip,m3-ultra-32c80g,gb7_multi,39192,points,measured,gb7-mac-benchmarks,2026-12-11,Median of 1 Geekbench Browser Mac averages: Mac Studio (2025)
+chip,m3-ultra-32c80g,gb7_single,2918,points,measured,gb7-mac-benchmarks,2026-12-11,Median of 1 Geekbench Browser Mac averages: Mac Studio (2025)
+chip,m4-10c10g,gb7_metal,52777,points,measured,gb7-mac-benchmarks,2026-12-11,"Median of 3 Geekbench Browser Mac averages: MacBook Air (13-inch, 2025); MacBook Air (15-inch, 2025); MacBook Pro (14-inch, 2024)"
+chip,m4-10c10g,gb7_multi,15056,points,measured,gb7-mac-benchmarks,2026-12-11,"Median of 3 Geekbench Browser Mac averages: MacBook Air (13-inch, 2025); MacBook Air (15-inch, 2025); MacBook Pro (14-inch, 2024)"
+chip,m4-10c10g,gb7_single,3213,points,measured,gb7-mac-benchmarks,2026-12-11,"Median of 3 Geekbench Browser Mac averages: MacBook Air (13-inch, 2025); MacBook Air (15-inch, 2025); MacBook Pro (14-inch, 2024)"
+chip,m4-10c8g,gb7_metal,47731,points,measured,gb7-mac-benchmarks,2026-12-11,"Median of 1 Geekbench Browser Mac averages: MacBook Air (13-inch, 2025)"
+chip,m4-10c8g,gb7_multi,15031,points,measured,gb7-mac-benchmarks,2026-12-11,"Median of 1 Geekbench Browser Mac averages: MacBook Air (13-inch, 2025)"
+chip,m4-10c8g,gb7_single,3206,points,measured,gb7-mac-benchmarks,2026-12-11,"Median of 1 Geekbench Browser Mac averages: MacBook Air (13-inch, 2025)"
+chip,m4-max-14c32g,gb7_metal,169940,points,measured,gb7-mac-benchmarks,2026-12-11,"Median of 2 Geekbench Browser Mac averages: MacBook Pro (14-inch, 2024); MacBook Pro (16-inch, 2024)"
+chip,m4-max-14c32g,gb7_multi,25428,points,measured,gb7-mac-benchmarks,2026-12-11,"Median of 2 Geekbench Browser Mac averages: MacBook Pro (14-inch, 2024); MacBook Pro (16-inch, 2024)"
+chip,m4-max-14c32g,gb7_single,3379,points,measured,gb7-mac-benchmarks,2026-12-11,"Median of 2 Geekbench Browser Mac averages: MacBook Pro (14-inch, 2024); MacBook Pro (16-inch, 2024)"
+chip,m4-max-16c40g,gb7_metal,206834,points,measured,gb7-mac-benchmarks,2026-12-11,"Median of 2 Geekbench Browser Mac averages: MacBook Pro (14-inch, 2024); MacBook Pro (16-inch, 2024)"
+chip,m4-max-16c40g,gb7_multi,28595,points,measured,gb7-mac-benchmarks,2026-12-11,"Median of 2 Geekbench Browser Mac averages: MacBook Pro (14-inch, 2024); MacBook Pro (16-inch, 2024)"
+chip,m4-max-16c40g,gb7_single,3369,points,measured,gb7-mac-benchmarks,2026-12-11,"Median of 2 Geekbench Browser Mac averages: MacBook Pro (14-inch, 2024); MacBook Pro (16-inch, 2024)"
+chip,m4-pro-12c16g,gb7_metal,102868,points,measured,gb7-mac-benchmarks,2026-12-11,"Median of 1 Geekbench Browser Mac averages: MacBook Pro (14-inch, 2024)"
+chip,m4-pro-12c16g,gb7_multi,21686,points,measured,gb7-mac-benchmarks,2026-12-11,"Median of 1 Geekbench Browser Mac averages: MacBook Pro (14-inch, 2024)"
+chip,m4-pro-12c16g,gb7_single,3332,points,measured,gb7-mac-benchmarks,2026-12-11,"Median of 1 Geekbench Browser Mac averages: MacBook Pro (14-inch, 2024)"
+chip,m4-pro-14c20g,gb7_metal,115000,points,measured,gb7-mac-benchmarks,2026-12-11,"Median of 2 Geekbench Browser Mac averages: MacBook Pro (14-inch, 2024); MacBook Pro (16-inch, 2024)"
+chip,m4-pro-14c20g,gb7_multi,24764,points,measured,gb7-mac-benchmarks,2026-12-11,"Median of 2 Geekbench Browser Mac averages: MacBook Pro (14-inch, 2024); MacBook Pro (16-inch, 2024)"
+chip,m4-pro-14c20g,gb7_single,3357,points,measured,gb7-mac-benchmarks,2026-12-11,"Median of 2 Geekbench Browser Mac averages: MacBook Pro (14-inch, 2024); MacBook Pro (16-inch, 2024)"
+chip,m5-10c10g,gb7_metal,71042,points,measured,gb7-mac-benchmarks,2026-12-11,"Median of 3 Geekbench Browser Mac averages: MacBook Air (13-inch, 2026); MacBook Air (15-inch, 2026); MacBook Pro (14-inch, 2025)"
+chip,m5-10c10g,gb7_multi,17075,points,measured,gb7-mac-benchmarks,2026-12-11,"Median of 3 Geekbench Browser Mac averages: MacBook Air (13-inch, 2026); MacBook Air (15-inch, 2026); MacBook Pro (14-inch, 2025)"
+chip,m5-10c10g,gb7_single,3580,points,measured,gb7-mac-benchmarks,2026-12-11,"Median of 3 Geekbench Browser Mac averages: MacBook Air (13-inch, 2026); MacBook Air (15-inch, 2026); MacBook Pro (14-inch, 2025)"
+chip,m5-10c8g,gb7_metal,65606,points,measured,gb7-mac-benchmarks,2026-12-11,"Median of 1 Geekbench Browser Mac averages: MacBook Air (13-inch, 2026)"
+chip,m5-10c8g,gb7_multi,17053,points,measured,gb7-mac-benchmarks,2026-12-11,"Median of 1 Geekbench Browser Mac averages: MacBook Air (13-inch, 2026)"
+chip,m5-10c8g,gb7_single,3578,points,measured,gb7-mac-benchmarks,2026-12-11,"Median of 1 Geekbench Browser Mac averages: MacBook Air (13-inch, 2026)"
+chip,m5-max-18c32g,gb7_metal,194834,points,measured,gb7-mac-benchmarks,2026-12-11,"Median of 4 Geekbench Browser Mac averages: MacBook Pro (14-inch PROLED XDR, 2026); MacBook Pro (14-inch, 2026); MacBook Pro (16-inch PROLED XDR, 2026); MacBook Pro (16-inch, 2026)"
+chip,m5-max-18c32g,gb7_multi,34708,points,measured,gb7-mac-benchmarks,2026-12-11,"Median of 4 Geekbench Browser Mac averages: MacBook Pro (14-inch PROLED XDR, 2026); MacBook Pro (14-inch, 2026); MacBook Pro (16-inch PROLED XDR, 2026); MacBook Pro (16-inch, 2026)"
+chip,m5-max-18c32g,gb7_single,3703,points,measured,gb7-mac-benchmarks,2026-12-11,"Median of 4 Geekbench Browser Mac averages: MacBook Pro (14-inch PROLED XDR, 2026); MacBook Pro (14-inch, 2026); MacBook Pro (16-inch PROLED XDR, 2026); MacBook Pro (16-inch, 2026)"
+chip,m5-max-18c40g,gb7_metal,238666,points,measured,gb7-mac-benchmarks,2026-12-11,"Median of 4 Geekbench Browser Mac averages: MacBook Pro (14-inch PROLED XDR, 2026); MacBook Pro (14-inch, 2026); MacBook Pro (16-inch PROLED XDR, 2026); MacBook Pro (16-inch, 2026)"
+chip,m5-max-18c40g,gb7_multi,34708,points,measured,gb7-mac-benchmarks,2026-12-11,"Median of 4 Geekbench Browser Mac averages: MacBook Pro (14-inch PROLED XDR, 2026); MacBook Pro (14-inch, 2026); MacBook Pro (16-inch PROLED XDR, 2026); MacBook Pro (16-inch, 2026)"
+chip,m5-max-18c40g,gb7_single,3703,points,measured,gb7-mac-benchmarks,2026-12-11,"Median of 4 Geekbench Browser Mac averages: MacBook Pro (14-inch PROLED XDR, 2026); MacBook Pro (14-inch, 2026); MacBook Pro (16-inch PROLED XDR, 2026); MacBook Pro (16-inch, 2026)"
+chip,m5-pro-15c16g,gb7_metal,124896,points,measured,gb7-mac-benchmarks,2026-12-11,"Median of 2 Geekbench Browser Mac averages: MacBook Pro (14-inch PROLED XDR, 2026); MacBook Pro (14-inch, 2026)"
+chip,m5-pro-15c16g,gb7_multi,29522,points,measured,gb7-mac-benchmarks,2026-12-11,"Median of 2 Geekbench Browser Mac averages: MacBook Pro (14-inch PROLED XDR, 2026); MacBook Pro (14-inch, 2026)"
+chip,m5-pro-15c16g,gb7_single,3677,points,measured,gb7-mac-benchmarks,2026-12-11,"Median of 2 Geekbench Browser Mac averages: MacBook Pro (14-inch PROLED XDR, 2026); MacBook Pro (14-inch, 2026)"
+chip,m5-pro-18c20g,gb7_metal,136144,points,measured,gb7-mac-benchmarks,2026-12-11,"Median of 4 Geekbench Browser Mac averages: MacBook Pro (14-inch PROLED XDR, 2026); MacBook Pro (14-inch, 2026); MacBook Pro (16-inch PROLED XDR, 2026); MacBook Pro (16-inch, 2026)"
+chip,m5-pro-18c20g,gb7_multi,33474,points,measured,gb7-mac-benchmarks,2026-12-11,"Median of 4 Geekbench Browser Mac averages: MacBook Pro (14-inch PROLED XDR, 2026); MacBook Pro (14-inch, 2026); MacBook Pro (16-inch PROLED XDR, 2026); MacBook Pro (16-inch, 2026)"
+chip,m5-pro-18c20g,gb7_single,3681,points,measured,gb7-mac-benchmarks,2026-12-11,"Median of 4 Geekbench Browser Mac averages: MacBook Pro (14-inch PROLED XDR, 2026); MacBook Pro (14-inch, 2026); MacBook Pro (16-inch PROLED XDR, 2026); MacBook Pro (16-inch, 2026)"
+chip,m5-ultra-36c80g,gb7_metal,345886,points,measured,gb7-mac-benchmarks,2026-12-11,Median of 1 Geekbench Browser Mac averages: Mac Studio (2026)
+chip,m5-ultra-36c80g,gb7_multi,51787,points,measured,gb7-mac-benchmarks,2026-12-11,Median of 1 Geekbench Browser Mac averages: Mac Studio (2026)
+chip,m5-ultra-36c80g,gb7_single,3727,points,measured,gb7-mac-benchmarks,2026-12-11,Median of 1 Geekbench Browser Mac averages: Mac Studio (2026)
+chip,m6-12c12g,gb7_metal,90594,points,measured,gb7-mac-benchmarks,2026-12-11,"Median of 1 Geekbench Browser Mac averages: MacBook Pro (14-inch, M6)"
+chip,m6-12c12g,gb7_multi,21729,points,measured,gb7-mac-benchmarks,2026-12-11,"Median of 1 Geekbench Browser Mac averages: MacBook Pro (14-inch, M6)"
+chip,m6-12c12g,gb7_single,3973,points,measured,gb7-mac-benchmarks,2026-12-11,"Median of 1 Geekbench Browser Mac averages: MacBook Pro (14-inch, M6)"
+chip,m1-max-10c32g,gb6_single,2442,points,measured,nbc-m1-max-cpu,2026-12-11,Geekbench 6.7.1; n=1 MacBook Pro 16 2021
+chip,m1-max-10c32g,gb6_multi,12994,points,measured,nbc-m1-max-cpu,2026-12-11,Geekbench 6.7.1; n=1 MacBook Pro 16 2021
+chip,m1-max-10c32g,gb7_single,2274.5,points,measured,nbc-m1-max-cpu,2026-12-11,Geekbench 7.0; median of 2 (MBP16 2021 32GB/64GB)
+chip,m1-max-10c32g,gb7_multi,14810.5,points,measured,nbc-m1-max-cpu,2026-12-11,Geekbench 7.0; median of 2 (MBP16 2021 32GB/64GB)
+chip,m2-pro-12c19g,gb6_single,2663,points,measured,nbc-m2-pro-cpu,2026-12-11,Geekbench 6.7.1; single listed result
+chip,m2-pro-12c19g,gb6_multi,14568,points,measured,nbc-m2-pro-cpu,2026-12-11,Geekbench 6.7.1; single listed result
+chip,m2-pro-12c19g,gb7_single,2464,points,measured,nbc-m2-pro-cpu,2026-12-11,Geekbench 7.0; single listed result
+chip,m2-pro-12c19g,gb7_multi,17011,points,measured,nbc-m2-pro-cpu,2026-12-11,Geekbench 7.0; single listed result
+chip,m2-pro-12c19g,cb24_single,123,points,measured,nbc-m2-pro-cpu,2026-12-11,Cinebench 2024; single listed result
+chip,m2-pro-12c19g,cb24_multi,1030,points,measured,nbc-m2-pro-cpu,2026-12-11,Cinebench 2024; single listed result
+chip,m2-max-12c38g,gb6_single,2692,points,measured,nbc-m2-max-cpu,2026-12-11,Geekbench 6.7.1; n=1 Mac Studio 2023 M2 Max (not a laptop)
+chip,m2-max-12c38g,gb6_multi,14863,points,measured,nbc-m2-max-cpu,2026-12-11,Geekbench 6.7.1; n=1 Mac Studio 2023 M2 Max (not a laptop)
+chip,m2-max-12c38g,gb7_single,2577,points,measured,nbc-m2-max-cpu,2026-12-11,Geekbench 7.0; n=1 MacBook Pro 16 2023
+chip,m2-max-12c38g,gb7_multi,17590,points,measured,nbc-m2-max-cpu,2026-12-11,Geekbench 7.0; n=1 MacBook Pro 16 2023
+chip,m3-8c10g,gb6_single,3057,points,measured,nbc-m3-cpu,2026-12-11,Geekbench 6.7.1; approximate median as stated on page
+chip,m3-8c10g,gb6_multi,11921,points,measured,nbc-m3-cpu,2026-12-11,Geekbench 6.7.1; approximate median as stated on page
+chip,m3-8c10g,gb7_single,2902,points,measured,nbc-m3-cpu,2026-12-11,Geekbench 7.0; as stated on page
+chip,m3-8c10g,gb7_multi,11879,points,measured,nbc-m3-cpu,2026-12-11,Geekbench 7.0; as stated on page
+chip,m3-8c10g,cb24_single,141,points,measured,nbc-m3-cpu,2026-12-11,Cinebench 2024; approximate as stated on page
+chip,m3-8c10g,cb24_multi,600,points,measured,nbc-m3-cpu,2026-12-11,Cinebench 2024; approximate as stated on page
+chip,m3-max-16c40g,gb6_single,3126.5,points,measured,nbc-m3-max-cpu,2026-12-11,Geekbench 6.7.1; median of 2 (MBP14 + MBP16 2023)
+chip,m3-max-16c40g,gb6_multi,21253.5,points,measured,nbc-m3-max-cpu,2026-12-11,Geekbench 6.7.1; median of 2 (MBP14 + MBP16 2023)
+chip,m3-max-16c40g,gb7_single,2831,points,measured,nbc-m3-max-cpu,2026-12-11,Geekbench 7.0; n=1 MacBook Pro 16 2023
+chip,m3-max-16c40g,gb7_multi,25533,points,measured,nbc-m3-max-cpu,2026-12-11,Geekbench 7.0; n=1 MacBook Pro 16 2023
+chip,m3-max-16c40g,cb24_single,139.5,points,measured,nbc-m3-max-cpu,2026-12-11,Cinebench 2024; median of 2 (MBP14 + MBP16 2023)
+chip,m3-max-16c40g,cb24_multi,1572,points,measured,nbc-m3-max-cpu,2026-12-11,Cinebench 2024; median of 2 (MBP14 + MBP16 2023)
+chip,m4-10c10g,gb6_single,3748.5,points,measured,nbc-m4-cpu,2026-12-11,Geekbench 6.7.1; median of 6 devices (Macs and iPad Pro)
+chip,m4-10c10g,gb6_multi,14987.5,points,measured,nbc-m4-cpu,2026-12-11,Geekbench 6.7.1; median of 6 devices (Macs and iPad Pro)
+chip,m4-10c10g,gb7_single,3416,points,measured,nbc-m4-cpu,2026-12-11,Geekbench 7.0; n=1 Mac mini 2024
+chip,m4-10c10g,gb7_multi,16111,points,measured,nbc-m4-cpu,2026-12-11,Geekbench 7.0; n=1 Mac mini 2024
+chip,m4-10c10g,cb24_single,174,points,measured,nbc-m4-cpu,2026-12-11,Cinebench 2024; median of 5 devices (MacBook Air/Pro and Mac mini)
+chip,m4-10c10g,cb24_multi,958,points,measured,nbc-m4-cpu,2026-12-11,Cinebench 2024; median of 5 devices (MacBook Air/Pro and Mac mini)
+chip,m4-pro-14c20g,gb6_single,3881.5,points,measured,nbc-m4-pro-cpu,2026-12-11,Geekbench 6.7.1; median of 2 (MBP14 + MBP16 2024)
+chip,m4-pro-14c20g,gb6_multi,22526.5,points,measured,nbc-m4-pro-cpu,2026-12-11,Geekbench 6.7.1; median of 2 (MBP14 + MBP16 2024)
+chip,m4-pro-14c20g,gb7_single,3488,points,measured,nbc-m4-pro-cpu,2026-12-11,Geekbench 7.0; n=1 MacBook Pro 14 2024
+chip,m4-pro-14c20g,gb7_multi,25815,points,measured,nbc-m4-pro-cpu,2026-12-11,Geekbench 7.0; n=1 MacBook Pro 14 2024
+chip,m4-pro-14c20g,cb24_single,177.5,points,measured,nbc-m4-pro-cpu,2026-12-11,Cinebench 2024; median of 2
+chip,m4-pro-14c20g,cb24_multi,1695.5,points,measured,nbc-m4-pro-cpu,2026-12-11,Cinebench 2024; median of 2
+chip,m4-max-16c40g,gb6_single,3880,points,measured,nbc-m4-max-cpu,2026-12-11,Geekbench 6.7.1; n=1 MacBook Pro 16 2024
+chip,m4-max-16c40g,gb6_multi,25760,points,measured,nbc-m4-max-cpu,2026-12-11,Geekbench 6.7.1; n=1 MacBook Pro 16 2024
+chip,m4-max-16c40g,gb7_single,3455,points,measured,nbc-m4-max-cpu,2026-12-11,Geekbench 7.0; n=1 MacBook Pro 16 2024
+chip,m4-max-16c40g,gb7_multi,29679,points,measured,nbc-m4-max-cpu,2026-12-11,Geekbench 7.0; n=1 MacBook Pro 16 2024
+chip,m4-max-16c40g,cb24_single,178,points,measured,nbc-m4-max-cpu,2026-12-11,Cinebench 2024; single: n=1; multi: median of 2 runs incl. High Performance mode
+chip,m4-max-16c40g,cb24_multi,2042,points,measured,nbc-m4-max-cpu,2026-12-11,Cinebench 2024; single: n=1; multi: median of 2 runs incl. High Performance mode
+chip,m5-10c10g,gb6_single,4195,points,measured,nbc-m5-cpu,2026-12-11,"Geekbench 6.7.1; median of 5 devices (MacBooks, Mac17,2, iPad Pro 11)"
+chip,m5-10c10g,gb6_multi,17072,points,measured,nbc-m5-cpu,2026-12-11,"Geekbench 6.7.1; median of 5 devices (MacBooks, Mac17,2, iPad Pro 11)"
+chip,m5-10c10g,gb7_single,3525,points,measured,nbc-m5-cpu,2026-12-11,Geekbench 7.0; n=1 MacBook Air 13 2026
+chip,m5-10c10g,gb7_multi,15676,points,measured,nbc-m5-cpu,2026-12-11,Geekbench 7.0; n=1 MacBook Air 13 2026
+chip,m5-10c10g,cb24_single,200,points,measured,nbc-m5-cpu,2026-12-11,"Cinebench 2024; median of 3 (MacBook Air 13/15, MBP14)"
+chip,m5-10c10g,cb24_multi,962,points,measured,nbc-m5-cpu,2026-12-11,"Cinebench 2024; median of 3 (MacBook Air 13/15, MBP14)"
+chip,m5-pro-18c20g,gb6_single,4297.5,points,measured,nbc-m5-pro-cpu,2026-12-11,Geekbench 6.7.1; median of 2 listed results
+chip,m5-pro-18c20g,gb6_multi,28897.5,points,measured,nbc-m5-pro-cpu,2026-12-11,Geekbench 6.7.1; median of 2 listed results
+chip,m5-pro-18c20g,gb7_single,3719,points,measured,nbc-m5-pro-cpu,2026-12-11,Geekbench 7.0; median of 2 listed results
+chip,m5-pro-18c20g,gb7_multi,34453.5,points,measured,nbc-m5-pro-cpu,2026-12-11,Geekbench 7.0; median of 2 listed results
+chip,m5-pro-18c20g,cb24_single,198.5,points,measured,nbc-m5-pro-cpu,2026-12-11,Cinebench 2024; median of 2 listed results
+chip,m5-pro-18c20g,cb24_multi,2295,points,measured,nbc-m5-pro-cpu,2026-12-11,Cinebench 2024; median of 2 listed results
+chip,m5-max-18c40g,gb6_single,4322,points,measured,nbc-m5-max-cpu,2026-12-11,Geekbench 6.7.1; median of 5 results
+chip,m5-max-18c40g,gb6_multi,29256,points,measured,nbc-m5-max-cpu,2026-12-11,Geekbench 6.7.1; median of 5 results
+chip,m5-max-18c40g,gb7_single,3766,points,measured,nbc-m5-max-cpu,2026-12-11,Geekbench 7.0; n=1
+chip,m5-max-18c40g,gb7_multi,35738,points,measured,nbc-m5-max-cpu,2026-12-11,Geekbench 7.0; n=1
+chip,m5-max-18c40g,cb24_single,200,points,measured,nbc-m5-max-cpu,2026-12-11,Cinebench 2024; median of 3 results
+chip,m5-max-18c40g,cb24_multi,2437,points,measured,nbc-m5-max-cpu,2026-12-11,Cinebench 2024; median of 3 results
+chip,m5-ultra-36c80g,gb6_single,4335.5,points,measured,nbc-m5-ultra-cpu,2026-12-11,"Geekbench 6.7.1; median of 2 Mac Studio (Mac17,15) results; desktop Ultra bin"
+chip,m5-ultra-36c80g,gb6_multi,38555.5,points,measured,nbc-m5-ultra-cpu,2026-12-11,"Geekbench 6.7.1; median of 2 Mac Studio (Mac17,15) results; desktop Ultra bin"
+chip,m5-ultra-36c80g,gb7_single,3608.5,points,measured,nbc-m5-ultra-cpu,2026-12-11,Geekbench 7.0; median of 2 Mac Studio results
+chip,m5-ultra-36c80g,gb7_multi,48357,points,measured,nbc-m5-ultra-cpu,2026-12-11,Geekbench 7.0; median of 2 Mac Studio results
+chip,m5-ultra-36c80g,cb24_single,204,points,measured,nbc-m5-ultra-cpu,2026-12-11,Cinebench 2024; n=1 Mac Studio
+chip,m5-ultra-36c80g,cb24_multi,4630,points,measured,nbc-m5-ultra-cpu,2026-12-11,Cinebench 2024; n=1 Mac Studio
+chip,m6-12c12g,gb6_single,4641.5,points,measured,nbc-m6-cpu,2026-12-11,"Geekbench 6.7.1; median of 4 (MBP14, iMac, Mac mini, Mac18,5)"
+chip,m6-12c12g,gb6_multi,20961.5,points,measured,nbc-m6-cpu,2026-12-11,"Geekbench 6.7.1; median of 4 (MBP14, iMac, Mac mini, Mac18,5)"
+chip,m6-12c12g,gb7_single,4074,points,measured,nbc-m6-cpu,2026-12-11,"Geekbench 7.0; median of 4 (MBP14, iMac, Mac mini, Mac18,5)"
+chip,m6-12c12g,gb7_multi,22523.5,points,measured,nbc-m6-cpu,2026-12-11,"Geekbench 7.0; median of 4 (MBP14, iMac, Mac mini, Mac18,5)"
+chip,m6-12c12g,cb24_single,218,points,measured,nbc-m6-cpu,2026-12-11,"Cinebench 2024; median of 3 (MBP14, iMac, Mac mini)"
+chip,m6-12c12g,cb24_multi,1419,points,measured,nbc-m6-cpu,2026-12-11,"Cinebench 2024; median of 3 (MBP14, iMac, Mac mini)"
+chip,a18-pro-6c5g,gb6_single,3589,points,measured,nbc-a18-pro-cpu,2026-12-11,Geekbench 6.7.1; n=1 MacBook Neo
+chip,a18-pro-6c5g,gb6_multi,9140,points,measured,nbc-a18-pro-cpu,2026-12-11,Geekbench 6.7.1; n=1 MacBook Neo
+chip,a18-pro-6c5g,cb24_single,147,points,measured,nbc-a18-pro-cpu,2026-12-11,Cinebench 2024; n=1 MacBook Neo
+chip,a18-pro-6c5g,cb24_multi,416,points,measured,nbc-a18-pro-cpu,2026-12-11,Cinebench 2024; n=1 MacBook Neo
+chip,m1-max-10c32g,gb6_metal,105522,points,measured,nbc-m1-max-gpu,2026-12-11,Geekbench 6.7.1; n=1 MBP16 2021
+chip,m1-max-10c32g,gb7_metal,117434,points,measured,nbc-m1-max-gpu,2026-12-11,Geekbench 7.1; n=1
+chip,m1-max-10c32g,blender_median,1030.44,points,measured,nbc-m1-max-gpu,2026-12-11,Blender 5.3.0 GPU (Metal) samples/min as listed by Notebookcheck; n=1
+chip,m2-max-12c38g,steel_nomad_light,9393.5,points,measured,nbc-m2-max-gpu,2026-12-11,single result as listed
+chip,m2-max-12c38g,gb7_metal,144119,points,measured,nbc-m2-max-gpu,2026-12-11,Geekbench 7.1.0; single result as listed
+chip,m2-max-12c38g,blender_median,1770.14,points,measured,nbc-m2-max-gpu,2026-12-11,Blender 5.3.0 GPU (Metal) samples/min as listed by Notebookcheck
+chip,m3-max-16c40g,gb6_metal,155214,points,measured,nbc-m3-max-40-gpu,2026-12-11,Geekbench 6.7.1; avg=median of 2 (MBP14 + MBP16)
+chip,m3-max-16c40g,gb7_metal,167814,points,measured,nbc-m3-max-40-gpu,2026-12-11,Geekbench 7.1.0; n=1
+chip,m3-max-16c40g,steel_nomad_light,12394,points,measured,nbc-m3-max-40-gpu,2026-12-11,n=1
+chip,m3-max-14c30g,steel_nomad_light,10004,points,measured,nbc-m3-max-30-gpu,2026-12-11,n=1
+chip,m3-8c10g,gb6_metal,47686,points,measured,nbc-m3-gpu,2026-12-11,Geekbench 6.7.1; median of 3
+chip,m3-8c10g,steel_nomad_light,3497,points,measured,nbc-m3-gpu,2026-12-11,n=1 MacBook Pro 14 2023 M3
+chip,m4-max-16c40g,gb6_metal,179746,points,measured,nbc-m4-max-gpu,2026-12-11,Geekbench 6.7.1; n=1
+chip,m4-max-16c40g,gb7_metal,209968,points,measured,nbc-m4-max-gpu,2026-12-11,Geekbench 7.0; n=1
+chip,m4-max-16c40g,steel_nomad_light,14432,points,measured,nbc-m4-max-gpu,2026-12-11,median of 3
+chip,m4-max-16c40g,blender_median,5913.4,points,measured,nbc-m4-max-gpu,2026-12-11,Blender 5.3 GPU (Metal) samples/min as listed by Notebookcheck; n=1
+chip,m5-10c10g,gb6_metal,76075.5,points,measured,nbc-m5-gpu,2026-12-11,Geekbench 6.7.1; median of 4
+chip,m5-10c10g,steel_nomad_light,5084,points,measured,nbc-m5-gpu,2026-12-11,median of 3
+chip,m5-10c10g,blender_median,2026.99,points,measured,nbc-m5-gpu,2026-12-11,Blender 5.3.0 GPU (Metal) samples/min as listed by Notebookcheck; n=1
+chip,m5-pro-18c20g,gb6_metal,137187,points,measured,nbc-m5-pro-gpu,2026-12-11,Geekbench 6.7.1; n=1
+chip,m5-pro-18c20g,gb7_metal,138372,points,measured,nbc-m5-pro-gpu,2026-12-11,Geekbench 7.0; median of 2
+chip,m5-pro-18c20g,steel_nomad_light,10036,points,measured,nbc-m5-pro-gpu,2026-12-11,median of 3
+chip,m5-pro-18c20g,blender_median,4194.9,points,measured,nbc-m5-pro-gpu,2026-12-11,Blender 5.3.0 GPU (Metal) samples/min as listed by Notebookcheck; n=1
+chip,m5-max-18c40g,gb6_metal,222275,points,measured,nbc-m5-max-gpu,2026-12-11,Geekbench 6.7.1; median of 3
+chip,m5-max-18c40g,gb7_metal,242607,points,measured,nbc-m5-max-gpu,2026-12-11,Geekbench 7.0; n=1
+chip,m5-max-18c40g,steel_nomad_light,17751,points,measured,nbc-m5-max-gpu,2026-12-11,median of 4
+chip,m5-max-18c40g,blender_median,8252,points,measured,nbc-m5-max-gpu,2026-12-11,Blender 5.3.0 GPU (Metal) samples/min as listed by Notebookcheck; n=1
+chip,m6-12c12g,gb6_metal,100436,points,measured,nbc-m6-gpu,2026-12-11,Geekbench 6.7.1; median of 3
+chip,m6-12c12g,gb7_metal,91440.5,points,measured,nbc-m6-gpu,2026-12-11,Geekbench 7.0; median of 4
+chip,m6-12c12g,steel_nomad_light,6999,points,measured,nbc-m6-gpu,2026-12-11,median of 3
+chip,m6-12c12g,blender_median,2693.4,points,measured,nbc-m6-gpu,2026-12-11,Blender 5.3 GPU (Metal) samples/min as listed by Notebookcheck; n=1
+chip,m5-ultra-36c80g,gb7_metal,362925,points,measured,nbc-m2-max-gpu,2026-12-11,"Geekbench 7.1 list-top entry labelled M5 Ultra 80-Core on the M2 Max GPU page; single value, secondary read"
+chip,m1-8c8g,llama_pp512,117.96,tok/s,measured,llama-cpp-4167,2026-12-11,"Llama 7B Q4_0, 8 GPU cores in table"
+chip,m1-8c8g,llama_tg128,14.15,tok/s,measured,llama-cpp-4167,2026-12-11,"Llama 7B Q4_0, 8 GPU cores in table"
+chip,m1-8c7g,llama_pp512,107.81,tok/s,measured,llama-cpp-4167,2026-12-11,"Llama 7B Q4_0, 7 GPU cores in table"
+chip,m1-8c7g,llama_tg128,14.19,tok/s,measured,llama-cpp-4167,2026-12-11,"Llama 7B Q4_0, 7 GPU cores in table"
+chip,m1-pro-10c16g,llama_pp512,266.25,tok/s,measured,llama-cpp-4167,2026-12-11,"Llama 7B Q4_0, 16 GPU cores in table"
+chip,m1-pro-10c16g,llama_tg128,36.41,tok/s,measured,llama-cpp-4167,2026-12-11,"Llama 7B Q4_0, 16 GPU cores in table"
+chip,m1-max-10c32g,llama_pp512,530.06,tok/s,measured,llama-cpp-4167,2026-12-11,"Llama 7B Q4_0, 32 GPU cores in table"
+chip,m1-max-10c32g,llama_tg128,61.19,tok/s,measured,llama-cpp-4167,2026-12-11,"Llama 7B Q4_0, 32 GPU cores in table"
+chip,m1-max-10c24g,llama_pp512,400.26,tok/s,measured,llama-cpp-4167,2026-12-11,"Llama 7B Q4_0, 24 GPU cores in table"
+chip,m1-max-10c24g,llama_tg128,54.61,tok/s,measured,llama-cpp-4167,2026-12-11,"Llama 7B Q4_0, 24 GPU cores in table"
+chip,m1-ultra-20c64g,llama_pp512,1030.04,tok/s,measured,llama-cpp-4167,2026-12-11,"Llama 7B Q4_0, 64 GPU cores in table"
+chip,m1-ultra-20c64g,llama_tg128,83.73,tok/s,measured,llama-cpp-4167,2026-12-11,"Llama 7B Q4_0, 64 GPU cores in table"
+chip,m2-8c10g,llama_pp512,179.57,tok/s,measured,llama-cpp-4167,2026-12-11,"Llama 7B Q4_0, 10 GPU cores in table"
+chip,m2-8c10g,llama_tg128,21.91,tok/s,measured,llama-cpp-4167,2026-12-11,"Llama 7B Q4_0, 10 GPU cores in table"
+chip,m2-8c8g,llama_pp512,145.91,tok/s,measured,llama-cpp-4167,2026-12-11,"Llama 7B Q4_0, 8 GPU cores in table"
+chip,m2-8c8g,llama_tg128,21.7,tok/s,measured,llama-cpp-4167,2026-12-11,"Llama 7B Q4_0, 8 GPU cores in table"
+chip,m2-pro-12c19g,llama_pp512,341.19,tok/s,measured,llama-cpp-4167,2026-12-11,"Llama 7B Q4_0, 19 GPU cores in table"
+chip,m2-pro-12c19g,llama_tg128,38.86,tok/s,measured,llama-cpp-4167,2026-12-11,"Llama 7B Q4_0, 19 GPU cores in table"
+chip,m2-max-12c38g,llama_pp512,671.31,tok/s,measured,llama-cpp-4167,2026-12-11,"Llama 7B Q4_0, 38 GPU cores in table"
+chip,m2-max-12c38g,llama_tg128,65.95,tok/s,measured,llama-cpp-4167,2026-12-11,"Llama 7B Q4_0, 38 GPU cores in table"
+chip,m2-max-12c30g,llama_pp512,537.6,tok/s,measured,llama-cpp-4167,2026-12-11,"Llama 7B Q4_0, 30 GPU cores in table"
+chip,m2-max-12c30g,llama_tg128,60.99,tok/s,measured,llama-cpp-4167,2026-12-11,"Llama 7B Q4_0, 30 GPU cores in table"
+chip,m2-ultra-24c76g,llama_pp512,1238.48,tok/s,measured,llama-cpp-4167,2026-12-11,"Llama 7B Q4_0, 76 GPU cores in table"
+chip,m2-ultra-24c76g,llama_tg128,94.27,tok/s,measured,llama-cpp-4167,2026-12-11,"Llama 7B Q4_0, 76 GPU cores in table"
+chip,m3-8c10g,llama_pp512,186.75,tok/s,measured,llama-cpp-4167,2026-12-11,"Llama 7B Q4_0, 10 GPU cores in table"
+chip,m3-8c10g,llama_tg128,21.34,tok/s,measured,llama-cpp-4167,2026-12-11,"Llama 7B Q4_0, 10 GPU cores in table"
+chip,m3-pro-12c18g,llama_pp512,341.67,tok/s,measured,llama-cpp-4167,2026-12-11,"Llama 7B Q4_0, 18 GPU cores in table"
+chip,m3-pro-12c18g,llama_tg128,30.74,tok/s,measured,llama-cpp-4167,2026-12-11,"Llama 7B Q4_0, 18 GPU cores in table"
+chip,m3-pro-11c14g,llama_pp512,269.49,tok/s,measured,llama-cpp-4167,2026-12-11,"Llama 7B Q4_0, 14 GPU cores in table; row marked partial (yellow) in table"
+chip,m3-pro-11c14g,llama_tg128,30.65,tok/s,measured,llama-cpp-4167,2026-12-11,"Llama 7B Q4_0, 14 GPU cores in table; row marked partial (yellow) in table"
+chip,m3-max-16c40g,llama_pp512,759.7,tok/s,measured,llama-cpp-4167,2026-12-11,"Llama 7B Q4_0, 40 GPU cores in table"
+chip,m3-max-16c40g,llama_tg128,66.31,tok/s,measured,llama-cpp-4167,2026-12-11,"Llama 7B Q4_0, 40 GPU cores in table"
+chip,m3-max-14c30g,llama_pp512,567.59,tok/s,measured,llama-cpp-4167,2026-12-11,"Llama 7B Q4_0, 30 GPU cores in table"
+chip,m3-max-14c30g,llama_tg128,56.58,tok/s,measured,llama-cpp-4167,2026-12-11,"Llama 7B Q4_0, 30 GPU cores in table"
+chip,m3-ultra-32c80g,llama_pp512,1471.24,tok/s,measured,llama-cpp-4167,2026-12-11,"Llama 7B Q4_0, 80 GPU cores in table"
+chip,m3-ultra-32c80g,llama_tg128,92.14,tok/s,measured,llama-cpp-4167,2026-12-11,"Llama 7B Q4_0, 80 GPU cores in table"
+chip,m4-10c10g,llama_pp512,221.29,tok/s,measured,llama-cpp-4167,2026-12-11,"Llama 7B Q4_0, 10 GPU cores in table"
+chip,m4-10c10g,llama_tg128,24.11,tok/s,measured,llama-cpp-4167,2026-12-11,"Llama 7B Q4_0, 10 GPU cores in table"
+chip,m4-pro-14c20g,llama_pp512,439.78,tok/s,measured,llama-cpp-4167,2026-12-11,"Llama 7B Q4_0, 20 GPU cores in table"
+chip,m4-pro-14c20g,llama_tg128,50.74,tok/s,measured,llama-cpp-4167,2026-12-11,"Llama 7B Q4_0, 20 GPU cores in table"
+chip,m4-max-16c40g,llama_pp512,885.68,tok/s,measured,llama-cpp-4167,2026-12-11,"Llama 7B Q4_0, 40 GPU cores in table"
+chip,m4-max-16c40g,llama_tg128,83.06,tok/s,measured,llama-cpp-4167,2026-12-11,"Llama 7B Q4_0, 40 GPU cores in table"
+chip,m4-max-14c32g,llama_pp512,713.93,tok/s,measured,llama-cpp-4167,2026-12-11,"Llama 7B Q4_0, 32 GPU cores in table"
+chip,m4-max-14c32g,llama_tg128,69.95,tok/s,measured,llama-cpp-4167,2026-12-11,"Llama 7B Q4_0, 32 GPU cores in table"
+chip,m5-10c10g,llama_pp512,722.79,tok/s,measured,llama-cpp-4167,2026-12-11,"Llama 7B Q4_0, 10 GPU cores in table; row marked partial (yellow) in table"
+chip,m5-10c10g,llama_tg128,31.88,tok/s,measured,llama-cpp-4167,2026-12-11,"Llama 7B Q4_0, 10 GPU cores in table; row marked partial (yellow) in table"
+chip,m5-pro-18c20g,llama_pp512,1620.64,tok/s,measured,llama-cpp-4167,2026-12-11,"Llama 7B Q4_0, 20 GPU cores in table"
+chip,m5-pro-18c20g,llama_tg128,66.33,tok/s,measured,llama-cpp-4167,2026-12-11,"Llama 7B Q4_0, 20 GPU cores in table"
+chip,m5-max-18c40g,llama_pp512,3219.99,tok/s,measured,llama-cpp-4167,2026-12-11,"Llama 7B Q4_0, 40 GPU cores in table"
+chip,m5-max-18c40g,llama_tg128,119.92,tok/s,measured,llama-cpp-4167,2026-12-11,"Llama 7B Q4_0, 40 GPU cores in table"
+chip,m5-ultra-36c80g,llama_pp512,4944.66,tok/s,measured,llama-cpp-4167,2026-12-11,"Llama 7B Q4_0, 80 GPU cores in table"
+chip,m5-ultra-36c80g,llama_tg128,179.1,tok/s,measured,llama-cpp-4167,2026-12-11,"Llama 7B Q4_0, 80 GPU cores in table"
+chip,m6-12c12g,llama_pp512,988.93,tok/s,measured,llama-cpp-4167,2026-12-11,"Llama 7B Q4_0, 12 GPU cores in table"
+chip,m6-12c12g,llama_tg128,35.74,tok/s,measured,llama-cpp-4167,2026-12-11,"Llama 7B Q4_0, 12 GPU cores in table"
+variant,mba13-2020/m1-8c7g,battery_web_h,16.0,h,measured,nbc-review-mba13-m1-7c,2026-12-11,
+variant,mba13-2020/m1-8c7g,power_load_w,30.3,W,measured,nbc-review-mba13-m1-7c,2026-12-11,"max under load (Metrahit, stress test)"
+variant,mba13-2020/m1-8c7g,sustained_pct,88,%,measured,nbc-review-mba13-m1-7c,2026-12-11,review says CB R23 loop drops 8% after first run and levels at 12% reduction after six runs (10-min loop)
+variant,mba13-2020/m1-8c8g,battery_web_h,15.55,h,measured,nbc-review-mba13-m1-8c,2026-12-11,
+variant,mbp13-2020/m1-8c8g,battery_web_h,20.38,h,measured,nbc-review-mbp13-m1,2026-12-11,Safari web test
+variant,mbp13-2020/m1-8c8g,battery_video_h,19.2,h,measured,nbc-review-mbp13-m1,2026-12-11,Big Buck Bunny H.264 1080p
+variant,mbp13-2020/m1-8c8g,noise_load_db,41.9,dB(A),measured,nbc-review-mbp13-m1,2026-12-11,max fan noise under load
+variant,mbp13-2020/m1-8c8g,power_load_w,47.5,W,measured,nbc-review-mbp13-m1,2026-12-11,"max under load (Metrahit, stress test)"
+variant,mbp14-2021/m1-pro-8c14g,battery_web_h,13.6,h,measured,nbc-review-mbp14-m1pro,2026-12-11,Safari 15.1 web test
+variant,mbp14-2021/m1-pro-8c14g,battery_video_h,15.0,h,measured,nbc-review-mbp14-m1pro,2026-12-11,Big Buck Bunny H.264 1080p
+variant,mbp14-2021/m1-pro-8c14g,noise_load_db,49.5,dB(A),measured,nbc-review-mbp14-m1pro,2026-12-11,max fan noise under load
+variant,mbp14-2021/m1-pro-8c14g,power_load_w,68.5,W,measured,nbc-review-mbp14-m1pro,2026-12-11,"max under load (Metrahit, stress test)"
+variant,mbp14-2021/m1-max-10c24g,battery_web_h,11.62,h,measured,nbc-review-mbp14-m1max,2026-12-11,Safari 15.4 web test
+variant,mbp14-2021/m1-max-10c24g,battery_video_h,12.1,h,measured,nbc-review-mbp14-m1max,2026-12-11,Big Buck Bunny H.264 1080p
+variant,mbp14-2021/m1-max-10c24g,noise_load_db,49.5,dB(A),measured,nbc-review-mbp14-m1max,2026-12-11,max fan noise under load
+variant,mbp14-2021/m1-max-10c24g,power_load_w,97.7,W,measured,nbc-review-mbp14-m1max,2026-12-11,"max under load (Metrahit, stress test)"
+variant,mbp16-2021/m1-max-10c32g,battery_web_h,14.9,h,measured,nbc-review-mbp16-m1max,2026-12-11,Safari 15.1 web test
+variant,mbp16-2021/m1-max-10c32g,battery_video_h,17.02,h,measured,nbc-review-mbp16-m1max,2026-12-11,Big Buck Bunny H.264 1080p
+variant,mbp16-2021/m1-max-10c32g,noise_load_db,42.9,dB(A),measured,nbc-review-mbp16-m1max,2026-12-11,max fan noise under load
+variant,mbp16-2021/m1-max-10c32g,power_load_w,135,W,measured,nbc-review-mbp16-m1max,2026-12-11,"max under load (Metrahit, stress test)"
+variant,mba13-2022/m2-8c8g,battery_web_h,15.17,h,measured,nbc-review-mba13-m2-8g,2026-12-11,fanless; Safari 15.5 web test
+variant,mba13-2022/m2-8c8g,battery_video_h,16.48,h,measured,nbc-review-mba13-m2-8g,2026-12-11,Big Buck Bunny H.264 1080p
+variant,mba13-2022/m2-8c8g,power_load_w,31,W,measured,nbc-review-mba13-m2-8g,2026-12-11,"max under load (Metrahit, stress test)"
+variant,mba13-2022/m2-8c10g,battery_web_h,14.73,h,measured,nbc-review-mba13-m2-10g,2026-12-11,fanless; Safari 15.6 web test
+variant,mba13-2022/m2-8c10g,battery_video_h,15.77,h,measured,nbc-review-mba13-m2-10g,2026-12-11,Big Buck Bunny H.264 1080p
+variant,mba13-2022/m2-8c10g,power_load_w,35.7,W,measured,nbc-review-mba13-m2-10g,2026-12-11,"max under load (Metrahit, stress test)"
+variant,mbp13-2022/m2-8c10g,battery_web_h,19.07,h,measured,nbc-review-mbp13-m2,2026-12-11,Safari 15.5 web test
+variant,mbp13-2022/m2-8c10g,battery_video_h,19.22,h,measured,nbc-review-mbp13-m2,2026-12-11,Big Buck Bunny H.264 1080p
+variant,mbp13-2022/m2-8c10g,noise_load_db,49,dB(A),measured,nbc-review-mbp13-m2,2026-12-11,max fan noise under load
+variant,mbp13-2022/m2-8c10g,power_load_w,56,W,measured,nbc-review-mbp13-m2,2026-12-11,"max under load (Metrahit, stress test)"
+variant,mbp14-2023-01/m2-pro-10c16g,battery_web_h,12.9,h,measured,nbc-review-mbp14-m2pro-10c,2026-12-11,Safari 16.3 web test
+variant,mbp14-2023-01/m2-pro-10c16g,battery_video_h,16.37,h,measured,nbc-review-mbp14-m2pro-10c,2026-12-11,Big Buck Bunny H.264 1080p
+variant,mbp14-2023-01/m2-pro-10c16g,noise_load_db,47.5,dB(A),measured,nbc-review-mbp14-m2pro-10c,2026-12-11,max fan noise under load
+variant,mbp14-2023-01/m2-pro-10c16g,power_load_w,71.4,W,measured,nbc-review-mbp14-m2pro-10c,2026-12-11,"max under load (Metrahit, stress test)"
+variant,mbp14-2023-01/m2-pro-12c19g,battery_web_h,13.45,h,measured,nbc-review-mbp14-m2pro-12c,2026-12-11,
+variant,mbp14-2023-01/m2-pro-12c19g,battery_video_h,15.28,h,measured,nbc-review-mbp14-m2pro-12c,2026-12-11,Big Buck Bunny H.264 1080p
+variant,mbp14-2023-01/m2-pro-12c19g,noise_load_db,43.2,dB(A),measured,nbc-review-mbp14-m2pro-12c,2026-12-11,max fan noise under load
+variant,mbp14-2023-01/m2-pro-12c19g,power_load_w,100,W,measured,nbc-review-mbp14-m2pro-12c,2026-12-11,"max under load (Metrahit, stress test)"
+variant,mbp16-2023-01/m2-max-12c38g,battery_web_h,14.78,h,measured,nbc-review-mbp16-m2max,2026-12-11,
+variant,mbp16-2023-01/m2-max-12c38g,battery_video_h,18.73,h,measured,nbc-review-mbp16-m2max,2026-12-11,Big Buck Bunny H.264 1080p
+variant,mbp16-2023-01/m2-max-12c38g,noise_load_db,43.2,dB(A),measured,nbc-review-mbp16-m2max,2026-12-11,max fan noise under load
+variant,mbp16-2023-01/m2-max-12c38g,power_load_w,145,W,measured,nbc-review-mbp16-m2max,2026-12-11,"max under load (Metrahit, stress test)"
+variant,mba15-2023/m2-8c10g,battery_web_h,16.55,h,measured,nbc-review-mba15-m2,2026-12-11,fanless; Safari 15.6 web test
+variant,mba15-2023/m2-8c10g,battery_video_h,16.75,h,measured,nbc-review-mba15-m2,2026-12-11,Big Buck Bunny H.264 1080p
+variant,mba15-2023/m2-8c10g,power_load_w,37.2,W,measured,nbc-review-mba15-m2,2026-12-11,"max under load (Metrahit, stress test)"
+variant,mbp14-2023-11/m3-8c10g,battery_web_h,15.85,h,measured,nbc-review-mbp14-m3,2026-12-11,
+variant,mbp14-2023-11/m3-8c10g,battery_video_h,19.05,h,measured,nbc-review-mbp14-m3,2026-12-11,Big Buck Bunny H.264 1080p
+variant,mbp14-2023-11/m3-8c10g,noise_load_db,48.5,dB(A),measured,nbc-review-mbp14-m3,2026-12-11,max fan noise under load
+variant,mbp14-2023-11/m3-8c10g,power_load_w,66.7,W,measured,nbc-review-mbp14-m3,2026-12-11,"max under load (Metrahit, stress test)"
+variant,mbp14-2023-11/m3-pro-11c14g,battery_web_h,16.32,h,measured,nbc-review-mbp14-m3pro,2026-12-11,
+variant,mbp14-2023-11/m3-pro-11c14g,battery_video_h,20.22,h,measured,nbc-review-mbp14-m3pro,2026-12-11,Big Buck Bunny H.264 1080p
+variant,mbp14-2023-11/m3-pro-11c14g,noise_load_db,49.4,dB(A),measured,nbc-review-mbp14-m3pro,2026-12-11,max fan noise under load
+variant,mbp14-2023-11/m3-pro-11c14g,power_load_w,73.6,W,measured,nbc-review-mbp14-m3pro,2026-12-11,"max under load (Metrahit, stress test)"
+variant,mbp14-2023-11/m3-max-16c40g,battery_web_h,15.18,h,measured,nbc-review-mbp14-m3max,2026-12-11,
+variant,mbp14-2023-11/m3-max-16c40g,battery_video_h,17.95,h,measured,nbc-review-mbp14-m3max,2026-12-11,Big Buck Bunny H.264 1080p
+variant,mbp14-2023-11/m3-max-16c40g,noise_load_db,43.4,dB(A),measured,nbc-review-mbp14-m3max,2026-12-11,max fan noise under load
+variant,mbp14-2023-11/m3-max-16c40g,power_load_w,101.7,W,measured,nbc-review-mbp14-m3max,2026-12-11,"max under load (Metrahit, stress test)"
+variant,mbp16-2023-11/m3-pro-12c18g,battery_web_h,20.07,h,measured,nbc-review-mbp16-m3pro,2026-12-11,
+variant,mbp16-2023-11/m3-pro-12c18g,battery_video_h,24.68,h,measured,nbc-review-mbp16-m3pro,2026-12-11,Big Buck Bunny H.264 1080p
+variant,mbp16-2023-11/m3-pro-12c18g,noise_load_db,50.4,dB(A),measured,nbc-review-mbp16-m3pro,2026-12-11,max fan noise under load
+variant,mbp16-2023-11/m3-pro-12c18g,power_load_w,102.9,W,measured,nbc-review-mbp16-m3pro,2026-12-11,"max under load (Metrahit, stress test)"
+variant,mbp16-2023-11/m3-max-16c40g,battery_web_h,16.65,h,measured,nbc-review-mbp16-m3max,2026-12-11,
+variant,mbp16-2023-11/m3-max-16c40g,battery_video_h,20.35,h,measured,nbc-review-mbp16-m3max,2026-12-11,Big Buck Bunny H.264 1080p
+variant,mbp16-2023-11/m3-max-16c40g,noise_load_db,42.8,dB(A),measured,nbc-review-mbp16-m3max,2026-12-11,max fan noise under load
+variant,mbp16-2023-11/m3-max-16c40g,power_load_w,145.2,W,measured,nbc-review-mbp16-m3max,2026-12-11,"max under load (Metrahit, stress test)"
+variant,mba13-2024/m3-8c10g,battery_web_h,15.23,h,measured,nbc-review-mba13-m3,2026-12-11,fanless; reviewed 10-core GPU unit; Safari 17.4 web test
+variant,mba13-2024/m3-8c10g,battery_video_h,17.4,h,measured,nbc-review-mba13-m3,2026-12-11,Big Buck Bunny H.264 1080p
+variant,mba13-2024/m3-8c10g,power_load_w,35.4,W,measured,nbc-review-mba13-m3,2026-12-11,"max under load (Metrahit, stress test)"
+variant,mba15-2024/m3-8c10g,battery_web_h,16.93,h,measured,nbc-review-mba15-m3,2026-12-11,fanless; Safari 17.4 web test
+variant,mba15-2024/m3-8c10g,battery_video_h,18.6,h,measured,nbc-review-mba15-m3,2026-12-11,Big Buck Bunny H.264 1080p
+variant,mba15-2024/m3-8c10g,power_load_w,37.2,W,measured,nbc-review-mba15-m3,2026-12-11,"max under load (Metrahit, stress test)"
+variant,mbp14-2024/m4-10c10g,battery_web_h,17.88,h,measured,nbc-review-mbp14-m4,2026-12-11,
+variant,mbp14-2024/m4-10c10g,battery_video_h,22.13,h,measured,nbc-review-mbp14-m4,2026-12-11,Big Buck Bunny H.264 1080p
+variant,mbp14-2024/m4-10c10g,noise_load_db,48.9,dB(A),measured,nbc-review-mbp14-m4,2026-12-11,max fan noise under load
+variant,mbp14-2024/m4-10c10g,power_load_w,69,W,measured,nbc-review-mbp14-m4,2026-12-11,"max under load (Metrahit, stress test)"
+variant,mbp14-2024/m4-pro-14c20g,battery_web_h,15.78,h,measured,nbc-review-mbp14-m4pro-14c,2026-12-11,
+variant,mbp14-2024/m4-pro-14c20g,battery_video_h,19.77,h,measured,nbc-review-mbp14-m4pro-14c,2026-12-11,Big Buck Bunny H.264 1080p
+variant,mbp14-2024/m4-pro-14c20g,noise_load_db,44.5,dB(A),measured,nbc-review-mbp14-m4pro-14c,2026-12-11,max fan noise under load
+variant,mbp14-2024/m4-pro-14c20g,power_load_w,98.1,W,measured,nbc-review-mbp14-m4pro-14c,2026-12-11,"max under load (Metrahit, stress test)"
+variant,mbp14-2024/m4-pro-12c16g,battery_web_h,15.39,h,measured,nbc-review-mbp14-m4pro-12c,2026-12-11,
+variant,mbp14-2024/m4-pro-12c16g,power_load_w,73.5,W,measured,nbc-review-mbp14-m4pro-12c,2026-12-11,"max under load (Metrahit, stress test)"
+variant,mbp16-2024/m4-pro-14c20g,battery_web_h,19.63,h,measured,nbc-review-mbp16-m4pro,2026-12-11,
+variant,mbp16-2024/m4-pro-14c20g,battery_video_h,24.57,h,measured,nbc-review-mbp16-m4pro,2026-12-11,Big Buck Bunny H.264 1080p
+variant,mbp16-2024/m4-pro-14c20g,noise_load_db,42.3,dB(A),measured,nbc-review-mbp16-m4pro,2026-12-11,max fan noise under load
+variant,mbp16-2024/m4-pro-14c20g,power_load_w,138.1,W,measured,nbc-review-mbp16-m4pro,2026-12-11,"max under load (Metrahit, stress test)"
+variant,mbp16-2024/m4-max-16c40g,battery_web_h,17.97,h,measured,nbc-review-mbp16-m4max,2026-12-11,
+variant,mbp16-2024/m4-max-16c40g,battery_video_h,21.75,h,measured,nbc-review-mbp16-m4max,2026-12-11,Big Buck Bunny H.264 1080p
+variant,mbp16-2024/m4-max-16c40g,noise_load_db,42.2,dB(A),measured,nbc-review-mbp16-m4max,2026-12-11,max fan noise under load
+variant,mbp16-2024/m4-max-16c40g,power_load_w,143.7,W,measured,nbc-review-mbp16-m4max,2026-12-11,"max under load (Metrahit, stress test)"
+variant,mba13-2025/m4-10c8g,battery_web_h,16.22,h,measured,nbc-review-mba13-m4,2026-12-11,
+variant,mba13-2025/m4-10c8g,power_load_w,30.8,W,measured,nbc-review-mba13-m4,2026-12-11,"max under load (Metrahit, stress test)"
+variant,mba13-2025/m4-10c8g,sustained_pct,87,%,measured,nbc-review-mba13-m4,2026-12-11,"review says CB Multi score dropped 13% after half an hour (30-min loop, not 10-min)"
+variant,mba15-2025/m4-10c10g,battery_web_h,16.47,h,measured,nbc-review-mba15-m4,2026-12-11,
+variant,mba15-2025/m4-10c10g,battery_video_h,18.9,h,measured,nbc-review-mba15-m4,2026-12-11,Big Buck Bunny H.264 1080p
+variant,mba15-2025/m4-10c10g,power_load_w,37.5,W,measured,nbc-review-mba15-m4,2026-12-11,"max under load (Metrahit, stress test)"
+variant,mba15-2025/m4-10c10g,sustained_pct,89,%,measured,nbc-review-mba15-m4,2026-12-11,"review says after 30 min CB Multi 776 points, 11% lower (30-min loop)"
+variant,mbp14-2025/m5-10c10g,battery_web_h,16.7,h,measured,nbc-review-mbp14-m5,2026-12-11,
+variant,mbp14-2025/m5-10c10g,noise_load_db,48,dB(A),measured,nbc-review-mbp14-m5,2026-12-11,max fan noise under load
+variant,mbp14-2025/m5-10c10g,power_load_w,71.5,W,measured,nbc-review-mbp14-m5,2026-12-11,"max under load (Metrahit, stress test)"
+variant,mba13-2026/m5-10c8g,battery_web_h,16.18,h,measured,nbc-review-mba13-m5,2026-12-11,
+variant,mba13-2026/m5-10c8g,power_load_w,30.4,W,measured,nbc-review-mba13-m5,2026-12-11,"max under load (Metrahit, stress test)"
+variant,mba15-2026/m5-10c10g,battery_web_h,17.2,h,measured,nbc-review-mba15-m5,2026-12-11,
+variant,mba15-2026/m5-10c10g,power_load_w,37.4,W,measured,nbc-review-mba15-m5,2026-12-11,"max under load (Metrahit, stress test)"
+variant,mba15-2026/m5-10c10g,sustained_pct,90,%,measured,nbc-review-mba15-m5,2026-12-11,review says after 30-min CB24 Multi result is ~10% lower (approximate; 30-min loop)
+variant,mbp14-2026-03/m5-max-18c40g,battery_web_h,15.17,h,measured,nbc-review-mbp14-m5max,2026-12-11,
+variant,mbp14-2026-03/m5-max-18c40g,battery_video_h,20.15,h,measured,nbc-review-mbp14-m5max,2026-12-11,Big Buck Bunny H.264 1080p
+variant,mbp14-2026-03/m5-max-18c40g,noise_load_db,53.2,dB(A),measured,nbc-review-mbp14-m5max,2026-12-11,max fan noise under load
+variant,mbp14-2026-03/m5-max-18c40g,power_load_w,98.8,W,measured,nbc-review-mbp14-m5max,2026-12-11,"max under load (Metrahit, stress test)"
+variant,mbp14-2026-03/m5-max-18c40g,sustained_pct,76,%,measured,nbc-review-mbp14-m5max,2026-12-11,review says 30-min CB2024 Multi performance dropped 24% (30-min loop)
+variant,mbp16-2026-03/m5-max-18c40g,battery_web_h,18.52,h,measured,nbc-review-mbp16-m5max,2026-12-11,
+variant,mbp16-2026-03/m5-max-18c40g,noise_load_db,53.9,dB(A),measured,nbc-review-mbp16-m5max,2026-12-11,max fan noise under load
+variant,mbp16-2026-03/m5-max-18c40g,power_load_w,150.3,W,measured,nbc-review-mbp16-m5max,2026-12-11,"max under load (Metrahit, stress test)"
+variant,mbp16-2026-03/m5-pro-18c20g,battery_web_h,18.53,h,measured,nbc-review-mbp16-m5pro,2026-12-11,
+variant,mbp16-2026-03/m5-pro-18c20g,noise_load_db,51.7,dB(A),measured,nbc-review-mbp16-m5pro,2026-12-11,max fan noise under load
+variant,mbp16-2026-03/m5-pro-18c20g,power_load_w,145,W,measured,nbc-review-mbp16-m5pro,2026-12-11,"max under load (Metrahit, stress test)"
+variant,mbp14-2026-10/m6-12c12g,battery_web_h,18.42,h,measured,nbc-review-mbp14-m6,2026-12-11,
+variant,mbp14-2026-10/m6-12c12g,noise_load_db,49,dB(A),measured,nbc-review-mbp14-m6,2026-12-11,max fan noise under load
+variant,mbp14-2026-10/m6-12c12g,power_load_w,84.3,W,measured,nbc-review-mbp14-m6,2026-12-11,"max under load (Metrahit, stress test)"
+variant,neo13-2026/a18-pro-6c5g,battery_web_h,12.85,h,measured,nbc-review-neo,2026-12-11,
+variant,neo13-2026/a18-pro-6c5g,battery_video_h,13.63,h,measured,nbc-review-neo,2026-12-11,Big Buck Bunny H.264 1080p
+variant,neo13-2026/a18-pro-6c5g,power_load_w,26.3,W,measured,nbc-review-neo,2026-12-11,"max under load (Metrahit, stress test)"

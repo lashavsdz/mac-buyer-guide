@@ -1,0 +1,136 @@
+source_id,publisher,title,url,accessed
+wiki-apple-m1,Wikipedia,Apple M1,https://en.wikipedia.org/wiki/Apple_M1,2026-12-11
+wiki-apple-m2,Wikipedia,Apple M2,https://en.wikipedia.org/wiki/Apple_M2,2026-12-11
+wiki-apple-m3,Wikipedia,Apple M3,https://en.wikipedia.org/wiki/Apple_M3,2026-12-11
+wiki-apple-m4,Wikipedia,Apple M4,https://en.wikipedia.org/wiki/Apple_M4,2026-12-11
+wiki-apple-m5,Wikipedia,Apple M5,https://en.wikipedia.org/wiki/Apple_M5,2026-12-11
+wiki-apple-m6,Wikipedia,Apple M6,https://en.wikipedia.org/wiki/Apple_M6,2026-12-11
+wiki-apple-a18,Wikipedia,Apple A18,https://en.wikipedia.org/wiki/Apple_A18,2026-12-11
+wiki-macbook-neo,Wikipedia,MacBook Neo,https://en.wikipedia.org/wiki/MacBook_Neo,2026-12-11
+wiki-macbook-pro-apple-silicon,Wikipedia,MacBook Pro (Apple silicon),https://en.wikipedia.org/wiki/MacBook_Pro_(Apple_silicon),2026-12-11
+wiki-macbook-air-apple-silicon,Wikipedia,MacBook Air (Apple silicon),https://en.wikipedia.org/wiki/MacBook_Air_(Apple_silicon),2026-12-11
+apple-identify-mbp,Apple,Identify your MacBook Pro model,https://support.apple.com/108052,2026-12-11
+apple-identify-mba,Apple,Identify your MacBook Air model,https://support.apple.com/102869,2026-12-11
+apple-newsroom-m6-m5-ultra-2026-08,Apple Newsroom,Apple introduces M6 and M5 Ultra for a big leap in performance and AI compute,https://apple.com/newsroom/2026/08/apple-introduces-m6-and-m5-ultra-for-a-big-leap-in-performance-and-ai-compute,2026-12-11
+apple-newsroom-mbp-m5-pro-max-2026-03,Apple Newsroom,Apple introduces MacBook Pro with all-new M5 Pro and M5 Max,https://www.apple.com/newsroom/2026/03/apple-introduces-macbook-pro-with-all-new-m5-pro-and-m5-max/,2026-12-11
+apple-newsroom-mbp-m6-2026-10,Apple Newsroom,Apple introduces the new 14-inch MacBook Pro with M6,https://www.apple.com/newsroom/2026/10/apple-introduces-the-new-14-inch-macbook-pro-with-m6/,2026-12-11
+apple-newsroom-mbp-proled-2026-10,Apple Newsroom,Apple unveils groundbreaking MacBook Pro with PROLED XDR Display,https://apple.com/newsroom/2026/10/apple-unveils-groundbreaking-macbook-pro-with-proled-xdr-display,2026-12-11
+everymac-apple-silicon-mbp,EveryMac.com,All Apple Silicon MacBook Pro models,https://everymac.com/systems/apple/macbook_pro/all-apple-silicon-macbook-pro-models.html,2026-12-11
+everymac-apple-silicon-mba,EveryMac.com,All Apple Silicon MacBook Air models,https://everymac.com/systems/apple/macbook-air/all-apple-silicon-macbook-air-models.html,2026-12-11
+macrumors-m2-mbp13-ssd,MacRumors,Base M2 13-inch MacBook Pro has significantly slower SSD speeds,https://www.macrumors.com/2022/06/26/base-m2-13-inch-macbook-pro-slower-ssd-speeds/,2026-12-11
+tomshardware-m3-air-throttle,Tom's Hardware,M3 MacBook Air hits 114 degrees Celsius in stress test and didn't melt,https://www.tomshardware.com/laptops/macbooks/m3-macbook-air-hits-eye-popping-114-degrees-celsius-in-stress-test-and-didnt-melt,2026-12-11
+apple-spec-mba13-2020,Apple Support,"MacBook Air (M1, 2020) - Tech Specs",https://support.apple.com/en-us/111883,2026-12-11
+apple-spec-mbp13-2020,Apple Support,"MacBook Pro (13-inch, M1, 2020) - Tech Specs",https://support.apple.com/en-us/111893,2026-12-11
+apple-spec-mbp14-2021,Apple Support,"MacBook Pro (14-inch, 2021) - Tech Specs",https://support.apple.com/en-us/111902,2026-12-11
+apple-spec-mbp16-2021,Apple Support,"MacBook Pro (16-inch, 2021) - Tech Specs",https://support.apple.com/en-us/111901,2026-12-11
+apple-spec-mba13-2022,Apple Support,"MacBook Air (M2, 2022) - Tech Specs",https://support.apple.com/en-us/111867,2026-12-11
+apple-spec-mbp13-2022,Apple Support,"MacBook Pro (13-inch, M2, 2022) - Tech Specs",https://support.apple.com/en-us/111869,2026-12-11
+apple-spec-mbp14-2023-01,Apple Support,"MacBook Pro (14-inch, 2023) - Tech Specs",https://support.apple.com/en-us/111340,2026-12-11
+apple-spec-mbp16-2023-01,Apple Support,"MacBook Pro (16-inch, 2023) - Tech Specs",https://support.apple.com/en-us/111838,2026-12-11
+apple-spec-mba15-2023,Apple Support,"MacBook Air (15-inch, M2, 2023) - Tech Specs",https://support.apple.com/en-us/111346,2026-12-11
+apple-spec-mbp14-2023-11,Apple Support,"MacBook Pro (14-inch, Nov 2023, M3) - Tech Specs",https://support.apple.com/en-us/117735,2026-12-11
+apple-spec-mbp14-2023-11-pro-max,Apple Support,"MacBook Pro (14-inch, Nov 2023, M3 Pro or M3 Max) - Tech Specs",https://support.apple.com/en-us/117736,2026-12-11
+apple-spec-mbp16-2023-11,Apple Support,"MacBook Pro (16-inch, Nov 2023) - Tech Specs",https://support.apple.com/en-us/117737,2026-12-11
+apple-spec-mba13-2024,Apple Support,"MacBook Air (13-inch, M3, 2024) - Tech Specs",https://support.apple.com/en-us/118551,2026-12-11
+apple-spec-mba15-2024,Apple Support,"MacBook Air (15-inch, M3, 2024) - Tech Specs",https://support.apple.com/en-us/118552,2026-12-11
+apple-spec-mbp14-2024,Apple Support,"MacBook Pro (14-inch, 2024, M4) - Tech Specs",https://support.apple.com/en-us/121552,2026-12-11
+apple-spec-mbp14-2024-pro-max,Apple Support,"MacBook Pro (14-inch, 2024, M4 Pro or M4 Max) - Tech Specs",https://support.apple.com/en-us/121553,2026-12-11
+apple-spec-mbp16-2024,Apple Support,"MacBook Pro (16-inch, 2024) - Tech Specs",https://support.apple.com/en-us/121554,2026-12-11
+apple-spec-mba13-2025,Apple Support,"MacBook Air (13-inch, M4, 2025) - Tech Specs",https://support.apple.com/en-us/122209,2026-12-11
+apple-spec-mba15-2025,Apple Support,"MacBook Air (15-inch, M4, 2025) - Tech Specs",https://support.apple.com/en-us/122210,2026-12-11
+apple-spec-mbp14-2025,Apple Support,"MacBook Pro (14-inch, M5) - Tech Specs",https://support.apple.com/en-us/125405,2026-12-11
+apple-spec-mba13-2026,Apple Support,"MacBook Air (13-inch, M5) - Tech Specs",https://support.apple.com/en-us/126320,2026-12-11
+apple-spec-mba15-2026,Apple Support,"MacBook Air (15-inch, M5) - Tech Specs",https://support.apple.com/en-us/126321,2026-12-11
+apple-spec-mbp14-2026-03,Apple Support,"MacBook Pro (14-inch, M5 Pro or M5 Max) - Tech Specs",https://support.apple.com/en-us/126318,2026-12-11
+apple-spec-mbp16-2026-03,Apple Support,"MacBook Pro (16-inch, M5 Pro or M5 Max) - Tech Specs",https://support.apple.com/en-us/126319,2026-12-11
+apple-spec-mbp14-2026-10,Apple Support,"MacBook Pro (14-inch, M6) - Tech Specs",https://support.apple.com/en-us/148300,2026-12-11
+apple-spec-mbp14-2026-11,Apple Support,"MacBook Pro (14-inch PROLED XDR, M5 Pro or M5 Max) - Tech Specs",https://support.apple.com/en-us/148301,2026-12-11
+apple-spec-mbp16-2026-11,Apple Support,"MacBook Pro (16-inch PROLED XDR, M5 Pro or M5 Max) - Tech Specs",https://support.apple.com/en-us/148302,2026-12-11
+apple-spec-neo13-2026,Apple Support,MacBook Neo - Tech Specs,https://support.apple.com/en-us/126322,2026-12-11
+gb7-mac-benchmarks,Primate Labs (Geekbench Browser),"Geekbench 7 Mac Benchmark Chart (averages, ≥5 results per Mac)",https://browser.geekbench.com/mac-benchmarks,2026-12-11
+nbc-apple-chips,Notebookcheck,Apple chip benchmark and spec pages (index: M6 page),https://www.notebookcheck.net/Apple-M6-Processor-Benchmarks-and-Specs.1400249.0.html,2026-12-11
+llama-cpp-4167,llama.cpp community,Performance of llama.cpp on Apple Silicon M-series (discussion 4167),https://github.com/ggml-org/llama.cpp/discussions/4167,2026-12-11
+nbc-m1-max-cpu,Notebookcheck,Apple M1 Max Processor - Benchmarks and Specs,https://www.notebookcheck.net/Apple-M1-Max-Processor-Benchmarks-and-Specs.579971.0.html,2026-12-11
+nbc-m1-max-gpu,Notebookcheck,Apple M1 Max 32-Core GPU - Benchmarks and Specs,https://www.notebookcheck.net/Apple-M1-Max-32-Core-GPU-Benchmarks-and-Specs.579797.0.html,2026-12-11
+nbc-m2-pro-cpu,Notebookcheck,Apple M2 Pro Processor - Benchmarks and Specs,https://www.notebookcheck.net/Apple-M2-Pro-Processor-Benchmarks-and-Specs.682450.0.html,2026-12-11
+nbc-m2-max-cpu,Notebookcheck,Apple M2 Max Processor - Benchmarks and Specs,https://www.notebookcheck.net/Apple-M2-Max-Processor-Benchmarks-and-Specs.682771.0.html,2026-12-11
+nbc-m2-max-gpu,Notebookcheck,Apple M2 Max 38-Core GPU - Benchmarks and Specs,https://www.notebookcheck.net/Apple-M2-Max-38-Core-GPU-Benchmarks-and-Specs.682902.0.html,2026-12-11
+nbc-m3-cpu,Notebookcheck,Apple M3 Processor - Benchmarks and Specs,https://www.notebookcheck.net/Apple-M3-Processor-Benchmarks-and-Specs.764609.0.html,2026-12-11
+nbc-m3-gpu,Notebookcheck,Apple M3 10-Core GPU - Benchmarks and Specs,https://www.notebookcheck.net/Apple-M3-10-Core-GPU-Benchmarks-and-Specs.765636.0.html,2026-12-11
+nbc-m3-max-cpu,Notebookcheck,Apple M3 Max 16-Core Processor - Benchmarks and Specs,https://www.notebookcheck.net/Apple-M3-Max-16-Core-Processor-Benchmarks-and-Specs.781712.0.html,2026-12-11
+nbc-m3-max-40-gpu,Notebookcheck,Apple M3 Max 40-Core GPU - Benchmarks and Specs,https://www.notebookcheck.net/Apple-M3-Max-40-Core-GPU-Benchmarks-and-Specs.782452.0.html,2026-12-11
+nbc-m3-max-30-gpu,Notebookcheck,Apple M3 Max 30-Core GPU - Benchmarks and Specs,https://www.notebookcheck.net/Apple-M3-Max-30-Core-GPU-Benchmarks-and-Specs.782455.0.html,2026-12-11
+nbc-m4-cpu,Notebookcheck,Apple M4 (10 cores) Processor - Benchmarks and Specs,https://www.notebookcheck.net/Apple-M4-10-cores-Processor-Benchmarks-and-Specs.835975.0.html,2026-12-11
+nbc-m4-pro-cpu,Notebookcheck,Apple M4 Pro (14 cores) Processor - Benchmarks and Specs,https://www.notebookcheck.net/Apple-M4-Pro-14-cores-Processor-Benchmarks-and-Specs.915303.0.html,2026-12-11
+nbc-m4-max-cpu,Notebookcheck,Apple M4 Max (16 cores) Processor - Benchmarks and Specs,https://www.notebookcheck.net/Apple-M4-Max-16-cores-Processor-Benchmarks-and-Specs.920458.0.html,2026-12-11
+nbc-m4-max-gpu,Notebookcheck,Apple M4 Max 40-core GPU - Benchmarks and Specs,https://www.notebookcheck.net/Apple-M4-Max-40-core-GPU-Benchmarks-and-Specs.920457.0.html,2026-12-11
+nbc-m5-cpu,Notebookcheck,Apple M5 (10 Cores) Processor - Benchmarks and Specs,https://www.notebookcheck.net/Apple-M5-10-Cores-Processor-Benchmarks-and-Specs.1139129.0.html,2026-12-11
+nbc-m5-gpu,Notebookcheck,Apple M5 GPU (10-core) - Benchmarks and Specs,https://www.notebookcheck.net/Apple-M5-GPU-Benchmarks-and-Specs.1139076.0.html,2026-12-11
+nbc-m5-pro-cpu,Notebookcheck,Apple M5 Pro 18-Core Processor - Benchmarks and Specs,https://www.notebookcheck.net/Apple-M5-Pro-18-Core-Processor-Benchmarks-and-Specs.1242671.0.html,2026-12-11
+nbc-m5-pro-gpu,Notebookcheck,Apple M5 Pro 20-Core GPU - Benchmarks and Specs,https://www.notebookcheck.net/Apple-M5-Pro-20-Core-GPU-Benchmarks-and-Specs.1244913.0.html,2026-12-11
+nbc-m5-max-cpu,Notebookcheck,Apple M5 Max Processor - Benchmarks and Specs,https://www.notebookcheck.net/Apple-M5-Max-Processor-Benchmarks-and-Specs.1244918.0.html,2026-12-11
+nbc-m5-max-gpu,Notebookcheck,Apple M5 Max 40-Core GPU - Benchmarks and Specs,https://www.notebookcheck.net/Apple-M5-Max-40-Core-GPU-Benchmarks-and-Specs.1245824.0.html,2026-12-11
+nbc-m5-ultra-cpu,Notebookcheck,Apple M5 Ultra Processor - Benchmarks and Specs,https://www.notebookcheck.net/Apple-M5-Ultra-Processor-Benchmarks-and-Specs.1445843.0.html,2026-12-11
+nbc-m6-cpu,Notebookcheck,Apple M6 Processor - Benchmarks and Specs,https://www.notebookcheck.net/Apple-M6-Processor-Benchmarks-and-Specs.1400249.0.html,2026-12-11
+nbc-m6-gpu,Notebookcheck,Apple M6 12-Core GPU - Benchmarks and Specs (German edition),https://www.notebookcheck.com/Apple-M6-12-Core-GPU-Grafikkarte-Benchmarks-und-Spezifikationen.1401994.0.html,2026-12-11
+nbc-a18-pro-cpu,Notebookcheck,Apple A18 Pro Processor - Benchmarks and Specs,https://www.notebookcheck.net/Apple-A18-Pro-Processor-Benchmarks-and-Specs.891556.0.html,2026-12-11
+apple-refurb-mac-air,Apple,Apple Certified Refurbished Mac - MacBook Air (US),https://www.apple.com/shop/refurbished/mac/macbook-air,2026-12-11
+apple-refurb-mac-pro,Apple,Apple Certified Refurbished Mac - MacBook Pro (US),https://www.apple.com/shop/refurbished/mac/macbook-pro,2026-12-11
+nbc-review-mba13-m1-7c,Notebookcheck,Apple MacBook Air 2020 M1 Entry Review,https://www.notebookcheck.net/Apple-MacBook-Air-2020-M1-Entry-Review-Apple-M1-CPU-humbles-Intel-and-AMD.508057.0.html,2026-12-11
+nbc-review-mba13-m1-8c,Notebookcheck,Apple MacBook Air 2020 Review (M1 8-core GPU),https://www.notebookcheck.net/Apple-MacBook-Air-2020-Review-Should-you-get-the-more-powerful-version-of-the-M1-processor.511529.0.html,2026-12-11
+nbc-review-mbp13-m1,Notebookcheck,Apple MacBook Pro 13 2020 Laptop Review (M1),https://www.notebookcheck.net/Apple-MacBook-Pro-13-2020-Laptop-Review-The-entry-level-Pro-also-gets-the-M1-performance-boost.510883.0.html,2026-12-11
+nbc-review-mbp14-m1pro,Notebookcheck,Apple MacBook Pro 14 2021 M1 Pro Laptop Review,https://www.notebookcheck.net/Apple-MacBook-Pro-14-2021-M1-Pro-Laptop-in-Review-How-much-Pro-do-you-get-with-the-base-model.576665.0.html,2026-12-11
+nbc-review-mbp14-m1max,Notebookcheck,Apple MacBook Pro 14 2021 Laptop Review (M1 Max),https://www.notebookcheck.net/Apple-MacBook-Pro-14-2021-Laptop-Review-The-performance-of-the-M1-Max-is-limited.612296.0.html,2026-12-11
+nbc-review-mbp16-m1max,Notebookcheck,Apple MacBook Pro 16 2021 M1 Max Laptop Review,https://www.notebookcheck.net/Apple-MacBook-Pro-16-2021-M1-Max-Laptop-Review-Full-Performance-without-Throttling.581437.0.html,2026-12-11
+nbc-review-mba13-m2-8g,Notebookcheck,Apple MacBook Air M2 Entry Review,https://www.notebookcheck.net/Apple-MacBook-Air-M2-Entry-Review-A-very-good-but-too-expensive-daily-MacBook.636637.0.html,2026-12-11
+nbc-review-mba13-m2-10g,Notebookcheck,Apple MacBook Air M2 review (10-core GPU),https://www.notebookcheck.net/Apple-MacBook-Air-M2-review-The-faster-10-core-GPU-isn-t-worth-it.640427.0.html,2026-12-11
+nbc-review-mbp13-m2,Notebookcheck,Apple MacBook Pro 13 2022 M2 Laptop Review,https://www.notebookcheck.net/Apple-MacBook-Pro-13-2022-M2-Laptop-Review-Debut-for-the-new-Apple-M2.631003.0.html,2026-12-11
+nbc-review-mbp14-m2pro-10c,Notebookcheck,Apple MacBook Pro 14 2023 Entry Review (M2 Pro 10-core),https://www.notebookcheck.net/Apple-MacBook-Pro-14-2023-Entry-Review-Base-model-with-cut-down-M2-Pro-SSD-downgrade-and-slightly-higher-power-draws.700015.0.html,2026-12-11
+nbc-review-mbp14-m2pro-12c,Notebookcheck,Apple MacBook Pro 14 2023 review (M2 Pro 12-core),https://www.notebookcheck.net/Apple-MacBook-Pro-14-2023-review-The-M2-Pro-is-slowed-down-in-the-small-MacBook-Pro.687345.0.html,2026-12-11
+nbc-review-mbp16-m2max,Notebookcheck,Apple MacBook Pro 16 2023 Review (M2 Max),https://www.notebookcheck.net/Apple-MacBook-Pro-16-2023-Review-M2-Max-challenges-GeForce-RTX-3080-Ti.694175.0.html,2026-12-11
+nbc-review-mba15-m2,Notebookcheck,Apple MacBook Air 15 2023 M2 review,https://www.notebookcheck.net/Apple-MacBook-Air-15-2023-M2-review-The-everyday-MacBook-now-in-15-inches.726811.0.html,2026-12-11
+nbc-review-mbp14-m3,Notebookcheck,Apple MacBook Pro 14 2023 M3 Review,https://www.notebookcheck.net/Apple-MacBook-Pro-14-2023-M3-Review-The-base-model-now-comes-without-a-Pro-SoC.765661.0.html,2026-12-11
+nbc-review-mbp14-m3pro,Notebookcheck,Apple MacBook Pro 14 2023 M3 Pro review,https://www.notebookcheck.net/Apple-MacBook-Pro-14-2023-M3-Pro-review-Improved-runtimes-and-better-performance.779538.0.html,2026-12-11
+nbc-review-mbp14-m3max,Notebookcheck,Apple MacBook Pro 14 2023 M3 Max Review,https://www.notebookcheck.net/Apple-MacBook-Pro-14-2023-M3-Max-Review-The-fastest-CPU-in-a-14-inch-laptop.770867.0.html,2026-12-11
+nbc-review-mbp16-m3pro,Notebookcheck,Apple MacBook Pro 16 2023 M3 Pro review,https://www.notebookcheck.net/Apple-MacBook-Pro-16-2023-M3-Pro-review-Efficiency-before-performance.772025.0.html,2026-12-11
+nbc-review-mbp16-m3max,Notebookcheck,Apple MacBook Pro 16 2023 M3 Max Review,https://www.notebookcheck.net/Apple-MacBook-Pro-16-2023-M3-Max-Review-M3-Max-challenges-HX-CPUs-from-AMD-Intel.766414.0.html,2026-12-11
+nbc-review-mba13-m3,Notebookcheck,Apple MacBook Air 13 M3 review,https://www.notebookcheck.net/Apple-MacBook-Air-13-M3-review-A-lot-faster-and-with-Wi-Fi-6E.811129.0.html,2026-12-11
+nbc-review-mba15-m3,Notebookcheck,Apple MacBook Air 15 M3 review,https://www.notebookcheck.net/Apple-MacBook-Air-15-M3-review-Apple-s-large-everyday-MacBook-gets-a-power-up.811701.0.html,2026-12-11
+nbc-review-mbp14-m4,Notebookcheck,Apple MacBook Pro 14 M4 review,https://www.notebookcheck.net/Apple-MacBook-Pro-14-M4-review-The-M4-base-model-with-important-improvements.923443.0.html,2026-12-11
+nbc-review-mbp14-m4pro-14c,Notebookcheck,Apple MacBook Pro 14 2024 review (M4 Pro 14-core),https://www.notebookcheck.net/Apple-MacBook-Pro-14-2024-review-The-M4-Pro-and-matte-display-are-massive-upgrades.914597.0.html,2026-12-11
+nbc-review-mbp14-m4pro-12c,Notebookcheck,"Apple MacBook Pro 14 2024 (M4 Pro, base SKU) laptop review",https://www.notebookcheck.net/Apple-MacBook-Pro-14-2024-M4-Pro-base-SKU-laptop-review-Who-needs-the-M4-Pro.932642.0.html,2026-12-11
+nbc-review-mbp16-m4pro,Notebookcheck,Apple MacBook Pro 16 2024 review (M4 Pro),https://www.notebookcheck.net/Apple-MacBook-Pro-16-2024-review-Enormous-battery-life-and-better-performance-of-the-M4-Pro.917793.0.html,2026-12-11
+nbc-review-mbp16-m4max,Notebookcheck,Apple MacBook Pro 16 M4 Max review,https://www.notebookcheck.net/Apple-MacBook-Pro-16-M4-Max-review-The-M4-Max-is-one-of-the-fastest-mobile-processors.929593.0.html,2026-12-11
+nbc-review-mba13-m4,Notebookcheck,Apple MacBook Air 13 M4 (base model) review,https://www.notebookcheck.net/The-passively-cooled-M4-SoC-makes-the-competition-look-old-Apple-MacBook-Air-13-M4-entry-review.1002534.0.html,2026-12-11
+nbc-review-mba15-m4,Notebookcheck,Apple MacBook Air 15 M4 review,https://www.notebookcheck.net/Apple-MacBook-Air-15-M4-review-The-fanless-M4-SoC-is-years-ahead-of-the-competition.976933.0.html,2026-12-11
+nbc-review-mbp14-m5,Notebookcheck,Apple MacBook Pro M5 (2025) review,https://www.notebookcheck.net/Apple-MacBook-Pro-M5-2025-review-The-fastest-single-core-performance-in-the-world.1144391.0.html,2026-12-11
+nbc-review-mba13-m5,Notebookcheck,Apple MacBook Air 13 M5 Entry Review,https://www.notebookcheck.net/Insane-performance-and-efficiency-without-fans-Apple-MacBook-Air-13-M5-Entry-Review.1242707.0.html,2026-12-11
+nbc-review-mba15-m5,Notebookcheck,Apple MacBook Air 15 M5 Review,https://www.notebookcheck.net/Apple-MacBook-Air-15-M5-Review-Very-powerful-fanless-and-without-competition.1244905.0.html,2026-12-11
+nbc-review-mbp14-m5max,Notebookcheck,Apple MacBook Pro 14 2026 M5 Max Review,https://www.notebookcheck.net/M5-Max-with-inconsistent-performance-and-throttling-issues-Apple-MacBook-Pro-14-Review.1246064.0.html,2026-12-11
+nbc-review-mbp16-m5max,Notebookcheck,Apple MacBook Pro 16 2026 M5 Max Review,https://www.notebookcheck.net/Apple-s-fastest-laptop-starts-to-show-its-age-Apple-MacBook-Pro-16-2026-M5-Max-Review.1250821.0.html,2026-12-11
+nbc-review-mbp16-m5pro,Notebookcheck,Apple MacBook Pro 16 2026 Review (M5 Pro),https://www.notebookcheck.net/Apple-MacBook-Pro-16-2026-Review-M5-Pro-makes-one-of-the-best-multimedia-laptops-even-better.1245523.0.html,2026-12-11
+nbc-review-mbp14-m6,Notebookcheck,Apple MacBook Pro 14 M6 Review,https://www.notebookcheck.net/Apple-MacBook-Pro-14-M6-Review-No-OLED-but-the-best-single-core-performance.1458776.0.html,2026-12-11
+nbc-review-neo,Notebookcheck,Apple MacBook Neo Review,https://www.notebookcheck.net/Apple-MacBook-Neo-Review-Surprisingly-good-and-capable-laptop-for-599-with-one-big-flaw.1247679.0.html,2026-12-11
+swappa-macbook-air-2020-13,Swappa,"MacBook Air 2020 - 13"" Prices (price guide)",https://swappa.com/prices/macbook-air-2020-13,2026-12-11
+swappa-macbook-pro-2020-13,Swappa,"MacBook Pro 2020 - 13"" Prices (price guide)",https://swappa.com/prices/macbook-pro-2020-13,2026-12-11
+swappa-macbook-pro-2021-14,Swappa,"MacBook Pro 2021 - 14"" Prices (price guide)",https://swappa.com/prices/macbook-pro-2021-14,2026-12-11
+swappa-macbook-pro-2021-16,Swappa,"MacBook Pro 2021 - 16"" Prices (price guide)",https://swappa.com/prices/macbook-pro-2021-16,2026-12-11
+swappa-macbook-air-2022-13,Swappa,"MacBook Air 2022 (M2) - 13"" Prices (price guide)",https://swappa.com/prices/macbook-air-2022-13,2026-12-11
+swappa-macbook-pro-2022-13,Swappa,"MacBook Pro 2022 - 13"" Prices (price guide)",https://swappa.com/prices/macbook-pro-2022-13,2026-12-11
+swappa-macbook-pro-2023-14,Swappa,"MacBook Pro 2023 - 14"" Prices (price guide)",https://swappa.com/prices/macbook-pro-2023-14,2026-12-11
+swappa-macbook-pro-2023-16,Swappa,"MacBook Pro 2023 - 16"" Prices (price guide)",https://swappa.com/prices/macbook-pro-2023-16,2026-12-11
+swappa-apple-macbook-air-2023-15,Swappa,"MacBook Air 2023 (M2) - 15"" Prices (price guide)",https://swappa.com/prices/apple-macbook-air-2023-15,2026-12-11
+swappa-macbook-pro-late-2023-m3-14,Swappa,"MacBook Pro Late 2023 (M3) - 14"" Prices (price guide)",https://swappa.com/prices/macbook-pro-late-2023-m3-14,2026-12-11
+swappa-macbook-pro-late-2023-m3-16,Swappa,"MacBook Pro Late 2023 (M3) - 16"" Prices (price guide)",https://swappa.com/prices/macbook-pro-late-2023-m3-16,2026-12-11
+swappa-macbook-air-2024-m3-13,Swappa,"MacBook Air 2024 (M3) - 13"" Prices (price guide)",https://swappa.com/prices/macbook-air-2024-m3-13,2026-12-11
+swappa-macbook-air-2024-m3-15,Swappa,"MacBook Air 2024 (M3) - 15"" Prices (price guide)",https://swappa.com/prices/macbook-air-2024-m3-15,2026-12-11
+swappa-macbook-pro-2024-14,Swappa,"MacBook Pro 2024 - 14"" Prices (price guide)",https://swappa.com/prices/macbook-pro-2024-14,2026-12-11
+swappa-macbook-pro-2024-16,Swappa,"MacBook Pro 2024 - 16"" Prices (price guide)",https://swappa.com/prices/macbook-pro-2024-16,2026-12-11
+swappa-macbook-air-2025-m4-13,Swappa,"MacBook Air 2025 (M4) - 13"" Prices (price guide)",https://swappa.com/prices/macbook-air-2025-m4-13,2026-12-11
+swappa-macbook-air-2025-m4-15,Swappa,"MacBook Air 2025 (M4) - 15"" Prices (price guide)",https://swappa.com/prices/macbook-air-2025-m4-15,2026-12-11
+swappa-macbook-pro-2025-14,Swappa,"MacBook Pro 2025 - 14"" Prices (price guide)",https://swappa.com/prices/macbook-pro-2025-14,2026-12-11
+swappa-macbook-pro-2026-14-m5,Swappa,"MacBook Pro 2026 - 14"" (M5) Prices (price guide)",https://swappa.com/prices/macbook-pro-2026-14-m5,2026-12-11
+swappa-macbook-pro-2026-16-m5,Swappa,"MacBook Pro 2026 - 16"" (M5) Prices (price guide)",https://swappa.com/prices/macbook-pro-2026-16-m5,2026-12-11
+swappa-macbook-air-2026-m5-13,Swappa,"MacBook Air 2026 (M5) - 13"" Prices (price guide)",https://swappa.com/prices/macbook-air-2026-m5-13,2026-12-11
+swappa-macbook-air-2026-m5-15,Swappa,"MacBook Air 2026 (M5) - 15"" Prices (price guide)",https://swappa.com/prices/macbook-air-2026-m5-15,2026-12-11
+swappa-macbook-neo-2026,Swappa,MacBook Neo 2026 Prices (price guide),https://swappa.com/prices/macbook-neo-2026,2026-12-11
