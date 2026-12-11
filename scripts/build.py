@@ -5,6 +5,7 @@ Usage: python scripts/build.py [data_dir] [out_json]
 from __future__ import annotations
 
 import csv
+import hashlib
 import json
 import re
 import statistics
@@ -381,6 +382,23 @@ def check_unique(name: str, rows, key, errors):
         seen.add(k)
 
 
+def stamp_assets(site: Path) -> None:
+    """Point index.html at styles.css and app.js with ?v=<content hash>, so browsers drop stale copies after a deploy."""
+    index = site / "index.html"
+    if not index.exists():
+        return
+    html = index.read_text(encoding="utf-8")
+    new = html
+    for name in ("styles.css", "app.js"):
+        asset = site / name
+        if asset.exists():
+            v = hashlib.sha256(asset.read_bytes()).hexdigest()[:10]
+            new = re.sub(rf'(["\']){re.escape(name)}(\?v=[^"\']*)?\1', rf"\g<1>{name}?v={v}\g<1>", new)
+    if new != html:
+        index.write_text(new, encoding="utf-8")
+        print("stamped asset versions in index.html")
+
+
 def main(data_dir: Path = DATA, out: Path = OUT) -> int:
     errors: list[str] = []
     warnings: list[str] = []
@@ -489,6 +507,7 @@ def main(data_dir: Path = DATA, out: Path = OUT) -> int:
         "scores": consensus,
     }
     out.write_text(json.dumps(payload, ensure_ascii=False, separators=(",", ":")), encoding="utf-8")
+    stamp_assets(out.parent)
     counts = ", ".join(f"{k}={len(v)}" for k, v in d.items())
     print(f"OK  {counts}  → {out} ({out.stat().st_size // 1024} KiB)")
     return 0

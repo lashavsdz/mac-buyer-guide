@@ -16,7 +16,7 @@ It goes beyond CPU benchmarks:
 
 Views:
 - **Find my Mac**: budget, use case and must-haves give a ranked list, with weights you can adjust and a plain-language "why" and "watch out" for each pick.
-- **Chips**: one row per generation with chip tiles and a dot per tier, or a ranked chart, for any metric. Headline numbers (fastest chip, newest vs previous and vs M1) sit above it. You can normalise to M1 = 100, use a log scale, and show desktop Ultras for context.
+- **Chips**: one row per generation with chip tiles and a dot per tier, or a ranked chart, for any metric. Headline numbers (fastest chip, newest vs previous and vs M1) sit above it. You can use a log scale and show desktop Ultras for context.
 - **All models**: sortable, filterable table of every model × chip configuration.
 - **Compare**: 2–4 configurations side by side. The best value in each row is highlighted.
 - **Upgrade from…**: how much faster each newer MacBook is than the one you own. Macs with the same chip and result share one row that lists every body with its cheapest price; sort by gain, gain per $1,000 or price. An overview strip above the rows shows every result at once and jumps to its row.
@@ -29,7 +29,7 @@ Every number links to a public source and the date it was read. URL hashes make 
 
 ```
 data/*.csv          source of truth (schema: docs/schema.md)
-scripts/build.py    validates the CSVs → site/data.json (fails on bad ids, missing sources, wrong units)
+scripts/build.py    validates the CSVs → site/data.json (fails on bad ids, missing sources, wrong units) and stamps ?v=<hash> on styles.css/app.js in index.html
 site/               static site: index.html, app.js, styles.css (vanilla JS + ECharts from CDN, Geist fonts from Google Fonts), img/ (Apple product renders, © Apple Inc., credited on the Sources page)
 tests/              validator tests with a small fixture dataset
 docs/               schema, research notes
@@ -40,7 +40,7 @@ docs/               schema, research notes
 ```bash
 python3 -m venv .venv && .venv/bin/pip install -r requirements-dev.txt
 .venv/bin/python -m pytest -q
-.venv/bin/python scripts/build.py          # writes site/data.json
+.venv/bin/python scripts/build.py          # writes site/data.json, re-stamps asset versions
 .venv/bin/python -m http.server 8000 -d site
 ```
 

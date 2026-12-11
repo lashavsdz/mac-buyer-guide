@@ -62,3 +62,14 @@ def test_disagreeing_sources_warn(data, tmp_path, capsys):
     append(data, "benchmarks", "chip,m1-8c8g,gb6_single,3000,points,measured,fx-src,2026-12-11,")
     assert run(data, tmp_path) == 0
     assert "disagree" in capsys.readouterr().out
+
+
+def test_stamp_assets_versions_and_is_idempotent(tmp_path):
+    (tmp_path / "styles.css").write_text("a{}")
+    (tmp_path / "app.js").write_text("x=1")
+    (tmp_path / "index.html").write_text('<link href="styles.css"><script src="app.js?v=old"></script>')
+    build.stamp_assets(tmp_path)
+    first = (tmp_path / "index.html").read_text()
+    assert "styles.css?v=" in first and "app.js?v=old" not in first
+    build.stamp_assets(tmp_path)
+    assert (tmp_path / "index.html").read_text() == first

@@ -267,17 +267,15 @@ function topBinScore(chipId, metric) {
 function renderChips() {
   const metric = state.cm && CHIP_METRICS[state.cm] ? state.cm : "gb7_multi";
   const mode = state.cmode || "gen";
-  const norm = state.cnorm === "1", zero = state.czero !== "0", log = state.clog === "1", ultra = state.cultra !== "0";
-  $("#c-metric").value = metric; $("#c-norm").checked = norm; $("#c-zero").checked = zero; $("#c-log").checked = log; $("#c-ultra").checked = ultra;
+  const zero = state.czero !== "0", log = state.clog === "1", ultra = state.cultra !== "0";
+  $("#c-metric").value = metric; $("#c-zero").checked = zero; $("#c-log").checked = log; $("#c-ultra").checked = ultra;
   document.querySelectorAll("#view-chips [data-mode]").forEach(b => b.setAttribute("aria-pressed", b.dataset.mode === mode));
   // Only the dot chart can start above 0: bars must start at 0 to keep their lengths honest, and a log axis has no 0.
   const zeroLocked = mode !== "gen" || log;
   $("#c-zero").disabled = zeroLocked;
   $("#c-zero").closest("label").title = zeroLocked ? (log ? "A log scale has no zero" : "Bars always start at 0 so their lengths stay comparable") : "";
 
-  const ref = topBinScore("m1", metric)?.s.value;
-  const scale = x => norm && ref ? (x / ref) * 100 : x;
-  const unit = norm ? "" : (CHIP_METRICS[metric].unit ?? "");
+  const unit = CHIP_METRICS[metric].unit ?? "";
   const o = baseOpts();
   const tiers = ["base", "pro", "max", ...(ultra ? ["ultra"] : [])];
 
@@ -286,7 +284,7 @@ function renderChips() {
     if (c.tier === "ultra" && !ultra) continue;
     for (const b of D.chip_bins.filter(x => x.chip_id === c.chip_id)) {
       const s = chipScore(b.chip_key, metric);
-      if (s) rows.push({ chip: c, bin: b, s, value: scale(s.value) });
+      if (s) rows.push({ chip: c, bin: b, s, value: s.value });
     }
   }
 
@@ -309,7 +307,7 @@ function renderChips() {
         const chip = D.chips.find(x => x.family === f && x.tier === t);
         const ts = chip && topBinScore(chip.chip_id, metric);
         if (!ts) continue;
-        const v = scale(ts.s.value), color = css(TIER[t].color), est = ts.s.kind === "estimate";
+        const v = ts.s.value, color = css(TIER[t].color), est = ts.s.kind === "estimate";
         vals.push(v);
         (pts[t] ??= []).push({
           value: [v, cats[gi]], chip, bin: ts.b, s: ts.s,
@@ -334,12 +332,12 @@ function renderChips() {
       firstDots.markLine = {
         symbol: "none", silent: true,
         lineStyle: { color: css("--ink-2"), type: [6, 4], width: 1.5 },
-        label: { formatter: `Neo ${nf.format(scale(neo.s.value))}`, position: "end", color: css("--ink-2"), fontFamily: css("--font-mono"), fontSize: 11 },
-        data: [{ xAxis: scale(neo.s.value) }],
+        label: { formatter: `Neo ${nf.format(neo.s.value)}`, position: "end", color: css("--ink-2"), fontFamily: css("--font-mono"), fontSize: 11 },
+        data: [{ xAxis: neo.s.value }],
       };
     }
     // The transparent stack base starts at 0, so ECharts would always include 0; set the minimum explicitly instead.
-    const allVals = Object.values(pts).flat().map(p => p.value[0]).concat(neo ? [scale(neo.s.value)] : []);
+    const allVals = Object.values(pts).flat().map(p => p.value[0]).concat(neo ? [neo.s.value] : []);
     let xMin;
     if (!zero && !log && allVals.length) {
       const lowest = Math.min(...allVals) * 0.9, step = 10 ** Math.floor(Math.log10(lowest)) / 2;
@@ -400,22 +398,22 @@ function renderChips() {
   if (!rows.length) { $("#c-tiles").hidden = true; $("#c-best").hidden = true; }
 
   const [title, bench] = CHIP_METRICS[metric].label.split(" · ");
-  $("#c-eyebrow").textContent = `Apple silicon · ${bench ?? "Chip specification"}${norm ? " · M1 = 100" : ""}`;
+  $("#c-eyebrow").textContent = `Apple silicon · ${bench ?? "Chip specification"}`;
   $("#c-title").textContent = title;
-  $("#c-stats").innerHTML = chipStats(metric, tiers, scale).map(x => `<div><dt>${esc(x.k)}</dt><dd>${x.v}${x.sub ? ` <span>${esc(x.sub)}</span>` : ""}</dd></div>`).join("");
+  $("#c-stats").innerHTML = chipStats(metric, tiers).map(x => `<div><dt>${esc(x.k)}</dt><dd>${x.v}${x.sub ? ` <span>${esc(x.sub)}</span>` : ""}</dd></div>`).join("");
 
-  $("#c-note").textContent = `${CHIP_METRICS[metric].label}. ${mode === "gen" ? "Each point is the fastest core configuration of that chip; hover for the gain over the previous generation." : "Every core configuration, sorted."}${norm ? " Scaled so that M1 = 100." : ""}`;
+  $("#c-note").textContent = `${CHIP_METRICS[metric].label}. ${mode === "gen" ? "Each point is the fastest core configuration of that chip; hover for the gain over the previous generation." : "Every core configuration, sorted."}`;
   $("#c-table").innerHTML = `<table><thead><tr><th>Chip</th><th class="num">CPU cores</th><th class="num">GPU cores</th><th class="num">${esc(CHIP_METRICS[metric].short)}</th><th>Kind</th><th>Sources</th></tr></thead><tbody>`
     + rows.sort((a, b) => b.value - a.value).map(r => `<tr><td><span class="tier-dot" style="background:var(${TIER[r.chip.tier].color})"></span>${esc(r.chip.name)}</td><td class="num">${r.bin.cpu_cores}</td><td class="num">${r.bin.gpu_cores}</td><td class="num">${nf.format(r.value)}</td><td>${r.s.kind}</td><td class="small">${r.s.sources.map(srcLink).join(", ")}</td></tr>`).join("")
     + "</tbody></table>";
 }
 // Headline numbers for the chart header: fastest chip, newest base chip vs the one before it and vs the first.
-function chipStats(metric, tiers, scale) {
+function chipStats(metric, tiers) {
   const all = D.chips.filter(c => tiers.includes(c.tier)).map(c => ({ c, t: topBinScore(c.chip_id, metric) })).filter(x => x.t);
   if (!all.length) return [];
   const fastest = all.reduce((a, b) => b.t.s.value > a.t.s.value ? b : a);
   const base = FAMILIES.map(f => all.find(x => x.c.family === f && x.c.tier === "base")).filter(Boolean);
-  const out = [{ k: "Fastest", v: nf.format(scale(fastest.t.s.value)), sub: fastest.c.name }];
+  const out = [{ k: "Fastest", v: nf.format(fastest.t.s.value), sub: fastest.c.name }];
   if (base.length >= 2) { const [p, l] = base.slice(-2); out.push({ k: `${l.c.name} vs ${p.c.name}`, v: gainTxt(l.t.s.value / p.t.s.value) }); }
   if (base.length >= 3) { const f = base[0], l = base.at(-1); out.push({ k: `${l.c.name} vs ${f.c.name}`, v: gainTxt(l.t.s.value / f.t.s.value) }); }
   return out;
@@ -968,7 +966,6 @@ function wire() {
   $("#c-metric").innerHTML = chipMetricsAvailable().map(k => `<option value="${k}">${CHIP_METRICS[k].label}</option>`).join("");
   $("#c-metric").addEventListener("change", e => setState({ cm: e.target.value }));
   bind("#view-chips [data-mode]", "click", e => setState({ cmode: e.currentTarget.dataset.mode }));
-  $("#c-norm").addEventListener("change", e => setState({ cnorm: e.target.checked ? "1" : "0" }));
   $("#c-zero").addEventListener("change", e => setState({ czero: e.target.checked ? "1" : "0" }));
   $("#c-log").addEventListener("change", e => setState({ clog: e.target.checked ? "1" : "0" }));
   $("#c-ultra").addEventListener("change", e => setState({ cultra: e.target.checked ? "1" : "0" }));
