@@ -79,3 +79,10 @@ def test_unused_source_warns(data, tmp_path, capsys):
     append(data, "sources", "fx-unused,Nobody,Unused page,https://example.com/unused,2026-12-11")
     assert run(data, tmp_path) == 0
     assert "source fx-unused is not used" in capsys.readouterr().out
+
+
+def test_stale_prices_warn(data, tmp_path, capsys):
+    append(data, "prices", "mba13-2020,m1-8c7g,8,256,refurb,500,500,2020-01-01,fx-src,")
+    assert run(data, tmp_path) == 0
+    out = capsys.readouterr().out
+    assert "1 refurb prices are older than" in out and "oldest 2020-01-01" in out

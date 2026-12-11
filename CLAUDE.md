@@ -20,7 +20,7 @@ Static MacBook buyer's guide. The source of truth is `data/*.csv`. `scripts/buil
 
 ## Commands
 - Tests: `.venv/bin/python -m pytest -q`
-- Build: `.venv/bin/python scripts/build.py`. It must print `OK`. Review its WARN lines. It also stamps `?v=<content hash>` on `styles.css` and `app.js` in `site/index.html`; run it after any CSS or JS change and commit `index.html` with it (CI re-stamps on deploy anyway).
+- Build: `.venv/bin/python scripts/build.py`. It must print `OK`. Review its WARN lines. A warning that prices are more than 45 days old means it is time for the monthly refresh (README, 'Refreshing prices'). It also stamps `?v=<content hash>` on `styles.css` and `app.js` in `site/index.html`; run it after any CSS or JS change and commit `index.html` with it (CI re-stamps on deploy anyway).
 - Serve: `.venv/bin/python -m http.server 8000 -d site`
 
 ## Data collection notes

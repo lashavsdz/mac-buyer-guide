@@ -20,6 +20,7 @@ from pydantic import AfterValidator, BaseModel, ValidationError, field_validator
 ROOT = Path(__file__).resolve().parent.parent
 DATA = ROOT / "data"
 OUT = ROOT / "site" / "data.json"
+PRICE_MAX_AGE_DAYS = 45
 
 DATE_RE = re.compile(r"^\d{4}-\d{2}(-\d{2})?$")
 CHIP_ID_RE = re.compile(r"^(m[1-9]|a18)(-(pro|max|ultra))?$")
@@ -499,6 +500,13 @@ def main(data_dir: Path = DATA, out: Path = OUT) -> int:
     for s in sorted(sources - used):
         if f'"{s}"' not in app_text:
             warnings.append(f"source {s} is not used by any row or the site")
+
+    stale = defaultdict(list)
+    for p in d["prices"]:
+        if (date.today() - date.fromisoformat(p.observed)).days > PRICE_MAX_AGE_DAYS:
+            stale[p.market].append(p.observed)
+    for market, dates in sorted(stale.items()):
+        warnings.append(f"{len(dates)} {market} prices are older than {PRICE_MAX_AGE_DAYS} days (oldest {min(dates)}); see README 'Refreshing prices'")
 
     for w in warnings:
         print(f"WARN  {w}")

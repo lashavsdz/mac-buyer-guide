@@ -56,6 +56,15 @@ Then open http://localhost:8000.
 
 Pushing to `main` runs the tests and the build, then deploys `site/` to GitHub Pages (`.github/workflows/pages.yml`).
 
+## Refreshing prices (monthly)
+
+Used prices move every month, and Apple changes Store prices without notice. `scripts/build.py` warns when a market's prices are more than 45 days old (`PRICE_MAX_AGE_DAYS`). Refresh all three markets in one sitting:
+
+1. **New (`msrp`).** The Apple Store pages `apple.com/shop/buy-mac/macbook-air`, `/macbook-pro` and `/macbook-pro-proled-xdr` embed a JSON map from config keys (e.g. `14inch-silver-standard-m5pro-15-16`) to `amount`, the base price of each chip bin. The Neo's price is on `apple.com/mac/compare/` only, as "From $". Update `price_low_usd`/`price_high_usd` and `observed`. When a new model replaces an old one, also add `discontinued` in `models.csv`.
+2. **Refurbished (`refurb`).** `apple.com/shop/refurbished/mac/macbook-air` and `/macbook-pro`. Stock changes daily. Record what is listed, and delete rows for configurations that are gone.
+3. **Used (`used`).** Read one Swappa price guide page per model (`swappa.com/prices/<model-slug>`, listed on `swappa.com/prices`). Swappa shows a Cloudflare check first, which a person has to clear in the browser. Never try to get around it.
+4. Set `observed` to the day you read each page. Run the build and check that the stale-price warning is gone. Then look at Find with a few budgets: a big price move can change the picks.
+
 ## Credits
 
 - Inspired by [bpetrynski's M-chip benchmark chart](https://bpetrynski.github.io/apple-m-chips-benchmarks/) and the r/mac chart by u/AlborzDesign. No data is copied from either. All values are re-collected from the sources listed in the guide.

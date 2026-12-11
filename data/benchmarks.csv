@@ -406,3 +406,13 @@ chip,m3-8c8g,gb7_single,2777,points,estimate,gb7-mac-benchmarks,2026-12-11,"Same
 chip,m3-8c8g,gb7_single,2902,points,estimate,nbc-m3-cpu,2026-12-11,Same 8-core M3 CPU as the 10-core GPU bin; no 8-core GPU entry exists. Copied from: Geekbench 7.0; as stated on page
 chip,m3-8c8g,gb7_multi,11879,points,estimate,nbc-m3-cpu,2026-12-11,Same 8-core M3 CPU as the 10-core GPU bin; no 8-core GPU entry exists. Copied from: Geekbench 7.0; as stated on page
 chip,m3-8c8g,gb7_metal,43989,points,measured,nbc-m3-8c-gpu,2026-12-11,"Geekbench 7.0.0; n=1, Mac15,4 (desktop with the same M3 8-core GPU)"
+variant,mbp16-2021/m1-pro-10c16g,battery_web_h,16.93,h,measured,nbc-review-mbp16-m1pro,2026-12-11,"Wi-Fi v1.3, 16h 56min (Notebookcheck table 16.9 h)"
+variant,mbp16-2021/m1-pro-10c16g,battery_video_h,17.47,h,measured,nbc-review-mbp16-m1pro,2026-12-11,"Big Buck Bunny H.264 1080p, 17h 28min"
+variant,mbp16-2021/m1-pro-10c16g,noise_load_db,37.4,dB(A),measured,nbc-review-mbp16-m1pro,2026-12-11,max fan noise under load (CPU+GPU stress)
+variant,mbp16-2021/m1-pro-10c16g,power_load_w,90,W,measured,nbc-review-mbp16-m1pro,2026-12-11,"max under load (Metrahit, stress test)"
+variant,mba13-2024/m3-8c10g,sustained_pct,81,%,measured,nbc-review-mba13-m3,2026-12-11,"CB R23 Multi: 8237 points after ~12 min continuous load, review says ~19% less than the first run; reviewed unit has 10-core GPU"
+variant,mba15-2024/m3-8c10g,sustained_pct,88,%,measured,nbc-review-mba15-m3,2026-12-11,"CB R23 Multi: 9085 points after continuous load, review says ~12% less than the first run"
+variant,mbp14-2026-11/m5-pro-18c20g,battery_web_h,16.62,h,measured,nbc-review-mbp14-proled-m5pro,2026-12-11,Wi-Fi v1.3 at 150 nits (16h 37min)
+variant,mbp14-2026-11/m5-pro-18c20g,battery_video_h,19.35,h,measured,nbc-review-mbp14-proled-m5pro,2026-12-11,Big Buck Bunny H.264 1080p at 150 nits (19h 21min)
+variant,mbp14-2026-11/m5-pro-18c20g,noise_load_db,44.6,dB(A),measured,nbc-review-mbp14-proled-m5pro,2026-12-11,"max fan noise under load, Auto power profile (High Power profile 55.5 dB(A))"
+variant,mbp14-2026-11/m5-pro-18c20g,power_load_w,96.4,W,measured,nbc-review-mbp14-proled-m5pro,2026-12-11,"max under load (Metrahit, stress test)"

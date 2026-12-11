@@ -32,11 +32,11 @@ The `line` part of a `model_id` is `mba` for MacBook Air, `mbp` for MacBook Pro 
 | announced | date of first announcement |
 | in_laptops | `false` for Ultras |
 | process | e.g. `TSMC N5`, `TSMC N3B` |
-| transistors_bn | billions |
-| mem_type | e.g. `LPDDR4X-4266`, `LPDDR5X-9600` |
+| transistors_bn | billions; empty where no source states it (M4 Pro/Max, the M5 family, M6) |
+| mem_type | e.g. `LPDDR4X-4266`, `LPDDR5X-9600`; empty for M6, which Apple has not specified |
 | mem_bandwidth_gbs | peak memory bandwidth in GB/s |
 | max_ram_gb | most unified memory offered on this chip |
-| neural_tops | Neural Engine TOPS as Apple states it. Not comparable across M3 → M4 (reportedly FP16 before, INT8 from M4); the Chips tab says so |
+| neural_tops | Neural Engine TOPS as Apple states it, read from the row's source. In each Wikipedia comparison table, Pro and Max chips share their family's figure and Ultras have double. Empty for the M5 Ultra and M6: Apple gives core counts (32-core, Dual 16-core) but no TOPS. Not comparable across M3 → M4 (reportedly FP16 before, INT8 from M4); the Chips tab says so |
 | hw_raytracing, mesh_shading, av1_decode | booleans. Checked on 2026-12-11 against the row's source and Apple's Tech Specs "Media Engine" and GPU lines (Mac Studio pages for the Ultras). M6 `mesh_shading` is empty: no Apple or Wikipedia text states it |
 | prores_engines | count of ProRes engines; 0 if none |
 

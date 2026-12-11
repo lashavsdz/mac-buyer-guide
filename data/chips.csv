@@ -1,22 +1,22 @@
 chip_id,family,tier,name,announced,in_laptops,process,transistors_bn,mem_type,mem_bandwidth_gbs,max_ram_gb,neural_tops,hw_raytracing,mesh_shading,av1_decode,prores_engines,source_id
 m1,m1,base,M1,2020-11-10,true,TSMC N5,16,LPDDR4X-4266,68.25,16,11,false,false,false,0,wiki-apple-m1
-m1-pro,m1,pro,M1 Pro,2021-10-18,true,TSMC N5,33.7,LPDDR5-6400,204.8,32,,false,false,false,1,wiki-apple-m1
-m1-max,m1,max,M1 Max,2021-10-18,true,TSMC N5,57,LPDDR5-6400,409.6,64,,false,false,false,2,wiki-apple-m1
+m1-pro,m1,pro,M1 Pro,2021-10-18,true,TSMC N5,33.7,LPDDR5-6400,204.8,32,11,false,false,false,1,wiki-apple-m1
+m1-max,m1,max,M1 Max,2021-10-18,true,TSMC N5,57,LPDDR5-6400,409.6,64,11,false,false,false,2,wiki-apple-m1
 m1-ultra,m1,ultra,M1 Ultra,2022-03-08,false,TSMC N5,114,LPDDR5-6400,819.2,128,22,false,false,false,4,wiki-apple-m1
 m2,m2,base,M2,2022-06-06,true,TSMC N5P,20,LPDDR5-6400,102.4,24,15.8,false,false,false,1,wiki-apple-m2
-m2-pro,m2,pro,M2 Pro,2023-01-17,true,TSMC N5P,40,LPDDR5-6400,204.8,32,,false,false,false,1,wiki-apple-m2
-m2-max,m2,max,M2 Max,2023-01-17,true,TSMC N5P,67,LPDDR5-6400,409.6,96,,false,false,false,2,wiki-apple-m2
+m2-pro,m2,pro,M2 Pro,2023-01-17,true,TSMC N5P,40,LPDDR5-6400,204.8,32,15.8,false,false,false,1,wiki-apple-m2
+m2-max,m2,max,M2 Max,2023-01-17,true,TSMC N5P,67,LPDDR5-6400,409.6,96,15.8,false,false,false,2,wiki-apple-m2
 m2-ultra,m2,ultra,M2 Ultra,2023-06-05,false,TSMC N5P,134,LPDDR5-6400,819.2,192,31.6,false,false,false,4,wiki-apple-m2
 m3,m3,base,M3,2023-10-30,true,TSMC N3B,25,LPDDR5-6400,102.4,24,18,true,true,true,1,wiki-apple-m3
-m3-pro,m3,pro,M3 Pro,2023-10-30,true,TSMC N3B,37,LPDDR5-6400,153.6,36,,true,true,true,1,wiki-apple-m3
-m3-max,m3,max,M3 Max,2023-10-30,true,TSMC N3B,92,LPDDR5-6400,409.6,128,,true,true,true,2,wiki-apple-m3
-m3-ultra,m3,ultra,M3 Ultra,2025-03-05,false,TSMC N3B,184,LPDDR5-6400,819.2,512,,true,true,true,4,wiki-apple-m3
+m3-pro,m3,pro,M3 Pro,2023-10-30,true,TSMC N3B,37,LPDDR5-6400,153.6,36,18,true,true,true,1,wiki-apple-m3
+m3-max,m3,max,M3 Max,2023-10-30,true,TSMC N3B,92,LPDDR5-6400,409.6,128,18,true,true,true,2,wiki-apple-m3
+m3-ultra,m3,ultra,M3 Ultra,2025-03-05,false,TSMC N3B,184,LPDDR5-6400,819.2,512,36,true,true,true,4,wiki-apple-m3
 m4,m4,base,M4,2024-05-07,true,TSMC N3E,28,LPDDR5X-7500,120,32,38,true,true,true,1,wiki-apple-m4
-m4-pro,m4,pro,M4 Pro,2024-10-30,true,TSMC N3E,,LPDDR5X-8533,273,64,,true,true,true,1,wiki-apple-m4
-m4-max,m4,max,M4 Max,2024-10-30,true,TSMC N3E,,LPDDR5X-8533,546,128,,true,true,true,2,wiki-apple-m4
-m5,m5,base,M5,2025-10-15,true,TSMC N3P,,LPDDR5X-9600,153.6,32,,true,true,true,1,wiki-apple-m5
-m5-pro,m5,pro,M5 Pro,2026-03-03,true,TSMC N3P,,LPDDR5X-9600,307.2,64,,true,true,true,1,wiki-apple-m5
-m5-max,m5,max,M5 Max,2026-03-03,true,TSMC N3P,,LPDDR5X-9600,614.4,128,,true,true,true,2,wiki-apple-m5
+m4-pro,m4,pro,M4 Pro,2024-10-30,true,TSMC N3E,,LPDDR5X-8533,273,64,38,true,true,true,1,wiki-apple-m4
+m4-max,m4,max,M4 Max,2024-10-30,true,TSMC N3E,,LPDDR5X-8533,546,128,38,true,true,true,2,wiki-apple-m4
+m5,m5,base,M5,2025-10-15,true,TSMC N3P,,LPDDR5X-9600,153.6,32,42,true,true,true,1,wiki-apple-m5
+m5-pro,m5,pro,M5 Pro,2026-03-03,true,TSMC N3P,,LPDDR5X-9600,307.2,64,42,true,true,true,1,wiki-apple-m5
+m5-max,m5,max,M5 Max,2026-03-03,true,TSMC N3P,,LPDDR5X-9600,614.4,128,42,true,true,true,2,wiki-apple-m5
 m5-ultra,m5,ultra,M5 Ultra,2026-08-25,false,TSMC N3P,,LPDDR5X-9600,1228.8,512,,true,true,true,4,apple-newsroom-m6-m5-ultra-2026-08
 m6,m6,base,M6,2026-08-25,true,TSMC N2,,,170,32,,true,,true,1,apple-newsroom-m6-m5-ultra-2026-08
 a18-pro,a18,a,A18 Pro,2024-09-09,true,TSMC N3E,20,LPDDR5X-7500,60,8,35,true,true,true,1,wiki-apple-a18
