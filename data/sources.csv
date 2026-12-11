@@ -260,3 +260,6 @@ hf-mlx-community-meta-llama-3.1-8b-instruct-8bit,Hugging Face / mlx-community,ml
 hf-lmstudio-community-lfm3-1.7b-gguf,Hugging Face / lmstudio-community,lmstudio-community/LFM3-1.7B-GGUF model files,https://huggingface.co/lmstudio-community/LFM3-1.7B-GGUF,2026-12-11
 hf-mlx-community-lfm3-1.7b-optiq-4bit,Hugging Face / mlx-community,mlx-community/LFM3-1.7B-OptiQ-4bit model files,https://huggingface.co/mlx-community/LFM3-1.7B-OptiQ-4bit,2026-12-11
 hf-bartowski-minicpm5-15b-a2.5b-gguf,Hugging Face / bartowski,bartowski/MiniCPM5-15B-A2.5B-GGUF model files,https://huggingface.co/bartowski/MiniCPM5-15B-A2.5B-GGUF,2026-12-11
+nbc-m1-ultra-cpu,Notebookcheck,Apple M1 Ultra Processor - Benchmarks and Specs,https://www.notebookcheck.net/Apple-M1-Ultra-Processor-Benchmarks-and-Specs.1457874.0.html,2026-12-11
+nbc-m2-ultra-cpu,Notebookcheck,Apple M2 Ultra Processor - Benchmarks and Specs,https://www.notebookcheck.net/Apple-M2-Ultra-Processor-Benchmarks-and-Specs.1429008.0.html,2026-12-11
+nbc-m3-ultra-gb-debut,Notebookcheck,Apple M3 Ultra makes Geekbench debut alongside new Mac Studio,https://www.notebookcheck.net/Apple-M3-Ultra-makes-Geekbench-debut-alongside-new-Mac-Studio.975176.0.html,2026-12-11

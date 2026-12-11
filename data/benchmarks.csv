@@ -388,3 +388,16 @@ variant,mbp14-2026-10/m6-12c12g,power_load_w,84.3,W,measured,nbc-review-mbp14-m6
 variant,neo13-2026/a18-pro-6c5g,battery_web_h,12.85,h,measured,nbc-review-neo,2026-12-11,
 variant,neo13-2026/a18-pro-6c5g,battery_video_h,13.63,h,measured,nbc-review-neo,2026-12-11,Big Buck Bunny H.264 1080p
 variant,neo13-2026/a18-pro-6c5g,power_load_w,26.3,W,measured,nbc-review-neo,2026-12-11,"max under load (Metrahit, stress test)"
+chip,m1-ultra-20c64g,gb6_single,2455,points,measured,nbc-m1-ultra-cpu,2026-12-11,"Geekbench 6.7.1; n=1 Mac Studio (Mac13,2); CPU test, GPU bin not stated"
+chip,m1-ultra-20c64g,gb6_multi,19403,points,measured,nbc-m1-ultra-cpu,2026-12-11,"Geekbench 6.7.1; n=1 Mac Studio (Mac13,2); CPU test, GPU bin not stated"
+chip,m1-ultra-20c64g,cb24_single,113,points,measured,nbc-m1-ultra-cpu,2026-12-11,"Cinebench 2024; n=1 Mac Studio; CPU test, GPU bin not stated"
+chip,m1-ultra-20c64g,cb24_multi,1625,points,measured,nbc-m1-ultra-cpu,2026-12-11,"Cinebench 2024; n=1 Mac Studio; CPU test, GPU bin not stated"
+chip,m2-ultra-24c76g,gb6_single,2741,points,measured,nbc-m2-ultra-cpu,2026-12-11,"Geekbench 6.7.1; n=1 Mac Studio (Mac14,14); CPU test, GPU bin not stated"
+chip,m2-ultra-24c76g,gb6_multi,22660,points,measured,nbc-m2-ultra-cpu,2026-12-11,"Geekbench 6.7.1; n=1 Mac Studio (Mac14,14); CPU test, GPU bin not stated"
+chip,m2-ultra-24c76g,gb6_single,2718,points,measured,nbc-m3-ultra-gb-debut,2026-12-11,"Geekbench 6.4; n=1, the M2 Ultra comparison result in the M3 Ultra article; CPU test"
+chip,m2-ultra-24c76g,gb6_multi,21754,points,measured,nbc-m3-ultra-gb-debut,2026-12-11,"Geekbench 6.4; n=1, the M2 Ultra comparison result in the M3 Ultra article; CPU test"
+chip,m2-ultra-24c76g,cb24_single,130,points,measured,nbc-m2-ultra-cpu,2026-12-11,"Cinebench 2024; n=1 Mac Studio; CPU test, GPU bin not stated"
+chip,m2-ultra-24c76g,cb24_multi,1920,points,measured,nbc-m2-ultra-cpu,2026-12-11,"Cinebench 2024; n=1 Mac Studio; CPU test, GPU bin not stated"
+chip,m3-ultra-32c80g,gb6_single,3262,points,measured,nbc-m3-ultra-gb-debut,2026-12-11,"Geekbench 6.4; n=1 launch result, 32-core CPU / 80-core GPU Mac Studio"
+chip,m3-ultra-32c80g,gb6_multi,28333,points,measured,nbc-m3-ultra-gb-debut,2026-12-11,"Geekbench 6.4; n=1 launch result, 32-core CPU / 80-core GPU Mac Studio"
+chip,m3-ultra-32c80g,gb6_metal,259277,points,measured,nbc-m3-ultra-gb-debut,2026-12-11,"Geekbench 6.4 Metal; n=1 launch result, 80-core GPU"
