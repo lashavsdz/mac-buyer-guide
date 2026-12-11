@@ -233,9 +233,22 @@ function setView(view, push = false) {
   const changed = state.view !== view;
   state.view = view;
   document.querySelectorAll("nav.tabs button").forEach(b => b.setAttribute("aria-selected", b.dataset.view === view));
+  revealTab();
   document.querySelectorAll("section.view").forEach(s => s.hidden = s.id !== `view-${view}`);
   writeHash(push && changed);
   RENDER[view]?.();
+}
+
+// On narrow screens keep the selected tab in view and fade only the edges that hide more tabs.
+function tabFade() {
+  const n = $("nav.tabs");
+  n.classList.toggle("more-l", n.scrollLeft > 2);
+  n.classList.toggle("more-r", n.scrollLeft + n.clientWidth < n.scrollWidth - 2);
+}
+function revealTab() {
+  const n = $("nav.tabs"), b = n.querySelector('[aria-selected="true"]');
+  if (b && (b.offsetLeft < n.scrollLeft || b.offsetLeft + b.offsetWidth > n.scrollLeft + n.clientWidth)) n.scrollLeft = b.offsetLeft - 24;
+  tabFade();
 }
 
 // ---------- charts ----------
@@ -355,7 +368,6 @@ function renderChips() {
     $("#c-best").hidden = false;
     $("#c-best").style.gridAutoRows = ROW + "px";
     $("#c-best").innerHTML = [...best].reverse().map(b => b ? `<div><b>${nf.format(b.v)}</b><span><i style="background:var(${TIER[b.chip.tier].color})"></i>${esc(b.chip.name)}</span></div>` : "<div></div>").join("");
-    c.resize();
     $("#c-tiles").hidden = false;
     $("#c-tiles").style.gridTemplateColumns = `repeat(${tiers.length}, auto)`;
     $("#c-tiles").style.gridAutoRows = ROW + "px";
@@ -364,6 +376,8 @@ function renderChips() {
       if (!chip) return `<span class="chip-tile none tier-${t}" title="No ${f.toUpperCase()} ${TIER[t].label.replace(" (desktop)", "")}"><b>—</b><small>${t}</small></span>`;
       return chipTile(chip, `tier-${t}${topBinScore(chip.chip_id, metric) ? "" : " nodata"}`);
     }).join("")).join("");
+    // Size the chart only after the tile and best-score columns beside it have taken their width.
+    c.resize();
     c.setOption({
       ...o, grid: { left: 8, right: 30, top: TOP, bottom: AXIS },
       tooltip: {
@@ -409,7 +423,8 @@ function renderChips() {
   $("#c-title").textContent = title;
   $("#c-stats").innerHTML = chipStats(metric, tiers).map(x => `<div><dt>${esc(x.k)}</dt><dd>${x.v}${x.sub ? ` <span>${esc(x.sub)}</span>` : ""}</dd></div>`).join("");
 
-  $("#c-note").textContent = `${CHIP_METRICS[metric].label}. ${mode === "gen" ? "Each point is the fastest core configuration of that chip; hover for the gain over the previous generation." : "Every core configuration, sorted."}`;
+  $("#c-note").innerHTML = esc(`${CHIP_METRICS[metric].label}. ${mode === "gen" ? "Each point is the fastest core configuration of that chip; hover for the gain over the previous generation." : "Every core configuration, sorted."}`)
+    + (metric === "spec:neural_tops" ? ` <strong>Not comparable across M3 → M4.</strong> Apple doesn’t say how it counts TOPS; reportedly M1–M3 figures count 16-bit floating-point operations and M4 onwards 8-bit integer ones, which roughly doubles the number for the same work (${srcLink("digitaltrends-m4-vs-m3")}). Compare chips within a generation.` : "");
   $("#c-table").innerHTML = `<table><thead><tr><th>Chip</th><th class="num">CPU cores</th><th class="num">GPU cores</th><th class="num">${esc(CHIP_METRICS[metric].short)}</th><th>Kind</th><th>Sources</th></tr></thead><tbody>`
     + rows.sort((a, b) => b.value - a.value).map(r => `<tr><td><span class="tier-dot" style="background:var(${TIER[r.chip.tier].color})"></span>${esc(r.chip.name)}</td><td class="num">${r.bin.cpu_cores}</td><td class="num">${r.bin.gpu_cores}</td><td class="num">${nf.format(r.value)}</td><td>${r.s.kind}</td><td class="small">${r.s.sources.map(srcLink).join(", ")}</td></tr>`).join("")
     + "</tbody></table>";
@@ -510,7 +525,7 @@ const CMP_ROWS = [
   ["Thunderbolt / USB-C", v => v.tb_ports ? `${v.tb_ports} × ${({ "usb-c-10g": "USB-C 10Gb/s", tb3: "TB3/USB4", tb4: "TB4", tb5: "TB5" })[v.tb_version] ?? ""}` : null],
   ["External displays", v => v.max_ext_displays, { best: "max" }],
   ["HDMI / SD / MagSafe", v => [v.model.hdmi && v.model.hdmi !== "none" ? `HDMI ${v.model.hdmi}` : null, v.model.sd_slot ? "SD" : null, v.model.magsafe ? "MagSafe" : null].filter(Boolean).join(" · ") || "—"],
-  ["Wi-Fi / Bluetooth", v => v.model.wifi ? `Wi-Fi ${v.model.wifi} / BT ${v.model.bluetooth ?? "?"}` : null],
+  ["Wi-Fi / Bluetooth", v => v.model.wifi ? `Wi-Fi ${v.model.wifi} / BT ${v.model.bluetooth ?? "—"}` : null],
   ["Webcam", v => v.model.webcam],
   ["Physical"],
   ["Weight (kg)", v => v.weight_kg, { best: "min" }],
@@ -559,10 +574,14 @@ function renderCompare() {
 }
 
 // ---------- view: find my Mac ----------
-function factorMax(key) {
-  const f = FACTORS[key];
-  const vals = variants.map(f.get).filter(x => x != null && x > 0);
-  return vals.length ? (f.lower ? Math.min(...vals) : Math.max(...vals)) : null;
+// Each factor runs from the weakest MacBook (0) to the best (1), so fit scores use the whole range.
+const factorRanges = {};
+function factorRange(key) {
+  if (!(key in factorRanges)) {
+    const vals = variants.map(FACTORS[key].get).filter(x => x != null && x > 0);
+    factorRanges[key] = vals.length ? { min: Math.min(...vals), max: Math.max(...vals) } : null;
+  }
+  return factorRanges[key];
 }
 function scoreVariant(v, weights) {
   let sum = 0, wsum = 0, wtotal = 0;
@@ -570,9 +589,10 @@ function scoreVariant(v, weights) {
   for (const [k, w] of Object.entries(weights)) {
     if (!w) continue;
     wtotal += w;
-    const x = FACTORS[k].get(v), ref = factorMax(k);
-    if (x == null || ref == null) continue;
-    const n = FACTORS[k].lower ? ref / x : x / ref;
+    const x = FACTORS[k].get(v), rg = factorRange(k);
+    if (x == null || rg == null) continue;
+    const span = rg.max - rg.min;
+    const n = span ? Math.min(1, Math.max(0, (FACTORS[k].lower ? rg.max - x : x - rg.min) / span)) : 1;
     parts[k] = n; sum += n * w; wsum += w;
   }
   return { score: wsum ? sum / wsum : 0, coverage: wtotal ? wsum / wtotal : 0, parts };
@@ -611,12 +631,15 @@ function renderFind() {
   $("#f-supported").closest("label").title = noMacosData ? "macOS support end dates are not collected yet" : "";
   document.querySelectorAll("#view-find [data-sort]").forEach(b => b.setAttribute("aria-pressed", b.dataset.sort === sortBy));
   if (!$("#f-weights").childElementCount) renderFindWeights();
+  const extra = [market !== "any", size !== "any", minRam > 0, needDisplays, needFan, !needSupported, Object.keys(FACTORS).some(k => state["w_" + k] != null)].filter(Boolean).length;
+  $("#f-more-count").textContent = extra ? `${extra} set` : "";
   const weights = currentWeights();
 
   const sizeOk = v => size === "any" || (size === "small" && v.model.size_in < 14.9) || (size === "mid" && v.model.size_in >= 14.9 && v.model.size_in < 16) || (size === "large" && v.model.size_in >= 16);
-  const cands = variants.map(v => ({ v, price: priceFor(v, market) }))
-    .filter(({ v, price }) => price && price.p <= budget && sizeOk(v) && v.maxRam >= minRam
-      && (!needDisplays || (v.max_ext_displays ?? 0) >= 2) && (!needFan || v.model.has_fan) && (!needSupported || v.supported !== false))
+  const meetsNeeds = v => sizeOk(v) && v.maxRam >= minRam
+    && (!needDisplays || (v.max_ext_displays ?? 0) >= 2) && (!needFan || v.model.has_fan) && (!needSupported || v.supported !== false);
+  const priced = variants.map(v => ({ v, price: priceFor(v, market) })).filter(({ v, price }) => price && meetsNeeds(v));
+  const cands = priced.filter(({ price }) => price.p <= budget)
     .map(c => ({ ...c, ...scoreVariant(c.v, weights) }));
   // A config with more RAM than the base costs more; flag it rather than price it, since only base prices are tracked.
   cands.forEach(c => c.value = c.score / c.price.p * 1000);
@@ -637,7 +660,7 @@ function renderFind() {
     const strengths = Object.entries(c.parts).filter(([k, n]) => weights[k] > 0 && rel(k, n) >= 0.9).sort((a, b) => weights[b[0]] - weights[a[0]]).slice(0, 3).map(([k]) => lcFirst(FACTORS[k].label));
     const weak = Object.entries(c.parts).filter(([k, n]) => rel(k, n) < 0.6 && weights[k] >= 15).map(([k]) => lcFirst(FACTORS[k].label));
     const ramNote = minRam > v.base_ram_gb ? ` Price is for the base ${v.base_ram_gb} GB; the ${minRam} GB version costs more.` : "";
-    const g = gotchasFor(v).filter(x => x.severity !== "info").slice(0, 3);
+    const g = gotchasFor(v).filter(x => x.severity !== "info" && !(c.price.mk === "used" && NEW_PRICE_ONLY.has(x.gotcha_id))).slice(0, 3);
     const sub = [`${v.bin.cpu_cores}-core CPU · ${v.bin.gpu_cores}-core GPU`, `${v.base_ram_gb} GB · ${ssdLabel(v.base_ssd_gb)}`, v.model.has_fan === false ? "fanless" : null].filter(Boolean).join(" · ");
     return `<article class="card result"><div class="rank" aria-label="Rank ${i + 1}">${i + 1}</div>${photo(v.model, "md")}<div class="body">
         <h3>${esc(v.model.name)}</h3>
@@ -647,7 +670,16 @@ function renderFind() {
         ${g.length ? `<div class="gotchas">${g.map(x => gotchaHtml(x, true)).join("")}</div>` : ""}
         <div class="actions"><a href="#view=compare&ids=${encodeURIComponent(v.id)}">Compare in detail</a></div>
       </div><div class="price">${usd.format(c.price.p)}<div class="small muted">${MARKET_LABEL[c.price.mk]}</div></div></article>`;
-  }).join("") : `<div class="card empty"><p><strong>Nothing matches.</strong></p><p>Try a higher budget, “New, refurbished or used”, or fewer must-haves.</p></div>`;
+  }).join("") : emptyFind(priced, budget, where);
+}
+// Warnings about Apple's own prices say nothing about a used price.
+const NEW_PRICE_ONLY = new Set(["m5-prices-rose-june-2026"]);
+function emptyFind(priced, budget, where) {
+  const cheapest = [...priced].sort((a, b) => a.price.p - b.price.p)[0];
+  if (!cheapest) return `<div class="card empty"><p><strong>No MacBook meets these must-haves${where} at any price.</strong></p><p>Try “New, refurbished or used”, or fewer must-haves.</p></div>`;
+  const p = cheapest.price.p, to = Math.ceil(p / 50) * 50;
+  return `<div class="card empty"><p><strong>Nothing fits ${usd.format(budget)}${where}.</strong></p><p>The cheapest match is the ${esc(cheapest.v.label)} at ${usd.format(p)} (${MARKET_LABEL[cheapest.price.mk]}).</p>`
+    + `<p><button class="btn" type="button" data-setbudget="${to}">Set budget to ${usd.format(to)}</button></p></div>`;
 }
 
 // ---------- view: upgrade ----------
@@ -828,6 +860,31 @@ function tpsHtml(r) {
   const t = nf.format(r.tps);
   return r.measured ? `<strong>${t}</strong>` : `<span class="est" title="Predicted from memory bandwidth">${t}</span>`;
 }
+// Put each label (smartest model first) on the first side that clears the plot edge, every dot and the labels already placed.
+const measureCtx = document.createElement("canvas").getContext("2d");
+function placeLabels(c, pts, top, guess) {
+  measureCtx.font = `11px ${getComputedStyle(document.body).fontFamily}`;
+  const px = pts.map(r => c.convertToPixel({ seriesIndex: 0 }, [r.tps, r.aa]));
+  const dots = px.map(([x, y]) => ({ x0: x - 8, x1: x + 8, y0: y - 8, y1: y + 8 }));
+  const hit = (a, b) => a.x0 < b.x1 && b.x0 < a.x1 && a.y0 < b.y1 && b.y0 < a.y1;
+  const W = c.getWidth(), H = c.getHeight(), placed = [], pos = [...guess];
+  const order = pts.map((r, i) => i).filter(i => top.has(pts[i].llm.llm_id)).sort((a, b) => pts[b].aa - pts[a].aa);
+  for (const i of order) {
+    const [x, y] = px[i], w = measureCtx.measureText(pts[i].llm.name).width + 4, h = 14, g = 12;
+    const box = {
+      right: { x0: x + g, x1: x + g + w, y0: y - h / 2, y1: y + h / 2 },
+      left: { x0: x - g - w, x1: x - g, y0: y - h / 2, y1: y + h / 2 },
+      top: { x0: x - w / 2, x1: x + w / 2, y0: y - g - h, y1: y - g },
+      bottom: { x0: x - w / 2, x1: x + w / 2, y0: y + g, y1: y + g + h },
+    };
+    const sides = [guess[i], guess[i] === "left" ? "right" : "left", "top", "bottom"];
+    const free = sides.find(s => { const b = box[s]; return b.x0 >= 40 && b.x1 <= W - 4 && b.y0 >= 0 && b.y1 <= H - 44 && !placed.some(o => hit(o, b)) && !dots.some((d, j) => j !== i && hit(d, b)); });
+    pos[i] = free ?? guess[i];
+    placed.push(box[pos[i]]);
+  }
+  return pos;
+}
+
 function renderAI() {
   if (!kByBin) calibrateAI();
   const has = (D.llm_models ?? []).length > 0;
@@ -859,23 +916,26 @@ function renderAI() {
   } else {
     const color = css("--s1");
     const top = new Set([...pts].sort((a, b) => b.aa - a.aa).slice(0, innerWidth < 600 ? 3 : 6).map(r => r.llm.llm_id));
-    // Labels on the right half of the (log) axis go to the left of the dot so they stay inside the plot.
     const logs = pts.map(r => Math.log(r.tps)), mid = Math.exp((Math.min(...logs) + Math.max(...logs)) / 2);
+    const series = pos => [{
+      type: "scatter", symbolSize: 13,
+      data: pts.map((r, i) => ({
+        value: [r.tps, r.aa], r,
+        itemStyle: r.measured ? { color, borderColor: css("--surface"), borderWidth: 2 } : { color: css("--surface"), borderColor: color, borderWidth: 2.5 },
+        label: { show: top.has(r.llm.llm_id), formatter: r.llm.name, position: pos[i], distance: 6, color: css("--ink-2"), fontSize: 11 },
+      })),
+      markLine: { symbol: "none", silent: true, lineStyle: { color: css("--ink-2"), type: [6, 4], width: 1 }, label: { formatter: `${USABLE_TPS} tok/s`, position: "insideEndTop", color: css("--ink-2"), fontSize: 11 }, data: [{ xAxis: USABLE_TPS }] },
+    }];
+    // First guess: labels on the right half of the (log) axis sit left of their dot.
+    const guess = pts.map(r => r.tps > mid ? "left" : "right");
     c.setOption({
       ...o, grid: { left: 40, right: 24, top: 36, bottom: 44 },
       tooltip: { ...o.tooltip, trigger: "item", formatter: p => { const r = p.data.r; return `<strong>${esc(r.llm.name)}</strong> <span class="muted">${esc(r.q.quant)} · ${nf.format(r.size)} GB</span><br>${nf.format(r.tps)} tok/s ${r.measured ? "(measured)" : "(predicted)"}<br>Intelligence index ${nf.format(r.aa)}`; } },
       xAxis: { type: "log", min: 10 ** Math.floor(Math.log10(Math.min(USABLE_TPS, ...pts.map(r => r.tps)) * 0.8)), name: "tokens / second (log)", nameLocation: "middle", nameGap: 28, ...o.axisCommon, axisLabel: { ...o.axisCommon.axisLabel, formatter: x => nf.format(x) } },
       yAxis: { type: "value", min: 0, ...o.axisCommon },
-      series: [{
-        type: "scatter", symbolSize: 13,
-        data: pts.map(r => ({
-          value: [r.tps, r.aa], r,
-          itemStyle: r.measured ? { color, borderColor: css("--surface"), borderWidth: 2 } : { color: css("--surface"), borderColor: color, borderWidth: 2.5 },
-          label: { show: top.has(r.llm.llm_id), formatter: r.llm.name, position: r.tps > mid ? "left" : "right", color: css("--ink-2"), fontSize: 11 },
-        })),
-        markLine: { symbol: "none", silent: true, lineStyle: { color: css("--ink-2"), type: [6, 4], width: 1 }, label: { formatter: `${USABLE_TPS} tok/s`, position: "insideEndTop", color: css("--ink-2"), fontSize: 11 }, data: [{ xAxis: USABLE_TPS }] },
-      }],
+      series: series(guess),
     });
+    c.setOption({ series: series(placeLabels(c, pts, top, guess)) });
   }
 
   const order = { fits: 0, tight: 1, no: 2, unknown: 3 };
@@ -902,16 +962,16 @@ function renderAI() {
       if (r == null) continue;
       const meas = measuredTps(mv.chip_key, lid, qk);
       const tps = meas ? meas.tps : predictTps(mv.chip_key, llm, q.size_gb);
-      const pr = r === mv.base_ram_gb ? priceFor(mv, "any") : null;
+      const pr = priceFor(mv, "any");
       macs.push({ mv, r, tps, measured: !!meas, pr });
     }
     macs.sort((a, b) => (b.tps ?? 0) - (a.tps ?? 0));
   }
   $("#ai-macs-note").textContent = q
-    ? `${llm.name} as ${q.quant} is ${nf.format(q.size_gb)} GB and needs about ${nf.format(q.size_gb + overheadGB(q.size_gb, ctx))} GB with an ${ctx}k-token context. ${macs.length} configurations can hold it; the RAM column is the smallest option that does. Prices are tracked for base RAM only, so upgraded configurations show none.`
+    ? `${llm.name} as ${q.quant} is ${nf.format(q.size_gb)} GB and needs about ${nf.format(q.size_gb + overheadGB(q.size_gb, ctx))} GB with an ${ctx}k-token context. ${macs.length} configurations can hold it; the RAM column is the smallest option that does. Prices are tracked for the base RAM only, so where more is needed the price shown is the base one plus a RAM upgrade.`
     : `No ${AI_QUANTS[qk].label} file size recorded for ${llm.name}.`;
   $("#ai-macs").innerHTML = macs.length ? `<table><thead><tr><th>Mac</th><th class="num">RAM needed</th><th class="num">tok/s</th><th class="num">Cheapest price</th></tr></thead><tbody>`
-    + macs.map(m => `<tr><td>${esc(m.mv.label)}</td><td class="num">${m.r} GB${m.r > m.mv.base_ram_gb ? ' <span class="muted">(upgrade)</span>' : ""}</td><td class="num">${tpsHtml(m)}</td><td class="num">${m.pr ? `${usd.format(m.pr.p)} <span class="muted">${m.pr.mk === "msrp" ? "new" : m.pr.mk}</span>` : fmt(null)}</td></tr>`).join("")
+    + macs.map(m => `<tr><td>${esc(m.mv.label)}</td><td class="num">${m.r} GB${m.r > m.mv.base_ram_gb ? ' <span class="muted">(upgrade)</span>' : ""}</td><td class="num">${tpsHtml(m)}</td><td class="num">${m.pr ? `${m.r > m.mv.base_ram_gb ? "from " : ""}${usd.format(m.pr.p)} <span class="muted">${m.pr.mk === "msrp" ? "new" : m.pr.mk}${m.r > m.mv.base_ram_gb ? " + RAM upgrade" : ""}</span>` : fmt(null)}</td></tr>`).join("")
     + "</tbody></table>" : "";
 
   const val = aiValidation();
@@ -1011,6 +1071,14 @@ function wire() {
   const clearW = () => { for (const k of Object.keys(FACTORS)) delete state["w_" + k]; };
   let budgetTimer;
   const setBudget = el => { const x = Math.round(+el.value); if (el.value.trim() !== "" && Number.isFinite(x)) setState({ budget: String(Math.max(0, x)) }); };
+  $("#f-more-toggle").addEventListener("click", e => {
+    const open = e.currentTarget.getAttribute("aria-expanded") !== "true";
+    e.currentTarget.setAttribute("aria-expanded", open);
+    $(".find-panel").classList.toggle("open", open);
+  });
+  $("nav.tabs").addEventListener("scroll", tabFade, { passive: true });
+  addEventListener("resize", tabFade);
+  $("#f-results").addEventListener("click", e => { const b = e.target.closest("[data-setbudget]"); if (b) setState({ budget: b.dataset.setbudget }); });
   $("#f-budget").addEventListener("input", e => { clearTimeout(budgetTimer); budgetTimer = setTimeout(() => setBudget(e.target), 250); });
   // On leaving the field, an empty or invalid entry snaps back to the last valid budget.
   $("#f-budget").addEventListener("change", e => { clearTimeout(budgetTimer); setBudget(e.target); e.target.value = state.budget ?? 1200; });

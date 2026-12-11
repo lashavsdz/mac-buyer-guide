@@ -36,7 +36,7 @@ The `line` part of a `model_id` is `mba` for MacBook Air, `mbp` for MacBook Pro 
 | mem_type | e.g. `LPDDR4X-4266`, `LPDDR5X-9600` |
 | mem_bandwidth_gbs | peak memory bandwidth in GB/s |
 | max_ram_gb | most unified memory offered on this chip |
-| neural_tops | Neural Engine TOPS as Apple states it |
+| neural_tops | Neural Engine TOPS as Apple states it. Not comparable across M3 → M4 (reportedly FP16 before, INT8 from M4); the Chips tab says so |
 | hw_raytracing, mesh_shading, av1_decode | booleans |
 | prores_engines | count of ProRes engines; 0 if none |
 

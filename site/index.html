@@ -9,9 +9,9 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600;700;800&family=Geist+Mono:wght@400;500;600&display=swap">
-<link rel="stylesheet" href="styles.css?v=d7a8342c9b">
+<link rel="stylesheet" href="styles.css?v=c21ea2f31e">
 <script src="https://cdn.jsdelivr.net/npm/echarts@5.5.1/dist/echarts.min.js" defer></script>
-<script src="app.js?v=e07a4a0d52" defer></script>
+<script src="app.js?v=234a5db897" defer></script>
 </head>
 <body>
 <header class="top">
@@ -55,6 +55,11 @@
         <h3 id="f-panel-h">Your needs</h3>
         <div class="controls">
           <label>Budget (USD)<input type="number" id="f-budget" min="200" step="50" value="1200" inputmode="numeric"></label>
+          <label>Main use
+            <select id="f-use"></select>
+          </label>
+          <button type="button" class="more-toggle" id="f-more-toggle" aria-expanded="false" aria-controls="f-more">More filters<span class="count" id="f-more-count"></span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></button>
+          <div class="more-filters" id="f-more">
           <label>Buying
             <select id="f-market">
               <option value="any">New, refurbished or used</option>
@@ -62,9 +67,6 @@
               <option value="refurb">Apple Refurbished</option>
               <option value="used">Used</option>
             </select>
-          </label>
-          <label>Main use
-            <select id="f-use"></select>
           </label>
           <label>Screen
             <select id="f-size">
@@ -89,6 +91,7 @@
             <summary>Adjust how the score is weighted</summary>
             <div class="weights" id="f-weights"></div>
           </details>
+          </div>
         </div>
       </aside>
       <div>
@@ -254,7 +257,7 @@
         <li>Benchmarks are <strong>averages or medians</strong>, not best runs. The main CPU and GPU scores are Geekbench 7 averages from the official Geekbench Browser chart, which only lists Macs with at least five results. Geekbench 6 and Cinebench 2024 are on the Chips tab as extra views. When two sources give a value, the guide shows the median and flags any disagreement above 10 % during the build.</li>
         <li>CPU and GPU scores are measured per <strong>chip and core count</strong>. Battery, noise and sustained performance are measured per <strong>laptop</strong>, because the same chip behaves differently in a fanless Air than in a 16″ Pro.</li>
         <li>Prices are in US dollars. Launch prices come from Apple. Refurbished prices come from Apple's Certified Refurbished store, and used prices are bands from resale price guides on the date shown.</li>
-        <li>The “Find my Mac” score is a weighted mean of metrics, each scaled against the best MacBook on that metric. The weights are shown and can be changed. Missing metrics are left out, never treated as zero, and the result shows how much of the weighting had data.</li>
+        <li>The “Find my Mac” score is a weighted mean of metrics, each scaled from the weakest MacBook (0) to the best (1) on that metric, so scores use the whole range. The weights are shown and can be changed. Missing metrics are left out, never treated as zero, and the result shows how much of the weighting had data.</li>
       </ul>
       <h3>Credits</h3>
       <p>Inspired by the interactive chip chart by <a href="https://bpetrynski.github.io/apple-m-chips-benchmarks/">bpetrynski</a> (u/bar_pet) and the original r/mac chart by u/AlborzDesign.</p>
