@@ -17,7 +17,6 @@ const CHIP_METRICS = {
   llama_tg128: { label: "Local AI · llama.cpp generation (7B Q4_0)", short: "LLM tok/s", unit: "tok/s" },
   llama_pp512: { label: "Local AI · llama.cpp prompt processing (7B Q4_0)", short: "LLM prompt tok/s", unit: "tok/s" },
   "spec:mem_bandwidth_gbs": { label: "Memory bandwidth (GB/s)", short: "Bandwidth", unit: "GB/s" },
-  "spec:max_ram_gb": { label: "Maximum unified memory (GB)", short: "Max RAM", unit: "GB" },
   "spec:neural_tops": { label: "Neural Engine (TOPS)", short: "NE TOPS", unit: "TOPS" },
 };
 const VARIANT_METRICS = {
