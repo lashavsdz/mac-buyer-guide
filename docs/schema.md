@@ -185,3 +185,15 @@ How the site uses them (`renderAI()` in app.js):
 - **First word (prompt reading):** prompt tokens (2k, 8k or 32k, never more than the context) ÷ prompt-reading speed. A measured `pp_tps` for the same chip bin, model and quant family wins. Otherwise pp ≈ chip compute ÷ active parameters, where chip compute = the bin's `llama_pp512` × 6.74 (Llama 7B's parameters, in billions). A bin without `llama_pp512` borrows the nearest bin of the same chip, scaled by GPU cores; the A18 Pro has none and shows no value. That raw estimate runs fast for MoE and slow for dense models, so it is divided by a per-`arch` factor, the median of raw ÷ measured over the `pp_tps` rows. This is reading speed for short prompts; very long documents read more slowly. The Local AI note prints the median error against every measured row. GPU Neural Accelerators (`chips.gpu_neural_accel`) are already reflected in the M5 and M6 `llama_pp512` results.
 - **Find my Mac:** the "Local AI" factor is the highest `aa_index` among models that fit the base RAM at 4-bit and run at 10 tok/s or more.
 
+
+## Derived: Chips key takeaways
+
+The Chips tab shows a fixed panel of takeaways, worked out by `chipTakeaways()` in app.js from the data at load. It does not follow the chart's metric, mode or axis settings. Only measured values count (estimates are skipped), and each chip uses its fastest bin. Laptop tiers are base, Pro and Max; a card is left out when its rule finds nothing.
+- **Biggest jump:** the largest generation-over-generation gain in `gb7_multi` within one laptop tier.
+- **Sidegrade / Step back:** the smallest such gain, if it is at most +3 % ("Step back" below −3 %). It adds the `gb7_metal` and `llama_tg128` drops and the `chips.mem_bandwidth_gbs` drop when the newer chip is lower.
+- **Tier crossover (multi-core):** the newest Pro whose `gb7_multi` beats every older Max, plus the best older Pro the newest base chip passes.
+- **Tier barely matters:** shown when, in every generation, the laptop tiers are within 10 % of each other on `gb7_single`.
+- **Fastest single-core:** the top `gb7_single` chip, desktop Ultras included, against the best chip of another generation.
+- **MacBook Neo:** the A18 Pro's `gb7_single` against the nearest base M chip, and its `gb7_multi` against the lowest base chip (or the nearest, if it is not below it).
+
+"Show on chart" switches the chart to the card's metric in the By generation mode and highlights the card's chips (`tileGroup`).

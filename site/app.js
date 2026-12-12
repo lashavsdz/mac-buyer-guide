@@ -299,6 +299,7 @@ function topBinScore(chipId, metric) {
 function renderChips() {
   const metric = state.cm && CHIP_METRICS[state.cm] ? state.cm : "gb7_multi";
   const mode = state.cmode || "gen";
+  if (tileGroup && tileGroup.metric !== metric) tileGroup = null;
   const zero = state.czero !== "0", log = state.clog === "1", ultra = state.cultra !== "0";
   $("#c-metric").value = metric; $("#c-zero").checked = zero; $("#c-log").checked = log; $("#c-ultra").checked = ultra;
   document.querySelectorAll("#view-chips [data-mode]").forEach(b => b.setAttribute("aria-pressed", b.dataset.mode === mode));
@@ -393,7 +394,6 @@ function renderChips() {
       if (!chip) return `<span class="chip-tile none tier-${t}" title="No ${f.toUpperCase()} ${TIER[t].label.replace(" (desktop)", "")}"><b>—</b><small>${t}</small></span>`;
       return chipTile(chip, `tier-${t}${topBinScore(chip.chip_id, metric) ? "" : " nodata"}`);
     }).join("")).join("");
-    linkTilesToChart(c, series);
     // Size the chart only after the tile and best-score columns beside it have taken their width.
     c.resize();
     c.setOption({
@@ -419,6 +419,7 @@ function renderChips() {
       const iv = c.getModel().getComponent("xAxis", 0).axis.scale.getInterval(), k = xMin / iv;
       if (Math.abs(k - Math.round(k)) < 1e-6) c.setOption({ xAxis: { axisLabel: { showMinLabel: true }, splitLine: { showMinLine: true } } });
     }
+    linkTilesToChart(c, series);
   } else {
     rows.sort((a, b) => a.value - b.value);
     c.setOption({
@@ -453,7 +454,7 @@ function renderChips() {
     + "</tbody></table>";
 }
 // Chip tiles and chart points highlight each other: hover or focus previews, click pins until clicked again.
-let tilePinned = null;
+let tilePinned = null, tileGroup = null;
 function linkTilesToChart(c, series) {
   const at = {};
   series.forEach((s, si) => s.type === "scatter" && s.data.forEach((d, di) => { at[d.chip.chip_id] = { seriesIndex: si, dataIndex: di }; }));
@@ -465,16 +466,23 @@ function linkTilesToChart(c, series) {
     el.dataset.chip = id; el.tabIndex = 0; el.setAttribute("role", "button");
     el.setAttribute("aria-label", `Highlight ${el.title} on the chart`);
   }
-  const mark = id => Object.entries(tiles).forEach(([k, el]) => { el.classList.toggle("active", k === id); el.setAttribute("aria-pressed", k === tilePinned); });
+  const mark = ids => Object.entries(tiles).forEach(([k, el]) => { el.classList.toggle("active", ids.includes(k)); el.setAttribute("aria-pressed", k === tilePinned); });
+  // With no single chip, fall back to the group a takeaway asked for.
+  // Fading the rest ("focus: self") only works for one point at a time, so a group turns it off.
+  let focus = "self";
+  const setFocus = f => { if (f === focus) return; focus = f; c.setOption({ series: series.map(s => s.type === "scatter" ? { emphasis: { focus: f } } : {}) }); };
   const show = id => {
     c.dispatchAction({ type: "downplay" });
-    if (!id || !at[id]) { c.dispatchAction({ type: "hideTip" }); mark(null); return; }
-    c.dispatchAction({ type: "highlight", ...at[id] });
-    c.dispatchAction({ type: "showTip", ...at[id] });
-    mark(id);
+    const ids = id ? [id] : (tileGroup?.ids ?? []);
+    const shown = ids.filter(x => at[x]);
+    if (!shown.length) { c.dispatchAction({ type: "hideTip" }); mark([]); return; }
+    setFocus(shown.length > 1 ? "none" : "self");
+    shown.forEach(x => c.dispatchAction({ type: "highlight", ...at[x] }));
+    if (id) c.dispatchAction({ type: "showTip", ...at[id] }); else c.dispatchAction({ type: "hideTip" });
+    mark(shown);
   };
   const preview = id => show(id ?? tilePinned);
-  const pin = id => { tilePinned = tilePinned === id ? null : id; show(tilePinned); };
+  const pin = id => { tileGroup = null; tilePinned = tilePinned === id ? null : id; show(tilePinned); };
   if (tilePinned && !at[tilePinned]) tilePinned = null;
   for (const [id, el] of Object.entries(tiles)) {
     el.addEventListener("mouseenter", () => preview(id));
@@ -485,12 +493,126 @@ function linkTilesToChart(c, series) {
     el.addEventListener("keydown", e => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); pin(id); } });
   }
   c.off("mouseover"); c.off("mouseout"); c.off("click"); c.getZr().off("click");
-  c.on("mouseover", { seriesType: "scatter" }, p => mark(p.data.chip.chip_id));
+  c.on("mouseover", { seriesType: "scatter" }, p => mark([p.data.chip.chip_id]));
   c.on("mouseout", { seriesType: "scatter" }, () => preview(null));
   c.on("click", { seriesType: "scatter" }, p => pin(p.data.chip.chip_id));
   // A click on empty chart space unpins.
-  c.getZr().on("click", e => { if (!e.target && tilePinned) pin(tilePinned); });
-  if (tilePinned) show(tilePinned);
+  c.getZr().on("click", e => { if (!e.target && (tilePinned || tileGroup)) { tilePinned = tileGroup = null; show(null); } });
+  if (tilePinned || tileGroup) show(tilePinned);
+}
+// ---------- chips: key takeaways ----------
+// A fixed set of findings across the headline metrics, independent of the chart's filters.
+// Each is worked out from measured scores (estimates are skipped), so it stays true as data changes.
+const LAPTOP_TIERS = ["base", "pro", "max"];
+const TK_ICON = {
+  jump: '<path d="M4 16l6-6 4 4 6-7"/><path d="M15 7h5v5"/>',
+  flat: '<path d="M5 10h14M5 14h14"/>',
+  cross: '<path d="M7 7l10 10M17 7v10H7"/>',
+  neo: '<path d="M12 3v18" stroke-dasharray="3 3"/><circle cx="12" cy="12" r="3"/>',
+};
+function tkScore(chip, metric) {
+  const ts = chip && topBinScore(chip.chip_id, metric);
+  return ts && ts.s.kind !== "estimate" ? { chip, v: ts.s.value } : null;
+}
+const tkChip = (f, t) => D.chips.find(x => x.family === f && x.tier === t);
+function tkPairs(metric) {
+  const out = [];
+  for (const t of LAPTOP_TIERS) {
+    const row = FAMILIES.map(f => tkScore(tkChip(f, t), metric)).filter(Boolean);
+    for (let i = 1; i < row.length; i++) out.push({ a: row[i - 1], b: row[i], r: row[i].v / row[i - 1].v });
+  }
+  return out;
+}
+const tkN = x => `<span class="num">${nf.format(x.v)}</span>`;
+const tkPct = r => `${r >= 1 ? "+" : "−"}${Math.abs(Math.round((r - 1) * 100))}%`;
+function chipTakeaways() {
+  const out = [], multi = "gb7_multi", single = "gb7_single";
+  const pairs = tkPairs(multi);
+  if (pairs.length) {
+    const j = pairs.reduce((m, p) => p.r > m.r ? p : m);
+    out.push({ kind: "Biggest jump", icon: "jump", metric: multi, chips: [j.a.chip, j.b.chip], sep: "→",
+      html: `<strong>${esc(j.b.chip.name)}: ${gainTxt(j.r)} over ${esc(j.a.chip.name)}.</strong> ${tkN(j.b)} vs ${tkN(j.a)} in CPU multi-core, the largest gain between generations of any laptop chip.` });
+    const flat = pairs.filter(p => p.r <= 1.03).sort((x, y) => x.r - y.r)[0];
+    if (flat) {
+      const also = [["gb7_metal", "GPU"], ["llama_tg128", "local AI speed"]].map(([m, label]) => {
+        const a = tkScore(flat.a.chip, m), b = tkScore(flat.b.chip, m);
+        return a && b && b.v < a.v ? `${label} ${tkPct(b.v / a.v)}` : null;
+      }).filter(Boolean);
+      const bwA = flat.a.chip.mem_bandwidth_gbs, bwB = flat.b.chip.mem_bandwidth_gbs;
+      const bw = bwA && bwB && bwB < bwA ? `, as memory bandwidth fell from ${nf.format(Math.round(bwA))} to ${nf.format(Math.round(bwB))} GB/s` : "";
+      out.push({ kind: flat.r >= 0.97 ? "Sidegrade" : "Step back", icon: "flat", metric: multi, chips: [flat.a.chip, flat.b.chip], sep: flat.r >= 0.97 ? "=" : "›",
+        html: `<strong>${esc(flat.b.chip.name)} ${flat.r >= 0.97 ? "≈" : "is slower than"} ${esc(flat.a.chip.name)}.</strong> ${tkN(flat.b)} vs ${tkN(flat.a)} in CPU multi-core (${tkPct(flat.r)})`
+          + (also.length ? `; ${also.join(" and ")}${bw}` : "") + `. A used ${esc(flat.a.chip.name)} is ${also.length ? "as fast or faster" : "about as fast"}.` });
+    }
+  }
+  // Newest Pro that beats every older Max; then the newest base chip's best older Pro.
+  for (const f of [...FAMILIES].reverse()) {
+    const pro = tkScore(tkChip(f, "pro"), multi);
+    const older = FAMILIES.slice(0, FAMILIES.indexOf(f)).map(g => tkScore(tkChip(g, "max"), multi)).filter(Boolean);
+    if (!pro || !older.length || !older.every(m => pro.v >= m.v)) continue;
+    const top = older.reduce((a, b) => b.v > a.v ? b : a);
+    const base = [...FAMILIES].reverse().map(g => tkScore(tkChip(g, "base"), multi)).find(Boolean);
+    const passed = base && FAMILIES.slice(0, FAMILIES.indexOf(base.chip.family)).map(g => tkScore(tkChip(g, "pro"), multi)).filter(p => p && base.v >= p.v).sort((x, y) => y.v - x.v)[0];
+    out.push({ kind: "Tier crossover", icon: "cross", metric: multi, chips: [pro.chip, top.chip], sep: "›",
+      html: `<strong>${esc(pro.chip.name)} beats every older Max.</strong> ${tkN(pro)} vs ${tkN(top)} for the ${esc(top.chip.name)} in CPU multi-core.`
+        + (passed ? ` The base ${esc(base.chip.name)} (${tkN(base)}) also passes the ${esc(passed.chip.name)}.` : "") });
+    break;
+  }
+  // Within each generation, how far apart the laptop tiers are on single-core.
+  const spreads = FAMILIES.map(f => LAPTOP_TIERS.map(t => tkScore(tkChip(f, t), single)).filter(Boolean)).filter(r => r.length > 1)
+    .map(r => ({ r, s: Math.max(...r.map(x => x.v)) / Math.min(...r.map(x => x.v)) - 1 }));
+  if (spreads.length && spreads.every(x => x.s <= 0.10)) {
+    const lo = Math.round(Math.min(...spreads.map(x => x.s)) * 100), hi = Math.round(Math.max(...spreads.map(x => x.s)) * 100);
+    const full = [...spreads].reverse().find(x => x.r.length === LAPTOP_TIERS.length) ?? spreads.at(-1);
+    out.push({ kind: "Tier barely matters", icon: "flat", metric: single, chips: full.r.map(x => x.chip), sep: "",
+      html: `<strong>Base, Pro and Max are within ${lo === hi ? hi : `${lo}–${hi}`}% of each other</strong> on single-core in every generation. For single-core speed, a newer generation beats a higher tier.` });
+  }
+  const allSingle = D.chips.map(c => tkScore(c, single)).filter(Boolean).sort((a, b) => b.v - a.v);
+  if (allSingle.length > 1) {
+    const [top] = allSingle, next = allSingle.find(x => x.chip.family !== top.chip.family);
+    const ultra = D.chips.some(c => c.tier === "ultra");
+    out.push({ kind: top.chip.tier === "base" ? "Tier crossover" : "Fastest single-core", icon: "cross", metric: single, chips: [top.chip, next.chip], sep: "›",
+      html: `<strong>${top.chip.tier === "base" ? `The base ${esc(top.chip.name)} has` : `${esc(top.chip.name)} has`} the fastest single-core here.</strong> ${tkN(top)}, ahead of the ${esc(next.chip.name)} (${tkN(next)})${ultra ? " and every desktop Ultra" : ""}.` });
+  }
+  // Where the Neo's A18 Pro sits against the base M chips.
+  const neoChip = D.chips.find(c => c.tier === "a");
+  const ns = tkScore(neoChip, single), nm = tkScore(neoChip, multi);
+  const bases = FAMILIES.map(f => tkChip(f, "base")).filter(Boolean);
+  if (ns && nm && bases.length) {
+    const near = (m, v) => bases.map(c => tkScore(c, m)).filter(Boolean).reduce((a, b) => Math.abs(b.v - v) < Math.abs(a.v - v) ? b : a);
+    const s1 = near(single, ns.v);
+    const bm = bases.map(c => tkScore(c, multi)).filter(Boolean);
+    const lowest = bm.reduce((a, b) => b.v < a.v ? b : a);
+    const m1 = nm.v < lowest.v ? lowest : near(multi, nm.v);
+    const below = nm.v < lowest.v;
+    out.push({ kind: "MacBook Neo", icon: "neo", metric: multi, chips: [neoChip, s1.chip, m1.chip].filter((c, i, a) => a.indexOf(c) === i), sep: "",
+      focus: [s1.chip.chip_id, m1.chip.chip_id], tag: "CPU single & multi-core",
+      html: `<strong>Neo's single-core matches an ${esc(s1.chip.name)}</strong> (${tkN(ns)} vs ${tkN(s1)}), but its multi-core is ${below ? `below an ${esc(m1.chip.name)}` : `close to an ${esc(m1.chip.name)}`} (${tkN(nm)} vs ${tkN(m1)}).` });
+  }
+  return out;
+}
+function renderTakeaways() {
+  const items = chipTakeaways();
+  const el = $("#c-takeaways");
+  el.hidden = !items.length;
+  if (!items.length) return;
+  el.innerHTML = `<div class="tk-head"><div><p class="eyebrow">Key takeaways</p><h3 id="tk-title">What the benchmarks say</h3></div><span class="small muted">Worked out from measured Geekbench 7 and llama.cpp scores; estimates are left out.</span></div>`
+    + `<ol class="tk-list">${items.map(t => {
+      const ids = t.focus ?? t.chips.map(c => c.chip_id);
+      const names = t.chips.map(c => c.name).join(" and ");
+      return `<li class="tk"><div class="tk-top"><span class="tk-ico" aria-hidden="true"><svg viewBox="0 0 24 24">${TK_ICON[t.icon]}</svg></span><span class="tk-kind">${esc(t.kind)} · ${esc(t.tag ?? CHIP_METRICS[t.metric]?.label.split(" · ")[0] ?? t.metric)}</span></div>`
+        + `<p>${t.html}</p>`
+        + `<div class="tk-foot"><span class="tk-chips" aria-hidden="true">${t.chips.map(c => chipTile(c)).join(t.sep ? `<span>${t.sep}</span>` : "")}</span>`
+        + `<button class="tk-show" type="button" data-metric="${t.metric}" data-chips="${ids.join(",")}" aria-label="Show ${esc(names)} on the ${esc(CHIP_METRICS[t.metric]?.label ?? t.metric)} chart">Show on chart</button></div></li>`;
+    }).join("")}</ol>`;
+}
+function showTakeaway(btn) {
+  tilePinned = null;
+  tileGroup = { metric: btn.dataset.metric, ids: btn.dataset.chips.split(",") };
+  setState({ cm: btn.dataset.metric, cmode: "gen" });
+  const card = $("#c-chart").closest(".card");
+  const y = card.getBoundingClientRect().top + scrollY - $("header.top").offsetHeight - 12;
+  window.scrollTo({ top: y, behavior: matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth" });
 }
 // Headline numbers for the chart header: fastest chip, newest base chip vs the one before it and vs the first.
 function chipStats(metric, tiers) {
@@ -1315,6 +1437,8 @@ async function init() {
   $("#foot-built").textContent = `Built ${D.built} · ${D.sources.length} sources.`;
   readHash();
   wire();
+  renderTakeaways();
+  $("#c-takeaways").addEventListener("click", e => { const b = e.target.closest(".tk-show"); if (b) showTakeaway(b); });
   setView(RENDER[state.view] ? state.view : "find");
 }
 // A horizontally scrollable .table-wrap is the sticky container for its thead, so native sticky

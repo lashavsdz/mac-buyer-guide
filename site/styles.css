@@ -291,6 +291,28 @@ a.t-link:hover strong, a.t-link:focus-visible strong { text-decoration: underlin
 .chip-tile b { font: 700 1.125rem/1 var(--font); letter-spacing: -0.03em; }
 .chip-tile small { font: 500 .625rem/1 var(--font-mono); letter-spacing: .08em; text-transform: uppercase; opacity: .8; margin-top: 4px; }
 .chip-tile.nodata { opacity: .35; }
+/* Chips: key takeaways */
+.tk-head { display: flex; justify-content: space-between; align-items: baseline; gap: var(--sp-3); flex-wrap: wrap; margin-bottom: var(--sp-4); }
+.tk-head h3 { margin: 0; }
+.tk-list { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: 1fr; gap: var(--sp-3); }
+@media (min-width: 640px) { .tk-list { grid-template-columns: repeat(2, 1fr); } }
+@media (min-width: 1024px) { .tk-list { grid-template-columns: repeat(3, 1fr); } }
+.tk-list > li.tk { margin: 0; display: grid; grid-template-rows: auto 1fr auto; gap: 10px; padding: 14px 16px; border-radius: 14px; border: 1px solid var(--border); background: color-mix(in srgb, var(--surface) 70%, transparent); }
+.tk-top { display: flex; align-items: center; gap: 10px; }
+.tk-ico { width: 28px; height: 28px; border-radius: 8px; display: grid; place-items: center; background: var(--surface-2); color: var(--ink); flex: none; }
+.tk-ico svg { width: 16px; height: 16px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+.tk-kind { font-family: var(--font-mono); font-size: .6875rem; letter-spacing: .06em; text-transform: uppercase; color: var(--ink-2); }
+.tk p { margin: 0; font-size: .9375rem; line-height: 1.45; }
+.tk p strong { font-weight: 650; }
+.tk .num { font-family: var(--font-mono); font-size: .875rem; }
+.tk-foot { display: flex; align-items: center; justify-content: space-between; gap: var(--sp-2); }
+.tk-chips { display: flex; align-items: center; gap: 6px; font-family: var(--font-mono); font-size: .75rem; color: var(--ink-2); }
+.tk-chips .chip-tile { width: 44px; height: 44px; border-radius: 10px; }
+.tk-chips .chip-tile b { font-size: .875rem; }
+.tk-chips .chip-tile small { font-size: .5rem; margin-top: 2px; }
+.tk-show { font: inherit; font-size: .8125rem; font-weight: 500; color: var(--accent); background: none; border: 0; cursor: pointer; padding: 10px 0; min-height: 44px; }
+.tk-show:hover { text-decoration: underline; }
+.tk-show:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; border-radius: 4px; }
 .tile-grid .chip-tile[data-chip] { cursor: pointer; transition: transform var(--fast), box-shadow var(--fast); }
 .tile-grid .chip-tile[data-chip]:hover { transform: translateY(-1px); }
 .tile-grid .chip-tile.active { transform: scale(1.06); box-shadow: 0 0 0 1px color-mix(in srgb, var(--tc) 70%, transparent), 0 0 8px 1px color-mix(in srgb, var(--tc) 60%, transparent), 0 0 16px 3px color-mix(in srgb, var(--tc) 28%, transparent); animation: tile-glow 2.4s ease-in-out infinite; }
@@ -569,8 +591,10 @@ html { background-image:
 @media (prefers-color-scheme: dark) { :root:where(:not([data-theme="light"])) :is(.card, .ai-group) { box-shadow: inset 0 1px 0 var(--glass-hi), 0 14px 34px -14px rgba(0, 0, 0, .7); } }
 /* A blur would trap the floating Compare button inside its box, so that box goes without one. */
 .card:has(#m-compare) { backdrop-filter: none; -webkit-backdrop-filter: none; background: color-mix(in srgb, var(--surface) 94%, transparent); }
-.card.result, .card.upg-row { transition: box-shadow var(--fast), transform var(--fast); }
-.card.result:hover, .card.upg-row:hover { transform: translateY(-1px); box-shadow: inset 0 1px 0 var(--glass-hi), 0 2px 4px rgba(0, 0, 0, .04), 0 18px 40px -14px rgba(0, 0, 0, .18); }
+.card.result, .card.upg-row, .tk-list > li.tk { transition: box-shadow var(--fast), transform var(--fast), border-color var(--fast); }
+.tk-list > li.tk { box-shadow: inset 0 1px 0 var(--glass-hi), 0 1px 2px rgba(0, 0, 0, .03); }
+.tk-list > li.tk:hover { border-color: var(--axis); }
+.card.result:hover, .card.upg-row:hover, .tk-list > li.tk:hover { transform: translateY(-1px); box-shadow: inset 0 1px 0 var(--glass-hi), 0 2px 4px rgba(0, 0, 0, .04), 0 18px 40px -14px rgba(0, 0, 0, .18); }
 /* Tables stay solid so numbers stay crisp; only the corners follow the boxes. */
 .table-wrap { border-radius: 14px; }
 
