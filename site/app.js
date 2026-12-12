@@ -245,6 +245,7 @@ function setView(view, push = false) {
   document.querySelectorAll("section.view").forEach(s => s.hidden = s.id !== `view-${view}`);
   writeHash(push && changed);
   RENDER[view]?.();
+  if (changed) window.scrollTo({ top: 0, behavior: "instant" });
 }
 
 // On narrow screens keep the selected tab in view and fade only the edges that hide more tabs.
