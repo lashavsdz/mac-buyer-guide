@@ -1316,28 +1316,58 @@ async function init() {
   wire();
   setView(RENDER[state.view] ? state.view : "find");
 }
-// A horizontally scrollable .table-wrap is the sticky container for its thead, so native
-// sticky never fires against the page. Slide the header row under the page header instead.
+// A horizontally scrollable .table-wrap is the sticky container for its thead, so native sticky
+// never fires against the page, and moving the real header from a scroll handler lags a frame.
+// Instead a copy of the header row sits outside the wrapper, where native sticky works.
 function pinTableHeads() {
-  const hdr = document.querySelector("header.top");
+  const hdr = document.querySelector("header.top"), root = document.documentElement;
+  const pins = [];
   let raf = 0;
+  const sync = p => {
+    const real = p.wrap.querySelector(":scope > table > thead");
+    p.dirty = false;
+    if (!real || !p.wrap.offsetWidth) { p.table.replaceChildren(); return; }
+    const head = real.cloneNode(true);
+    const widths = [...real.querySelectorAll("th")].map(th => th.getBoundingClientRect().width);
+    head.querySelectorAll("th").forEach((th, i) => { th.style.width = widths[i] + "px"; th.removeAttribute("id"); });
+    p.table.style.width = p.wrap.querySelector(":scope > table").offsetWidth + "px";
+    p.table.replaceChildren(head);
+    p.clip.scrollLeft = p.wrap.scrollLeft;
+  };
   const update = () => {
     raf = 0;
-    const top = hdr.getBoundingClientRect().bottom;
-    document.querySelectorAll(".table-wrap:not(#cmp-table)").forEach(w => {
-      const head = w.querySelector(":scope > table > thead");
-      if (!head || !w.offsetParent) return;
-      const r = w.getBoundingClientRect();
-      const y = Math.max(0, Math.min(top - r.top, r.height - head.offsetHeight));
-      w.style.setProperty("--head-y", y + "px");
-      w.classList.toggle("head-pinned", y > 0);
-    });
+    const top = hdr.offsetHeight;
+    root.style.setProperty("--pin-top", top + "px");
+    for (const p of pins) {
+      const real = p.wrap.querySelector(":scope > table > thead");
+      const on = !!real && real.getBoundingClientRect().top < top && p.wrap.getBoundingClientRect().bottom > top + real.offsetHeight;
+      if (on && p.dirty) sync(p);
+      p.box.classList.toggle("on", on);
+    }
   };
   const queue = () => { raf ||= requestAnimationFrame(update); };
+  document.querySelectorAll(".table-wrap:not(#cmp-table)").forEach(wrap => {
+    const host = document.createElement("div"), box = document.createElement("div");
+    host.className = "thead-host";
+    box.className = "thead-float"; box.setAttribute("aria-hidden", "true");
+    box.innerHTML = '<div class="thead-clip"><table></table></div>';
+    wrap.before(host); host.append(box, wrap);
+    const p = { wrap, box, clip: box.firstChild, table: box.querySelector("table"), dirty: true };
+    pins.push(p);
+    // Sorting clicks land on the copy; hand them to the matching real header cell.
+    box.addEventListener("click", e => {
+      const th = e.target.closest("th"); if (!th) return;
+      const i = [...th.parentNode.children].indexOf(th);
+      wrap.querySelector(":scope > table > thead tr")?.children[i]?.click();
+    });
+    wrap.addEventListener("scroll", () => { p.clip.scrollLeft = wrap.scrollLeft; }, { passive: true });
+    new MutationObserver(() => { p.dirty = true; queue(); }).observe(wrap, { childList: true, subtree: true });
+  });
+  const dirtyAll = () => { pins.forEach(p => { p.dirty = true; }); queue(); };
   addEventListener("scroll", queue, { passive: true });
-  addEventListener("resize", queue);
-  new MutationObserver(queue).observe(document.querySelector("main"), { childList: true, subtree: true });
-  document.addEventListener("toggle", queue, true);
+  addEventListener("resize", dirtyAll);
+  addEventListener("hashchange", dirtyAll);
+  document.addEventListener("toggle", dirtyAll, true);
   queue();
 }
 

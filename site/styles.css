@@ -198,8 +198,11 @@ table { border-collapse: collapse; width: 100%; font-size: .875rem; }
 th, td { padding: 10px 12px; text-align: left; border-bottom: 1px solid var(--grid); vertical-align: top; }
 tbody tr:last-child > * { border-bottom: 0; }
 thead th { font-family: var(--font); position: sticky; top: 0; z-index: 2; background: var(--surface-2); color: var(--ink-2); font-size: .8125rem; font-weight: 600; white-space: nowrap; }
-.table-wrap thead th { transform: translateY(var(--head-y, 0px)); }
-.table-wrap.head-pinned thead th { box-shadow: 0 1px 0 var(--border), 0 6px 12px -8px color-mix(in srgb, var(--ink) 30%, transparent); }
+.thead-float { position: sticky; top: var(--pin-top, 0px); z-index: 4; height: 0; visibility: hidden; }
+.thead-float.on { visibility: visible; }
+.thead-clip { overflow: hidden; margin: 0 1px; border-radius: var(--radius) var(--radius) 0 0; box-shadow: 0 6px 12px -8px color-mix(in srgb, var(--ink) 30%, transparent); }
+.thead-clip table { table-layout: fixed; }
+.thead-clip th { box-sizing: border-box; border-bottom: 1px solid var(--border); }
 th.sortable { cursor: pointer; user-select: none; }
 th.sortable:hover { color: var(--ink); }
 th[aria-sort="ascending"]::after { content: " ▲"; font-size: .7em; }
