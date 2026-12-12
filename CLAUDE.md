@@ -15,6 +15,7 @@ Static MacBook buyer's guide. The source of truth is `data/*.csv`. `scripts/buil
 - Style is Swiss minimal: neutral surfaces and tokens at the top of `site/styles.css`. Type is Geist for text and Geist Mono for numbers in tables and charts, stat values and small labels (SIL OFL, from Google Fonts). Prices stay in Geist, because the mono comma reads as a space.
 - Chips appear as chip tiles (`chipTile()` in app.js). Product images come from `data/images.csv`: Apple's own renders from the compare page, credited "© Apple Inc." on the Sources page (Lasha's decision, 2026-12-11; see docs/schema.md).
 - The chart colours `--s1`…`--s4` (light and dark) are a validated colour-blind-safe palette. Do not change them. The tier colours come from them.
+- Liquid Glass layer (end of `site/styles.css`, plain CSS, no library): glass on the header, tabs, segmented controls, round buttons, buttons, chart tooltips, boxes (`.card`, `.ai-group`), sticky table headers, fields and small pills, over a faint fixed colour wash on `html`. Tables and the Compare sticky column stay solid. Every glass rule has a solid fallback for no `backdrop-filter`, `prefers-reduced-transparency` and `prefers-contrast: more`. A `backdrop-filter` box traps `position: fixed` children, so a box holding a floating element (the Compare button) goes without the blur.
 - Icons are inline SVG, never emoji. Warning severity is shown by glyph, text label and colour together.
 - Check 390, 768, 1024 and 1440 px in light and dark mode. There must be no horizontal page scroll and no console errors.
 
