@@ -540,12 +540,56 @@ button.btn.primary { background: linear-gradient(180deg, color-mix(in srgb, #fff
 .chip-tile::before { content: ""; position: absolute; inset: 0 0 52% 0; background: linear-gradient(180deg, rgba(255, 255, 255, .16), transparent); pointer-events: none; }
 .chip-tile.none::before { display: none; }
 
+/* Page: a very faint colour wash, fixed to the window, so glass surfaces have something to pick up. */
+html { background-image:
+  radial-gradient(60vw 50vh at 8% 0%, color-mix(in srgb, var(--s1) 9%, transparent), transparent 70%),
+  radial-gradient(50vw 45vh at 100% 35%, color-mix(in srgb, var(--s3) 6%, transparent), transparent 70%),
+  radial-gradient(55vw 50vh at 30% 100%, color-mix(in srgb, var(--s2) 5%, transparent), transparent 70%);
+  background-attachment: fixed; }
+
+/* Boxes: frosted, with a light rim along the top and a deeper, softer shadow. */
+.card, .ai-group {
+  background: color-mix(in srgb, var(--surface) 84%, transparent);
+  backdrop-filter: blur(24px) saturate(160%); -webkit-backdrop-filter: blur(24px) saturate(160%);
+  border-color: var(--border); border-radius: 18px;
+  box-shadow: inset 0 1px 0 var(--glass-hi), 0 1px 2px rgba(0, 0, 0, .03), 0 14px 34px -14px rgba(0, 0, 0, .12);
+}
+:root[data-theme="dark"] .card, :root[data-theme="dark"] .ai-group { box-shadow: inset 0 1px 0 var(--glass-hi), 0 14px 34px -14px rgba(0, 0, 0, .7); }
+@media (prefers-color-scheme: dark) { :root:where(:not([data-theme="light"])) :is(.card, .ai-group) { box-shadow: inset 0 1px 0 var(--glass-hi), 0 14px 34px -14px rgba(0, 0, 0, .7); } }
+/* A blur would trap the floating Compare button inside its box, so that box goes without one. */
+.card:has(#m-compare) { backdrop-filter: none; -webkit-backdrop-filter: none; background: color-mix(in srgb, var(--surface) 94%, transparent); }
+.card.result, .card.upg-row { transition: box-shadow var(--fast), transform var(--fast); }
+.card.result:hover, .card.upg-row:hover { transform: translateY(-1px); box-shadow: inset 0 1px 0 var(--glass-hi), 0 2px 4px rgba(0, 0, 0, .04), 0 18px 40px -14px rgba(0, 0, 0, .18); }
+/* Tables stay solid so numbers stay crisp; only the corners follow the boxes. */
+.table-wrap { border-radius: 14px; }
+
+/* Sticky table headers: real glass, because rows scroll underneath. */
+thead th { background: color-mix(in srgb, var(--surface-2) 80%, transparent); backdrop-filter: blur(14px) saturate(160%); -webkit-backdrop-filter: blur(14px) saturate(160%); }
+
+/* Fields: recessed glass. */
+select, input[type="number"], input[type="search"] {
+  border-radius: 12px; background-color: color-mix(in srgb, var(--surface) 72%, transparent);
+  box-shadow: inset 0 1px 2px var(--glass-lo);
+}
+
+/* Rank badges, tags and price chips: small glass bubbles. */
+.result .rank { background: var(--glass-tint-strong); box-shadow: inset 0 1px 0 var(--glass-hi), 0 0 0 1px var(--border), 0 2px 6px rgba(0, 0, 0, .08); }
+.result:first-child .rank { background: var(--ink); box-shadow: inset 0 1px 0 rgba(255, 255, 255, .25), 0 2px 8px rgba(0, 0, 0, .2); }
+.tag, .upg-bodies li { background: color-mix(in srgb, var(--ink) 5%, transparent); box-shadow: inset 0 1px 0 var(--glass-hi), 0 0 0 .5px var(--border); }
+.upg-bodies li:first-child { box-shadow: inset 0 0 0 1.5px var(--ink), inset 0 2px 0 var(--glass-hi); }
+.upg-bar { background: color-mix(in srgb, var(--ink) 7%, transparent); box-shadow: inset 0 1px 2px var(--glass-lo); }
+
 /* Solid fallbacks. */
 @supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
   header.top, .icon-btn, .pill { background: var(--surface); }
   #m-compare:not(:disabled) { background: var(--accent); }
+  .card, .ai-group { background: var(--surface); }
+  thead th { background: var(--surface-2); }
 }
 @media (prefers-reduced-transparency: reduce), (prefers-contrast: more) {
+  html { background-image: none; }
+  .card, .ai-group { background: var(--surface); backdrop-filter: none; -webkit-backdrop-filter: none; }
+  thead th { background: var(--surface-2); backdrop-filter: none; -webkit-backdrop-filter: none; }
   header.top, .icon-btn, .pill { background: var(--surface); backdrop-filter: none; -webkit-backdrop-filter: none; }
   nav.tabs button[aria-selected="true"], .seg button[aria-pressed="true"] { background: var(--surface); }
   #m-compare:not(:disabled) { background: var(--accent); backdrop-filter: none; -webkit-backdrop-filter: none; }
