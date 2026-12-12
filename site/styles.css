@@ -465,3 +465,88 @@ footer { max-width: 1320px; margin: 0 auto; padding: var(--sp-4) var(--sp-5) var
   .upg-ov-head, .upg-ov-row { grid-template-columns: minmax(0, 6.5rem) 1fr 3rem 3.75rem; gap: var(--sp-2); }
   .upg-ov-name, .upg-ov-price { font-size: .75rem; }
 }
+
+/* ---------- Liquid Glass layer (preview) ----------
+   Glass is for the navigation and control layer that floats over content: header, tabs, segmented
+   controls, round buttons, chart tooltips and the floating Compare button. Cards, tables and charts
+   stay flat so the data reads cleanly. Solid fallbacks: no backdrop-filter support, reduced
+   transparency, more contrast. */
+:root {
+  --glass-tint: color-mix(in srgb, var(--surface) 62%, transparent);
+  --glass-tint-strong: color-mix(in srgb, var(--surface) 86%, transparent);
+  --glass-blur: blur(22px) saturate(190%);
+  --glass-hi: rgba(255, 255, 255, .75);
+  --glass-lo: rgba(0, 0, 0, .06);
+  --glass-rim: rgba(255, 255, 255, .6);
+  --glass-shadow: 0 1px 1px rgba(0, 0, 0, .04), 0 6px 20px rgba(0, 0, 0, .08);
+}
+@media (prefers-color-scheme: dark) {
+  :root:where(:not([data-theme="light"])) {
+    --glass-hi: rgba(255, 255, 255, .16); --glass-lo: rgba(0, 0, 0, .4); --glass-rim: rgba(255, 255, 255, .12);
+    --glass-shadow: 0 1px 1px rgba(0, 0, 0, .3), 0 8px 24px rgba(0, 0, 0, .45);
+  }
+}
+:root[data-theme="dark"] {
+  --glass-hi: rgba(255, 255, 255, .16); --glass-lo: rgba(0, 0, 0, .4); --glass-rim: rgba(255, 255, 255, .12);
+  --glass-shadow: 0 1px 1px rgba(0, 0, 0, .3), 0 8px 24px rgba(0, 0, 0, .45);
+}
+
+/* Header: thinner tint, stronger blur, a light rim along the top and a soft edge below. */
+header.top {
+  background: linear-gradient(180deg, color-mix(in srgb, var(--surface) 80%, transparent), color-mix(in srgb, var(--surface) 70%, transparent));
+  backdrop-filter: var(--glass-blur); -webkit-backdrop-filter: var(--glass-blur);
+  border-bottom: 0; box-shadow: inset 0 1px 0 var(--glass-hi), inset 0 -1px 0 var(--border), 0 10px 24px -18px rgba(0, 0, 0, .25);
+}
+
+/* Tabs: the selected tab is a raised glass capsule instead of an underline. Same total height. */
+nav.tabs { padding: 4px 2px; }
+nav.tabs button { min-height: 36px; border-bottom: 0; border-radius: 999px; padding: 0 14px; transition: color var(--fast), background var(--fast), box-shadow var(--fast); }
+nav.tabs button:hover { background: color-mix(in srgb, var(--ink) 5%, transparent); }
+nav.tabs button[aria-selected="true"] {
+  background: var(--glass-tint-strong);
+  box-shadow: inset 0 1px 0 var(--glass-hi), inset 0 -1px 0 var(--glass-lo), 0 0 0 1px var(--border), 0 2px 8px rgba(0, 0, 0, .08);
+}
+
+/* Segmented controls: recessed track, raised glass thumb. */
+.seg { border-radius: 999px; background: color-mix(in srgb, var(--ink) 6%, transparent); box-shadow: inset 0 1px 2px var(--glass-lo); }
+.seg button { border-radius: 999px; }
+.seg button[aria-pressed="true"] {
+  background: var(--glass-tint-strong);
+  box-shadow: inset 0 1px 0 var(--glass-hi), 0 0 0 .5px var(--border), 0 2px 6px rgba(0, 0, 0, .12);
+}
+
+/* Round buttons and the status pill. */
+.icon-btn, .pill {
+  background: var(--glass-tint); backdrop-filter: var(--glass-blur); -webkit-backdrop-filter: var(--glass-blur);
+  border: 1px solid var(--glass-rim); box-shadow: inset 0 1px 0 var(--glass-hi), var(--glass-shadow);
+}
+.icon-btn:hover { background: var(--glass-tint-strong); }
+
+/* Buttons become capsules with a light top edge; the primary one keeps the solid accent. */
+button.btn { border-radius: 999px; box-shadow: inset 0 1px 0 var(--glass-hi), 0 1px 2px rgba(0, 0, 0, .06); }
+button.btn.primary { background: linear-gradient(180deg, color-mix(in srgb, #fff 14%, var(--accent)), var(--accent)); box-shadow: inset 0 1px 0 rgba(255, 255, 255, .35), 0 2px 8px color-mix(in srgb, var(--accent) 35%, transparent); }
+
+/* Compare: once rows are picked, the button floats above the table as a glass capsule. */
+#m-compare:not(:disabled) {
+  position: fixed; left: 50%; bottom: max(20px, env(safe-area-inset-bottom)); transform: translateX(-50%); z-index: 20;
+  height: 48px; padding: 0 var(--sp-5); font-weight: 600; color: #fff; border: 1px solid rgba(255, 255, 255, .25);
+  background: color-mix(in srgb, var(--accent) 82%, transparent); backdrop-filter: var(--glass-blur); -webkit-backdrop-filter: var(--glass-blur);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, .4), 0 10px 30px color-mix(in srgb, var(--accent) 40%, transparent);
+}
+#m-compare:not(:disabled):hover { background: color-mix(in srgb, var(--accent-ink) 88%, transparent); }
+
+/* Chip tiles: a glass sheen on the top half. */
+.chip-tile { box-shadow: inset 0 1px 0 rgba(255, 255, 255, .22), inset 0 0 0 1px rgba(255, 255, 255, .08); }
+.chip-tile::before { content: ""; position: absolute; inset: 0 0 52% 0; background: linear-gradient(180deg, rgba(255, 255, 255, .16), transparent); pointer-events: none; }
+.chip-tile.none::before { display: none; }
+
+/* Solid fallbacks. */
+@supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
+  header.top, .icon-btn, .pill { background: var(--surface); }
+  #m-compare:not(:disabled) { background: var(--accent); }
+}
+@media (prefers-reduced-transparency: reduce), (prefers-contrast: more) {
+  header.top, .icon-btn, .pill { background: var(--surface); backdrop-filter: none; -webkit-backdrop-filter: none; }
+  nav.tabs button[aria-selected="true"], .seg button[aria-pressed="true"] { background: var(--surface); }
+  #m-compare:not(:disabled) { background: var(--accent); backdrop-filter: none; -webkit-backdrop-filter: none; }
+}

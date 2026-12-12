@@ -274,7 +274,8 @@ function baseOpts() {
     animationDuration: 300,
     tooltip: {
       backgroundColor: css("--surface"), borderColor: css("--border"), textStyle: { color: css("--ink"), fontSize: 13 },
-      extraCssText: "box-shadow: 0 4px 16px rgba(0,0,0,.12); border-radius: 8px;",
+      // Glass tooltip; extraCssText comes after ECharts' own background, so it wins.
+      extraCssText: "box-shadow: inset 0 1px 0 var(--glass-hi), 0 8px 24px rgba(0,0,0,.14); border-radius: 12px; background-color: color-mix(in srgb, var(--surface) 78%, transparent) !important; backdrop-filter: blur(18px) saturate(180%); -webkit-backdrop-filter: blur(18px) saturate(180%);",
     },
     axisCommon: {
       axisLine: { lineStyle: { color: axis } }, axisTick: { show: false },
