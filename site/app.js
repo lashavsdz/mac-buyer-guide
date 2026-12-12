@@ -288,9 +288,11 @@ function baseOpts() {
 function chipMetricsAvailable() {
   return Object.keys(CHIP_METRICS).filter(k => D.chip_bins.some(b => chipScore(b.chip_key, k)));
 }
+// End a linear axis just past the data instead of at the next round number.
+const tightMax = log => log ? undefined : v => v.max * 1.04;
 function topBinScore(chipId, metric) {
   const cands = D.chip_bins.filter(b => b.chip_id === chipId).map(b => ({ b, s: chipScore(b.chip_key, metric) })).filter(x => x.s);
-  cands.sort((x, y) => y.s.value - x.s.value);
+  cands.sort((x, y) => y.s.value - x.s.value || (x.s.kind === "estimate") - (y.s.kind === "estimate"));
   return cands[0] ?? null;
 }
 function renderChips() {
@@ -355,14 +357,18 @@ function renderChips() {
       { type: "bar", stack: "band", data: lo, barWidth: 22, itemStyle: { color: "transparent" }, silent: true, tooltip: { show: false }, emphasis: { disabled: true } },
       { type: "bar", stack: "band", data: span, barWidth: 22, itemStyle: { color: css("--band"), borderRadius: 11 }, silent: true, tooltip: { show: false }, emphasis: { disabled: true } },
     );
-    for (const t of tiers) if (pts[t]) series.push({ name: TIER[t].label, type: "scatter", data: pts[t], symbolSize: 15, z: 3, emphasis: { scale: 1.25 } });
+    for (const t of tiers) if (pts[t]) series.push({
+      name: TIER[t].label, type: "scatter", data: pts[t], symbolSize: 15, z: 3,
+      emphasis: { scale: 1.6, focus: "self", itemStyle: { shadowBlur: 16, shadowColor: css(TIER[t].color) } },
+      blur: { itemStyle: { opacity: .3 } },
+    });
     const neo = chips["a18-pro"] && topBinScore("a18-pro", metric);
     const firstDots = series.find(x => x.type === "scatter");
     if (neo && firstDots) {
       firstDots.markLine = {
         symbol: "none", silent: true,
         lineStyle: { color: css("--ink-2"), type: [6, 4], width: 1.5 },
-        label: { formatter: `Neo ${nf.format(neo.s.value)}`, position: "end", color: css("--ink-2"), fontFamily: css("--font-mono"), fontSize: 11 },
+        label: { formatter: `Neo ${nf.format(neo.s.value)}`, position: "end", ...(!zero && !log ? { align: "left", padding: [0, 0, 0, 4] } : {}), color: css("--ink-2"), fontFamily: css("--font-mono"), fontSize: 11 },
         data: [{ xAxis: neo.s.value }],
       };
     }
@@ -386,6 +392,7 @@ function renderChips() {
       if (!chip) return `<span class="chip-tile none tier-${t}" title="No ${f.toUpperCase()} ${TIER[t].label.replace(" (desktop)", "")}"><b>—</b><small>${t}</small></span>`;
       return chipTile(chip, `tier-${t}${topBinScore(chip.chip_id, metric) ? "" : " nodata"}`);
     }).join("")).join("");
+    linkTilesToChart(c, series);
     // Size the chart only after the tile and best-score columns beside it have taken their width.
     c.resize();
     c.setOption({
@@ -402,16 +409,21 @@ function renderChips() {
             + `<br><span class="muted small">${d.s.kind === "estimate" ? "Estimate · " : ""}${d.s.sources.map(id => esc(sourcesById[id]?.publisher ?? id)).join(", ")}</span>`;
         },
       },
-      xAxis: { type: log ? "log" : "value", min: xMin, ...o.axisCommon, axisLine: { show: false }, axisLabel: { ...o.axisCommon.axisLabel, formatter: v => v >= 1000 ? `${nf.format(v / 1000)}k` : nf.format(v) } },
+      xAxis: { type: log ? "log" : "value", min: xMin, max: tightMax(log), ...o.axisCommon, splitLine: { ...o.axisCommon.splitLine, showMaxLine: log, showMinLine: xMin == null }, axisLine: { show: false }, axisLabel: { ...o.axisCommon.axisLabel, showMaxLabel: log, showMinLabel: xMin == null, formatter: v => v >= 1000 ? `${nf.format(v / 1000)}k` : nf.format(v) } },
       yAxis: { type: "category", data: cats, axisLine: { show: false }, axisTick: { show: false }, axisLabel: { show: false }, splitLine: { show: false } },
       series,
     });
+    // An axis start that falls between ticks gets no label or line; one on the tick grid keeps both.
+    if (xMin != null) {
+      const iv = c.getModel().getComponent("xAxis", 0).axis.scale.getInterval(), k = xMin / iv;
+      if (Math.abs(k - Math.round(k)) < 1e-6) c.setOption({ xAxis: { axisLabel: { showMinLabel: true }, splitLine: { showMinLine: true } } });
+    }
   } else {
     rows.sort((a, b) => a.value - b.value);
     c.setOption({
       ...o, grid: { left: 170, right: 70, top: 10, bottom: 30 },
       tooltip: { ...o.tooltip, trigger: "item", formatter: p => { const r = rows[p.dataIndex]; return `<strong>${esc(binLabel(r.bin))}</strong><br>${nf.format(r.value)}${unit ? " " + unit : ""}${r.s.kind === "estimate" ? " <span class='muted'>(estimate)</span>" : ""}`; } },
-      xAxis: { type: log ? "log" : "value", scale: !zero && !log, ...o.axisCommon, splitNumber: innerWidth < 600 ? 3 : 5, axisLabel: { color: css("--ink-2"), hideOverlap: true, formatter: v => v >= 1000 && innerWidth < 600 ? `${nf.format(v / 1000)}k` : nf.format(v) } },
+      xAxis: { type: log ? "log" : "value", scale: !zero && !log, max: tightMax(log), ...o.axisCommon, splitLine: { ...o.axisCommon.splitLine, showMaxLine: log }, splitNumber: innerWidth < 600 ? 3 : 5, axisLabel: { color: css("--ink-2"), hideOverlap: true, showMaxLabel: log, formatter: v => v >= 1000 && innerWidth < 600 ? `${nf.format(v / 1000)}k` : nf.format(v) } },
       yAxis: { type: "category", data: rows.map(r => binLabel(r.bin)), ...o.axisCommon, splitLine: { show: false }, axisLabel: { color: css("--ink"), fontSize: 11 } },
       series: [{
         type: "bar", barMaxWidth: 14, barCategoryGap: "30%",
@@ -438,6 +450,46 @@ function renderChips() {
   $("#c-table").innerHTML = `<table><thead><tr><th>Chip</th><th class="num">CPU cores</th><th class="num">GPU cores</th><th class="num">${esc(CHIP_METRICS[metric].short)}</th><th>Kind</th><th>Sources</th></tr></thead><tbody>`
     + rows.sort((a, b) => b.value - a.value).map(r => `<tr><td><span class="tier-dot" style="background:var(${TIER[r.chip.tier].color})"></span>${esc(r.chip.name)}</td><td class="num">${r.bin.cpu_cores}</td><td class="num">${r.bin.gpu_cores}</td><td class="num">${nf.format(r.value)}</td><td>${r.s.kind}</td><td class="small">${r.s.sources.map(srcLink).join(", ")}</td></tr>`).join("")
     + "</tbody></table>";
+}
+// Chip tiles and chart points highlight each other: hover or focus previews, click pins until clicked again.
+let tilePinned = null;
+function linkTilesToChart(c, series) {
+  const at = {};
+  series.forEach((s, si) => s.type === "scatter" && s.data.forEach((d, di) => { at[d.chip.chip_id] = { seriesIndex: si, dataIndex: di }; }));
+  const tiles = {};
+  for (const el of document.querySelectorAll("#c-tiles .chip-tile")) {
+    const id = D.chips.find(x => x.name === el.title.split(" · ")[0])?.chip_id;
+    if (!id || !at[id]) continue;
+    tiles[id] = el;
+    el.dataset.chip = id; el.tabIndex = 0; el.setAttribute("role", "button");
+    el.setAttribute("aria-label", `Highlight ${el.title} on the chart`);
+  }
+  const mark = id => Object.entries(tiles).forEach(([k, el]) => { el.classList.toggle("active", k === id); el.setAttribute("aria-pressed", k === tilePinned); });
+  const show = id => {
+    c.dispatchAction({ type: "downplay" });
+    if (!id || !at[id]) { c.dispatchAction({ type: "hideTip" }); mark(null); return; }
+    c.dispatchAction({ type: "highlight", ...at[id] });
+    c.dispatchAction({ type: "showTip", ...at[id] });
+    mark(id);
+  };
+  const preview = id => show(id ?? tilePinned);
+  const pin = id => { tilePinned = tilePinned === id ? null : id; show(tilePinned); };
+  if (tilePinned && !at[tilePinned]) tilePinned = null;
+  for (const [id, el] of Object.entries(tiles)) {
+    el.addEventListener("mouseenter", () => preview(id));
+    el.addEventListener("mouseleave", () => preview(null));
+    el.addEventListener("focus", () => preview(id));
+    el.addEventListener("blur", () => preview(null));
+    el.addEventListener("click", () => pin(id));
+    el.addEventListener("keydown", e => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); pin(id); } });
+  }
+  c.off("mouseover"); c.off("mouseout"); c.off("click"); c.getZr().off("click");
+  c.on("mouseover", { seriesType: "scatter" }, p => mark(p.data.chip.chip_id));
+  c.on("mouseout", { seriesType: "scatter" }, () => preview(null));
+  c.on("click", { seriesType: "scatter" }, p => pin(p.data.chip.chip_id));
+  // A click on empty chart space unpins.
+  c.getZr().on("click", e => { if (!e.target && tilePinned) pin(tilePinned); });
+  if (tilePinned) show(tilePinned);
 }
 // Headline numbers for the chart header: fastest chip, newest base chip vs the one before it and vs the first.
 function chipStats(metric, tiers) {
@@ -1264,6 +1316,32 @@ async function init() {
   wire();
   setView(RENDER[state.view] ? state.view : "find");
 }
+// A horizontally scrollable .table-wrap is the sticky container for its thead, so native
+// sticky never fires against the page. Slide the header row under the page header instead.
+function pinTableHeads() {
+  const hdr = document.querySelector("header.top");
+  let raf = 0;
+  const update = () => {
+    raf = 0;
+    const top = hdr.getBoundingClientRect().bottom;
+    document.querySelectorAll(".table-wrap:not(#cmp-table)").forEach(w => {
+      const head = w.querySelector(":scope > table > thead");
+      if (!head || !w.offsetParent) return;
+      const r = w.getBoundingClientRect();
+      const y = Math.max(0, Math.min(top - r.top, r.height - head.offsetHeight));
+      w.style.setProperty("--head-y", y + "px");
+      w.classList.toggle("head-pinned", y > 0);
+    });
+  };
+  const queue = () => { raf ||= requestAnimationFrame(update); };
+  addEventListener("scroll", queue, { passive: true });
+  addEventListener("resize", queue);
+  new MutationObserver(queue).observe(document.querySelector("main"), { childList: true, subtree: true });
+  document.addEventListener("toggle", queue, true);
+  queue();
+}
+
+pinTableHeads();
 init().catch(err => {
   document.querySelector("main").innerHTML = `<div class="card">Could not load data.json (${esc(err.message)}). Serve the site over HTTP, e.g. <code>python -m http.server -d site</code>.</div>`;
   console.error(err);

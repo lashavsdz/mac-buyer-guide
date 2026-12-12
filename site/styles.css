@@ -198,6 +198,8 @@ table { border-collapse: collapse; width: 100%; font-size: .875rem; }
 th, td { padding: 10px 12px; text-align: left; border-bottom: 1px solid var(--grid); vertical-align: top; }
 tbody tr:last-child > * { border-bottom: 0; }
 thead th { font-family: var(--font); position: sticky; top: 0; z-index: 2; background: var(--surface-2); color: var(--ink-2); font-size: .8125rem; font-weight: 600; white-space: nowrap; }
+.table-wrap thead th { transform: translateY(var(--head-y, 0px)); }
+.table-wrap.head-pinned thead th { box-shadow: 0 1px 0 var(--border), 0 6px 12px -8px color-mix(in srgb, var(--ink) 30%, transparent); }
 th.sortable { cursor: pointer; user-select: none; }
 th.sortable:hover { color: var(--ink); }
 th[aria-sort="ascending"]::after { content: " ▲"; font-size: .7em; }
@@ -286,6 +288,12 @@ a.t-link:hover strong, a.t-link:focus-visible strong { text-decoration: underlin
 .chip-tile b { font: 700 1.125rem/1 var(--font); letter-spacing: -0.03em; }
 .chip-tile small { font: 500 .625rem/1 var(--font-mono); letter-spacing: .08em; text-transform: uppercase; opacity: .8; margin-top: 4px; }
 .chip-tile.nodata { opacity: .35; }
+.tile-grid .chip-tile[data-chip] { cursor: pointer; transition: transform var(--fast), box-shadow var(--fast); }
+.tile-grid .chip-tile[data-chip]:hover { transform: translateY(-1px); }
+.tile-grid .chip-tile.active { transform: scale(1.06); box-shadow: 0 0 0 1px color-mix(in srgb, var(--tc) 70%, transparent), 0 0 8px 1px color-mix(in srgb, var(--tc) 60%, transparent), 0 0 16px 3px color-mix(in srgb, var(--tc) 28%, transparent); animation: tile-glow 2.4s ease-in-out infinite; }
+@keyframes tile-glow { 50% { box-shadow: 0 0 0 1px color-mix(in srgb, var(--tc) 80%, transparent), 0 0 11px 2px color-mix(in srgb, var(--tc) 70%, transparent), 0 0 22px 5px color-mix(in srgb, var(--tc) 34%, transparent); } }
+@media (prefers-reduced-motion: reduce) { .tile-grid .chip-tile.active { animation: none; } }
+.tile-grid .chip-tile[data-chip]:focus-visible { outline: none; box-shadow: 0 0 0 2px var(--surface), 0 0 0 4.5px var(--accent); }
 .chip-tile.none { background: none; box-shadow: none; border: 1.5px dashed var(--axis); color: var(--ink-2); }
 .chip-tile.none::after { display: none; }
 .chip-tile.sm { width: 34px; height: 34px; border-radius: 8px; }
