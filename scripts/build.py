@@ -100,6 +100,7 @@ class Chip(Row):
     prores_engines: Optional[int] = None
     gpu_neural_accel: Optional[bool] = None
     source_id: str
+    bandwidth_source_id: Optional[str] = None
 
     @field_validator("chip_id")
     @classmethod
@@ -445,6 +446,9 @@ def main(data_dir: Path = DATA, out: Path = OUT) -> int:
             sid = getattr(r, "source_id", None)
             if name != "sources" and sid not in sources:
                 errors.append(f"{name}: unknown source_id {sid!r}")
+    for r in d["chips"]:
+        if r.bandwidth_source_id and r.bandwidth_source_id not in sources:
+            errors.append(f"chips: unknown bandwidth_source_id {r.bandwidth_source_id!r}")
     for r in d["chip_bins"]:
         if r.chip_id not in chips:
             errors.append(f"chip_bins: unknown chip_id {r.chip_id}")
@@ -514,6 +518,7 @@ def main(data_dir: Path = DATA, out: Path = OUT) -> int:
 
     # A source counts as used if a row cites it or the site code links it (e.g. a chart footnote).
     used = {getattr(r, "source_id", None) for name, rows in d.items() if name != "sources" for r in rows}
+    used |= {r.bandwidth_source_id for r in d["chips"] if r.bandwidth_source_id}
     app_text = "".join((out.parent / f).read_text(encoding="utf-8") for f in ("app.js", "index.html") if (out.parent / f).exists())
     for s in sorted(sources - used):
         if f'"{s}"' not in app_text:

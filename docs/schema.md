@@ -34,7 +34,8 @@ The `line` part of a `model_id` is `mba` for MacBook Air, `mbp` for MacBook Pro 
 | process | e.g. `TSMC N5`, `TSMC N3B` |
 | transistors_bn | billions; empty where no source states it (M4 Pro/Max, the M5 family, M6) |
 | mem_type | e.g. `LPDDR4X-4266`, `LPDDR5X-9600`; empty for M6, which Apple has not specified |
-| mem_bandwidth_gbs | peak memory bandwidth in GB/s |
+| mem_bandwidth_gbs | peak memory bandwidth in GB/s, as Apple states it (Tech Specs or Newsroom, e.g. 200 not the computed 204.8). Apple gives none for the M1 (68.25, from the row's source) and only "over 800GB/s" for the M3 Ultra (819.2, from the row's source). The M6 is Apple's "up to 170GB/s": its 16 GB configuration has 153 GB/s, which a chip-level value cannot show |
+| bandwidth_source_id | optional: the source of `mem_bandwidth_gbs` when it is not the row's `source_id` (must exist in sources.csv) |
 | max_ram_gb | most unified memory offered on this chip |
 | neural_tops | Neural Engine TOPS as Apple states it, read from the row's source. In each Wikipedia comparison table, Pro and Max chips share their family's figure and Ultras have double. Empty for the M5 Ultra and M6: Apple gives core counts (32-core, Dual 16-core) but no TOPS. Not comparable across M3 → M4 (reportedly FP16 before, INT8 from M4); the Chips tab says so |
 | hw_raytracing, mesh_shading, av1_decode | booleans. Checked on 2026-12-11 against the row's source and Apple's Tech Specs "Media Engine" and GPU lines (Mac Studio pages for the Ultras). M6 `mesh_shading` is empty: no Apple or Wikipedia text states it |

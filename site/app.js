@@ -1377,7 +1377,8 @@ function renderSources() {
   $("#img-table").innerHTML = `<table><thead><tr><th>Photo</th><th>Used for</th><th>Author</th><th>Licence</th></tr></thead><tbody>`
     + (D.images ?? []).map(im => `<tr><td><a href="${esc(sourcesById[im.source_id]?.url)}" target="_blank" rel="noopener">${photo({ model_id: im.applies_to.split(";")[0] }, "sm")}</a></td><td class="small">${usedFor(im).map(esc).join("<br>")}</td><td>${esc(im.author)}</td><td>${im.license_url ? `<a href="${esc(im.license_url)}" target="_blank" rel="noopener">${esc(im.license)}</a>` : esc(im.license)}</td></tr>`).join("")
     + "</tbody></table>";
-  const used = id => ["chips", "chip_bins", "models", "variants", "benchmarks", "prices", "gotchas", "images", "llm_models", "llm_quants", "llm_scores", "llm_speed"].reduce((n, k) => n + (D[k] ?? []).filter(r => r.source_id === id).length, 0);
+  const used = id => ["chips", "chip_bins", "models", "variants", "benchmarks", "prices", "gotchas", "images", "llm_models", "llm_quants", "llm_scores", "llm_speed"].reduce((n, k) => n + (D[k] ?? []).filter(r => r.source_id === id).length, 0)
+    + D.chips.filter(c => c.bandwidth_source_id === id).length;
   const q = normQ(state.sq ?? "");
   if (document.activeElement !== $("#s-q")) $("#s-q").value = state.sq ?? "";
   const list = [...D.sources].filter(s => !q || normQ(`${s.title} ${s.publisher} ${s.url}`).includes(q)).sort((a, b) => a.publisher.localeCompare(b.publisher));
