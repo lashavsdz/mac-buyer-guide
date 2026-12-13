@@ -1074,12 +1074,24 @@ function calibrateAI() {
 const usableGB = ram => ram <= 36 ? ram * 2 / 3 : ram * 0.75;
 // Rough KV-cache and runtime allowance: grows with context and with model size.
 const overheadGB = (size, ctx) => 1 + size * (ctx >= 32 ? 0.25 : 0.08);
-const needGB = (q, ctx) => q.size_gb + overheadGB(q.size_gb, ctx);
+// offload_gb is a lookup table (Qwen4's n-gram table) that llama.cpp can leave on the SSD and reads a few rows of per
+// word, so the context allowance and the speed use only the part that stays in memory.
+const residentGB = q => q.size_gb - (q.offload_gb ?? 0);
+const needGB = (q, ctx, ssd = false) => (ssd ? residentGB(q) : q.size_gb) + overheadGB(residentGB(q), ctx);
+// Whole file first; with an offloadable table, the same check with the table left on the SSD.
+function fitOf(q, ram, ctx) {
+  const use = usableGB(ram), off = q.offload_gb != null;
+  if (needGB(q, ctx) <= use) return { fit: "fits", ssd: false };
+  if (off && needGB(q, ctx, true) <= use) return { fit: "fits", ssd: true };
+  if (needGB(q, ctx) <= ram * 0.9) return { fit: "tight", ssd: false };
+  if (off && needGB(q, ctx, true) <= ram * 0.9) return { fit: "tight", ssd: true };
+  return { fit: "no", ssd: false };
+}
 // The biggest file of 3 bits or more that fits the default GPU limit, then a 2-bit one that fits, then the same two
 // that are only "tight", else the smallest file (too big).
 function bestFit(rows, ram, ctx) {
   const ok = rows.filter(r => { const b = quantBits(r.quant); return b >= 2 && b <= 8; }).sort((a, b) => b.size_gb - a.size_gb);
-  const hi = r => quantBits(r.quant) >= MIN_BITS, use = usableGB(ram), fits = r => needGB(r, ctx) <= use, tight = r => needGB(r, ctx) <= ram * 0.9;
+  const hi = r => quantBits(r.quant) >= MIN_BITS, fits = r => fitOf(r, ram, ctx).fit === "fits", tight = r => fitOf(r, ram, ctx).fit === "tight";
   return ok.find(r => hi(r) && fits(r)) ?? ok.find(fits) ?? ok.find(r => hi(r) && tight(r)) ?? ok.find(tight) ?? ok[ok.length - 1] ?? null;
 }
 function quantFor(llmId, qk, ram, ctx) {
@@ -1126,16 +1138,15 @@ function aaIndex(llmId) {
 }
 // One row per LLM for a given Mac: does it fit, and how fast.
 function aiRows(v, ram, qk, ctx, promptK = 8) {
-  const use = usableGB(ram);
   return (D.llm_models ?? []).map(llm => {
     const q = quantFor(llm.llm_id, qk, ram, ctx);
     const size = q?.size_gb ?? null;
-    const need = size != null ? size + overheadGB(size, ctx) : null;
-    const fit = need == null ? "unknown" : need <= use ? "fits" : need <= ram * 0.9 ? "tight" : "no";
+    const f = q ? fitOf(q, ram, ctx) : { fit: "unknown", ssd: false };
+    const need = q ? needGB(q, ctx, f.ssd) : null, fit = f.fit, ssd = f.ssd;
     const meas = size != null ? measuredTps(v.chip_key, llm.llm_id, q) : null;
-    const tps = meas ? meas.tps : size != null ? predictTps(v.chip_key, llm, size) : null;
+    const tps = meas ? meas.tps : size != null ? predictTps(v.chip_key, llm, residentGB(q)) : null;
     const low = q != null && quantBits(q.quant) < MIN_BITS;
-    return { llm, q, size, need, fit, low, tps, measured: !!meas, aa: aaIndex(llm.llm_id), wait: ttft(v.chip_key, llm, q, promptK) };
+    return { llm, q, size, need, fit, ssd, low, tps, measured: !!meas, aa: aaIndex(llm.llm_id), wait: ttft(v.chip_key, llm, q, promptK) };
   });
 }
 // How well the prediction matches every measured row (shown in the method note).
@@ -1145,7 +1156,7 @@ function aiValidation() {
     const llm = (D.llm_models ?? []).find(m => m.llm_id === r.llm_id);
     const q = (D.llm_quants ?? []).find(x => x.llm_id === r.llm_id && x.quant === r.quant);
     if (!llm || !q || r.tg_tps == null) continue;
-    const p = predictTps(r.chip_key, llm, q.size_gb);
+    const p = predictTps(r.chip_key, llm, residentGB(q));
     if (p) errs.push(Math.abs(p / r.tg_tps - 1));
   }
   return errs.length ? { n: errs.length, mape: median(errs) * 100 } : null;
@@ -1171,10 +1182,12 @@ const FIT_LABEL = { fits: "Fits", tight: "Tight", no: "Too big", unknown: "No si
 function fitHtml(f) {
   return `<span class="fit-tag ${f}">${FIT_LABEL[f]}</span>`;
 }
-function quantHtml(q, runs = true) {
+const SSD_TIP = "Runs in llama.cpp with the n-gram table read from the SSD: --load-mode mmap --lazy-mode on -ot per_layer_token_embd=CPU";
+function quantHtml(q, runs = true, ssd = false) {
   if (!q) return fmt(null);
   const b = quantBits(q.quant), low = runs && b < MIN_BITS;
-  const tags = [/bit/i.test(q.quant) ? null : `${nf.format(b)}-bit`, low ? `<span title="Below 3 bits answers drift and can loop">big quality loss</span>` : null].filter(Boolean);
+  const tags = [/bit/i.test(q.quant) ? null : `${nf.format(b)}-bit`, low ? `<span title="Below 3 bits answers drift and can loop">big quality loss</span>` : null,
+    runs && ssd ? `<span title="${esc(SSD_TIP)}">${nf.format(q.offload_gb)} GB n-gram table on SSD</span>` : null].filter(Boolean);
   return `${esc(q.quant)}${tags.length ? ` <span class="muted">${tags.join(", ")}</span>` : ""}`;
 }
 function tpsHtml(r) {
@@ -1259,7 +1272,7 @@ function renderAI() {
     const guess = pts.map(r => r.tps > mid ? "left" : "right");
     c.setOption({
       ...o, grid: { left: 40, right: 24, top: 36, bottom: 44 },
-      tooltip: { ...o.tooltip, trigger: "item", formatter: p => { const r = p.data.r; return `<strong>${esc(r.llm.name)}</strong> <span class="muted">${esc(r.q.quant)} · ${nf.format(r.size)} GB</span><br>${nf.format(r.tps)} tok/s ${r.measured ? "(measured)" : "(predicted)"}<br>Intelligence index ${nf.format(r.aa)}`; } },
+      tooltip: { ...o.tooltip, trigger: "item", formatter: p => { const r = p.data.r; return `<strong>${esc(r.llm.name)}</strong> <span class="muted">${esc(r.q.quant)} · ${nf.format(r.size)} GB${r.ssd ? `, ${nf.format(r.q.offload_gb)} GB on SSD` : ""}</span><br>${nf.format(r.tps)} tok/s ${r.measured ? "(measured)" : "(predicted)"}<br>Intelligence index ${nf.format(r.aa)}`; } },
       xAxis: { type: "log", min: 10 ** Math.floor(Math.log10(Math.min(USABLE_TPS, ...pts.map(r => r.tps)) * 0.8)), name: "tokens / second (log)", nameLocation: "middle", nameGap: 28, ...o.axisCommon, axisLabel: { ...o.axisCommon.axisLabel, formatter: x => nf.format(x) } },
       yAxis: { type: "value", min: 0, ...o.axisCommon },
       series: series(guess),
@@ -1270,13 +1283,13 @@ function renderAI() {
   const order = { fits: 0, tight: 1, no: 2, unknown: 3 };
   const sorted = [...rows].sort((a, b) => order[a.fit] - order[b.fit] || (b.aa ?? -1) - (a.aa ?? -1) || (b.tps ?? 0) - (a.tps ?? 0));
   $("#ai-table").innerHTML = `<table><thead><tr><th>Model</th><th class="num">Parameters</th><th>Quant</th><th class="num">File GB</th><th>On this Mac</th><th class="num">tok/s</th><th class="num">First word, ${pk}k prompt</th><th class="num">Intelligence index</th><th>Released</th></tr></thead><tbody>`
-    + sorted.map(r => `<tr class="${r.fit}"><td>${esc(r.llm.name)}</td><td class="num">${nf.format(r.llm.params_total_b)}B${r.llm.arch === "moe" ? ` <span class="muted">(${nf.format(r.llm.params_active_b)}B active)</span>` : ""}</td><td>${quantHtml(r.q, r.fit !== "no")}</td><td class="num">${r.size != null ? nf.format(r.size) : fmt(null)}</td><td>${fitHtml(r.fit)}</td><td class="num">${r.fit === "no" ? fmt(null) : tpsHtml(r)}</td><td class="num">${r.fit === "no" ? fmt(null) : ttftHtml(r.wait)}</td><td class="num">${r.aa != null ? nf.format(r.aa) : fmt(null)}</td><td>${esc(r.llm.released ?? "")}</td></tr>`).join("")
+    + sorted.map(r => `<tr class="${r.fit}"><td>${esc(r.llm.name)}</td><td class="num">${nf.format(r.llm.params_total_b)}B${r.llm.arch === "moe" ? ` <span class="muted">(${nf.format(r.llm.params_active_b)}B active)</span>` : ""}</td><td>${quantHtml(r.q, r.fit !== "no", r.ssd)}</td><td class="num">${r.size != null ? nf.format(r.size) : fmt(null)}</td><td>${fitHtml(r.fit)}</td><td class="num">${r.fit === "no" ? fmt(null) : tpsHtml(r)}</td><td class="num">${r.fit === "no" ? fmt(null) : ttftHtml(r.wait)}</td><td class="num">${r.aa != null ? nf.format(r.aa) : fmt(null)}</td><td>${esc(r.llm.released ?? "")}</td></tr>`).join("")
     + "</tbody></table>";
 
   // Which Mac for a chosen model.
   // Default: the smartest model that at least one MacBook can hold.
   const maxRam = Math.max(...variants.map(x => x.maxRam)), maxUse = usableGB(maxRam), qd = AI_QUANTS[qk];
-  const holdable = m => { const qq = quantFor(m.llm_id, qk, maxRam, ctx); return qq && quantBits(qq.quant) >= MIN_BITS && needGB(qq, ctx) <= maxUse; };
+  const holdable = m => { const qq = quantFor(m.llm_id, qk, maxRam, ctx); return qq && quantBits(qq.quant) >= MIN_BITS && fitOf(qq, maxRam, ctx).fit === "fits"; };
   const lid = (D.llm_models.find(m => m.llm_id === state.ail) ?? [...D.llm_models].filter(holdable).sort((a, b) => (aaIndex(b.llm_id) ?? -1) - (aaIndex(a.llm_id) ?? -1))[0] ?? D.llm_models[0]).llm_id;
   const llm = D.llm_models.find(m => m.llm_id === lid);
   const scope = state.aiscope ?? "all";
@@ -1287,10 +1300,10 @@ function renderAI() {
   // better file (3-bit, then 2-bit, only where nothing bigger fits on that Mac), with the biggest file that RAM holds.
   const pickFor = mv => {
     const opts = [...mv.ramOpts].sort((a, b) => a - b);
-    if (fixedQ) { const r = opts.find(x => usableGB(x) >= needGB(fixedQ, ctx)); return r == null ? null : { q: fixedQ, r }; }
+    if (fixedQ) { const r = opts.find(x => fitOf(fixedQ, x, ctx).fit === "fits"); return r == null ? null : { q: fixedQ, r, ssd: fitOf(fixedQ, r, ctx).ssd }; }
     for (const floor of [4, MIN_BITS, 2]) for (const r of opts) {
-      const q = bestFit(files, r, ctx);
-      if (q && quantBits(q.quant) >= floor && needGB(q, ctx) <= usableGB(r)) return { q, r };
+      const q = bestFit(files, r, ctx), f = q && fitOf(q, r, ctx);
+      if (q && quantBits(q.quant) >= floor && f.fit === "fits") return { q, r, ssd: f.ssd };
     }
     return null;
   };
@@ -1299,11 +1312,11 @@ function renderAI() {
     if (scope === "new" && !mv.current) continue;
     const pick = pickFor(mv);
     if (!pick) continue;
-    const { q, r } = pick;
+    const { q, r, ssd } = pick;
     const meas = measuredTps(mv.chip_key, lid, q);
-    const tps = meas ? meas.tps : predictTps(mv.chip_key, llm, q.size_gb);
+    const tps = meas ? meas.tps : predictTps(mv.chip_key, llm, residentGB(q));
     const pr = priceFor(mv, "any");
-    macs.push({ mv, r, q, tps, measured: !!meas, pr, wait: ttft(mv.chip_key, llm, q, pk) });
+    macs.push({ mv, r, q, ssd, tps, measured: !!meas, pr, wait: ttft(mv.chip_key, llm, q, pk) });
   }
   macs.sort((a, b) => (b.tps ?? 0) - (a.tps ?? 0));
   const common = `${macs.length} configurations can hold it; each row groups the bodies with the same chip, RAM, file and speed. Prices are tracked for the base RAM only, so where more is needed the price shown is the base one plus a RAM upgrade.`;
@@ -1314,8 +1327,8 @@ function renderAI() {
   // As on Upgrade: the same chip, RAM and speed is one row listing every body with its cheapest price.
   const groups = new Map();
   for (const m of macs) {
-    const key = `${m.mv.chip_key}|${m.r}|${m.q.quant}|${m.tps == null ? "" : m.tps.toFixed(1)}`;
-    if (!groups.has(key)) groups.set(key, { chip: m.mv.chip, bin: m.mv.bin, tier: m.mv.tier, r: m.r, q: m.q, tps: m.tps, measured: m.measured, wait: m.wait, bodies: [] });
+    const key = `${m.mv.chip_key}|${m.r}|${m.q.quant}|${m.ssd}|${m.tps == null ? "" : m.tps.toFixed(1)}`;
+    if (!groups.has(key)) groups.set(key, { chip: m.mv.chip, bin: m.mv.bin, tier: m.mv.tier, r: m.r, q: m.q, ssd: m.ssd, tps: m.tps, measured: m.measured, wait: m.wait, bodies: [] });
     groups.get(key).bodies.push(m);
   }
   const rowsG = [...groups.values()];
@@ -1324,7 +1337,7 @@ function renderAI() {
   $("#ai-macs-groups").innerHTML = rowsG.map(g => {
     const slow = g.tps != null && g.tps < USABLE_TPS;
     return `<article class="upg-row ai-group">
-      <div class="upg-head">${chipTile(g.chip, "sm")}<div class="upg-name"><strong>${esc(g.chip.name)}</strong><span class="muted">${g.bin.cpu_cores}-core CPU · ${g.bin.gpu_cores}-core GPU · needs ${g.r} GB · ${quantHtml(g.q)}</span>${g.wait ? `<span class="ai-wait">First word after ~${secTxt(g.wait.s)} for ${pk === 8 ? "an" : "a"} ${pk}k-token prompt (${g.wait.measured ? "measured" : "predicted"})${g.chip.gpu_neural_accel ? " · GPU Neural Accelerators" : ""}</span>` : ""}</div>
+      <div class="upg-head">${chipTile(g.chip, "sm")}<div class="upg-name"><strong>${esc(g.chip.name)}</strong><span class="muted">${g.bin.cpu_cores}-core CPU · ${g.bin.gpu_cores}-core GPU · needs ${g.r} GB · ${quantHtml(g.q, true, g.ssd)}</span>${g.wait ? `<span class="ai-wait">First word after ~${secTxt(g.wait.s)} for ${pk === 8 ? "an" : "a"} ${pk}k-token prompt (${g.wait.measured ? "measured" : "predicted"})${g.chip.gpu_neural_accel ? " · GPU Neural Accelerators" : ""}</span>` : ""}</div>
         <div class="upg-val ${slow ? "down" : ""}">${g.tps != null ? nf.format(g.tps) : "—"}<small>tok/s, ${g.measured ? "measured" : "predicted"}${slow ? " · below " + USABLE_TPS : ""}</small></div></div>
       <div class="upg-bar" role="img" aria-label="${g.tps != null ? nf.format(g.tps) : "no"} tokens per second"><span style="width:${Math.max(2, (g.tps ?? 0) / maxT * 100)}%;background:var(${slow ? "--neg" : TIER[g.tier].color})"></span></div>
       <ul class="upg-bodies">${g.bodies.map(b => `<li><span>${esc(modelShort(b.mv.model))}</span>${b.pr ? `<b>${b.r > b.mv.base_ram_gb ? "from " : ""}${usd.format(b.pr.p)}</b><small>${MK_LABEL[b.pr.mk]}${b.r > b.mv.base_ram_gb ? " + RAM upgrade" : ""}</small>` : "<small>no price</small>"}</li>`).join("")}</ul>
@@ -1332,11 +1345,11 @@ function renderAI() {
   }).join("");
   $("#ai-macs-count").textContent = rowsG.length ? `${rowsG.length} results across ${macs.length} configurations` : "";
   $("#ai-macs").innerHTML = macs.length ? `<table><thead><tr><th>Mac</th><th class="num">RAM needed</th><th>File</th><th class="num">tok/s</th><th class="num">First word, ${pk}k prompt</th><th class="num">Cheapest price</th></tr></thead><tbody>`
-    + macs.map(m => `<tr><td>${esc(m.mv.label)}</td><td class="num">${m.r} GB${m.r > m.mv.base_ram_gb ? ' <span class="muted">(upgrade)</span>' : ""}</td><td>${quantHtml(m.q)}</td><td class="num">${tpsHtml(m)}</td><td class="num">${ttftHtml(m.wait)}</td><td class="num">${m.pr ? `${m.r > m.mv.base_ram_gb ? "from " : ""}${usd.format(m.pr.p)} <span class="muted">${m.pr.mk === "msrp" ? "new" : m.pr.mk}${m.r > m.mv.base_ram_gb ? " + RAM upgrade" : ""}</span>` : fmt(null)}</td></tr>`).join("")
+    + macs.map(m => `<tr><td>${esc(m.mv.label)}</td><td class="num">${m.r} GB${m.r > m.mv.base_ram_gb ? ' <span class="muted">(upgrade)</span>' : ""}</td><td>${quantHtml(m.q, true, m.ssd)}</td><td class="num">${tpsHtml(m)}</td><td class="num">${ttftHtml(m.wait)}</td><td class="num">${m.pr ? `${m.r > m.mv.base_ram_gb ? "from " : ""}${usd.format(m.pr.p)} <span class="muted">${m.pr.mk === "msrp" ? "new" : m.pr.mk}${m.r > m.mv.base_ram_gb ? " + RAM upgrade" : ""}</span>` : fmt(null)}</td></tr>`).join("")
     + "</tbody></table>" : "";
 
   const val = aiValidation(), pv = ppValidation();
-  $("#ai-note").textContent = `Speeds in bold are measured; the rest are predicted from memory bandwidth, calibrated per chip on llama.cpp's Llama 7B test${val ? `, and land within ${nf.format(val.mape)}% of the ${val.n} measured results in this guide (median error)` : ""}. "First word" is the wait while the Mac reads ${pk === 8 ? "an" : "a"} ${pk}k-token prompt, from the chip's computing power on the same test${pv ? `; it lands within ${nf.format(pv.mape)}% of ${pv.n} measured results (median error)` : ""}, and longer documents take longer still. "Fits" uses the default GPU memory limit and a rough allowance for the context; "Tight" fits only after raising that limit. "Best that fits" picks, for each model, the biggest file of 3 bits or more that fits this RAM (2-bit only when nothing bigger fits, and never counted as the smartest); the intelligence index is measured on the full model, and files of 4 bits or more lose little of it. A measured speed counts for files of the same format and bit width.`;
+  $("#ai-note").textContent = `Speeds in bold are measured; the rest are predicted from memory bandwidth, calibrated per chip on llama.cpp's Llama 7B test${val ? `, and land within ${nf.format(val.mape)}% of the ${val.n} measured results in this guide (median error)` : ""}. "First word" is the wait while the Mac reads ${pk === 8 ? "an" : "a"} ${pk}k-token prompt, from the chip's computing power on the same test${pv ? `; it lands within ${nf.format(pv.mape)}% of ${pv.n} measured results (median error)` : ""}, and longer documents take longer still. "Fits" uses the default GPU memory limit and a rough allowance for the context; "Tight" fits only after raising that limit. "Best that fits" picks, for each model, the biggest file of 3 bits or more that fits this RAM (2-bit only when nothing bigger fits, and never counted as the smartest); the intelligence index is measured on the full model, and files of 4 bits or more lose little of it. A measured speed counts for files of the same format and bit width. Qwen4's n-gram table is a lookup table: llama.cpp can leave it on the SSD, so a Qwen4 file also fits when the rest of it does (marked "on SSD"), and its speed is predicted from the rest.`;
 }
 
 // ---------- view: timeline ----------

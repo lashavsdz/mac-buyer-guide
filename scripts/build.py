@@ -321,6 +321,13 @@ class LlmQuant(Row):
     size_gb: float
     hf_repo: Optional[str] = None
     source_id: str
+    offload_gb: Optional[float] = None
+
+    @model_validator(mode="after")
+    def _offload_part(self):
+        if self.offload_gb is not None and not 0 < self.offload_gb < self.size_gb:
+            raise ValueError("offload_gb must be above 0 and below size_gb")
+        return self
 
     # The site reads the bit width from the name (quantBits() in app.js), so it must be there.
     @field_validator("quant")

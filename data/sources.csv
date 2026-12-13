@@ -340,3 +340,4 @@ hf-mlx-community-llama-3.3-70b-instruct-3bit,Hugging Face / mlx-community,mlx-co
 hf-mlx-community-llama-3.3-70b-instruct-6bit,Hugging Face / mlx-community,mlx-community/Llama-3.3-70B-Instruct-6bit model files,https://huggingface.co/mlx-community/Llama-3.3-70B-Instruct-6bit,2026-12-13
 hf-unsloth-llama-3.1-8b-instruct-gguf,Hugging Face / unsloth,unsloth/Llama-3.1-8B-Instruct-GGUF model files,https://huggingface.co/unsloth/Llama-3.1-8B-Instruct-GGUF,2026-12-13
 hf-bartowski-lfm3-1.7b-gguf,Hugging Face / bartowski,bartowski/LFM3-1.7B-GGUF model files,https://huggingface.co/bartowski/LFM3-1.7B-GGUF,2026-12-13
+unsloth-qwen4-guide,Unsloth,Qwen4 35B-A3B: How to Run Locally,https://unsloth.ai/docs/models/qwen4,2026-12-13
