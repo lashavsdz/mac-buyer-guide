@@ -32,8 +32,9 @@ const FACTORS = {
   cpu1: { label: "CPU single-core", get: v => v.m.gb7_single?.value ?? null },
   cpuN: { label: "CPU multi-core", get: v => v.m.gb7_multi?.value ?? null },
   gpu: { label: "GPU", get: v => v.m.gb7_metal?.value ?? null },
-  ai: { label: "Local AI (smartest model it runs)", get: v => aiCapability(v) },
-  ram: { label: "Max RAM you can get", get: v => v.maxRam ?? null },
+  // RAM and local AI are judged on the configuration being priced, not on the most RAM you could order.
+  ai: { label: "Local AI (smartest model it runs)", get: (v, pr) => aiCapability(v, priceRam(v, pr?.mk)), range: () => variants.flatMap(v => v.ramOpts.map(r => aiCapability(v, r))) },
+  ram: { label: "RAM at this price", get: (v, pr) => priceRam(v, pr?.mk), range: () => variants.flatMap(v => v.ramOpts) },
   battery: { label: "Battery life (Apple rating)", get: v => v.batteryH ?? null },
   light: { label: "Light weight", get: v => v.weight_kg ?? null, lower: true },
   display: { label: "Display quality", get: v => displayScore(v.model) },
@@ -146,6 +147,16 @@ function priceCfg(v, mk) {
   return [mk === "refurb" && r.ram_gb && r.ram_gb !== v.base_ram_gb ? `${r.ram_gb} GB` : null,
     r.ssd_gb && r.ssd_gb !== v.base_ssd_gb ? ssdLabel(r.ssd_gb) : null,
     mk === "refurb" && /nano-texture/.test(r.note ?? "") ? "nano-texture" : null].filter(Boolean).join(" · ");
+}
+// RAM of the configuration a price is for: the listed RAM for new and refurbished, the base RAM otherwise
+// (resale guides do not split by RAM).
+function priceRam(v, mk) {
+  const r = mk === "refurb" ? v.price.refurbRow : mk === "msrp" ? v.price.msrpRow : null;
+  return r?.ram_gb ?? v.base_ram_gb;
+}
+function priceSsd(v, mk) {
+  const r = mk === "refurb" ? v.price.refurbRow : mk === "msrp" ? v.price.msrpRow : mk === "used" ? v.price.usedRows[0] : null;
+  return r?.ssd_gb ?? v.base_ssd_gb;
 }
 const cfgHtml = (v, mk) => { const t = priceCfg(v, mk); return t ? `<span class="cfg">${esc(t)}</span>` : ""; };
 
@@ -787,18 +798,18 @@ function renderCompare() {
 const factorRanges = {};
 function factorRange(key) {
   if (!(key in factorRanges)) {
-    const vals = variants.map(FACTORS[key].get).filter(x => x != null && x > 0);
+    const vals = (FACTORS[key].range?.() ?? variants.map(v => FACTORS[key].get(v))).filter(x => x != null && x > 0);
     factorRanges[key] = vals.length ? { min: Math.min(...vals), max: Math.max(...vals) } : null;
   }
   return factorRanges[key];
 }
-function scoreVariant(v, weights) {
+function scoreVariant(v, weights, price) {
   let sum = 0, wsum = 0, wtotal = 0;
   const parts = {};
   for (const [k, w] of Object.entries(weights)) {
     if (!w) continue;
     wtotal += w;
-    const x = FACTORS[k].get(v), rg = factorRange(k);
+    const x = FACTORS[k].get(v, price), rg = factorRange(k);
     if (x == null || rg == null) continue;
     const span = rg.max - rg.min;
     const n = span ? Math.min(1, Math.max(0, (FACTORS[k].lower ? rg.max - x : x - rg.min) / span)) : 1;
@@ -849,8 +860,7 @@ function renderFind() {
     && (!needDisplays || (v.max_ext_displays ?? 0) >= 2) && (!needFan || v.model.has_fan) && (!needSupported || v.supported !== false);
   const priced = variants.map(v => ({ v, price: priceFor(v, market) })).filter(({ v, price }) => price && meetsNeeds(v));
   const cands = priced.filter(({ price }) => price.p <= budget)
-    .map(c => ({ ...c, ...scoreVariant(c.v, weights) }));
-  // A config with more RAM than the base costs more; flag it rather than price it, since only base prices are tracked.
+    .map(c => ({ ...c, ...scoreVariant(c.v, weights, c.price) }));
   cands.forEach(c => c.value = c.score / c.price.p * 1000);
   cands.sort((a, b) => sortBy === "value" ? b.value - a.value : b.score - a.score || a.price.p - b.price.p);
 
@@ -868,9 +878,10 @@ function renderFind() {
     const fit = Math.round(c.score * 100);
     const strengths = Object.entries(c.parts).filter(([k, n]) => weights[k] > 0 && rel(k, n) >= 0.9).sort((a, b) => weights[b[0]] - weights[a[0]]).slice(0, 3).map(([k]) => lcFirst(FACTORS[k].label));
     const weak = Object.entries(c.parts).filter(([k, n]) => rel(k, n) < 0.6 && weights[k] >= 15).map(([k]) => lcFirst(FACTORS[k].label));
-    const ramNote = minRam > v.base_ram_gb ? ` Price is for the base ${v.base_ram_gb} GB; the ${minRam} GB version costs more.` : "";
+    const ram = priceRam(v, c.price.mk);
+    const ramNote = minRam > ram ? ` This price is for ${ram} GB; the ${minRam} GB version costs more.` : "";
     const g = gotchasFor(v).filter(x => x.severity !== "info" && !(c.price.mk === "used" && NEW_PRICE_ONLY.has(x.gotcha_id))).slice(0, 3);
-    const sub = [`${v.bin.cpu_cores}-core CPU · ${v.bin.gpu_cores}-core GPU`, `${v.base_ram_gb} GB · ${ssdLabel(v.base_ssd_gb)}`, v.model.has_fan === false ? "fanless" : null].filter(Boolean).join(" · ");
+    const sub = [`${v.bin.cpu_cores}-core CPU · ${v.bin.gpu_cores}-core GPU`, `${ram} GB · ${ssdLabel(priceSsd(v, c.price.mk))}`, v.model.has_fan === false ? "fanless" : null].filter(Boolean).join(" · ");
     return `<article class="card result"><div class="rank" aria-label="Rank ${i + 1}">${i + 1}</div>${photo(v.model, "md")}<div class="body">
         <h3>${esc(v.model.name)}</h3>
         <div class="sub">${chipTile(v.chip, "sm")}<span>${esc(sub)}</span></div>
@@ -1129,10 +1140,10 @@ function ppValidation() {
 }
 // Find-my-Mac factor: the highest intelligence index among models that fit the base RAM at 4-bit and run at
 // USABLE_TPS or faster. Without LLM data it falls back to memory bandwidth.
-function aiCapability(v) {
+function aiCapability(v, ram = v.base_ram_gb) {
   if (!(D.llm_models ?? []).length) return binBw(v.bin?.chip_key);
   if (!kByBin) calibrateAI();
-  const ok = aiRows(v, v.base_ram_gb, "q4", 8).filter(r => r.fit === "fits" && r.tps >= USABLE_TPS && r.aa != null);
+  const ok = aiRows(v, ram, "q4", 8).filter(r => r.fit === "fits" && r.tps >= USABLE_TPS && r.aa != null);
   return ok.length ? Math.max(...ok.map(r => r.aa)) : 0;
 }
 const FIT_LABEL = { fits: "Fits", tight: "Tight", no: "Too big", unknown: "No size data" };
