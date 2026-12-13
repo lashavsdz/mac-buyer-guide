@@ -8,7 +8,7 @@ Static MacBook buyer's guide. The source of truth is `data/*.csv`. `scripts/buil
 - **CPU and GPU scores are per chip bin** (`chip_key`, e.g. `m3-max-16c40g`). Battery, noise, sustained performance and power are **per variant** (`{model_id}/{chip_key}`).
 - The site's primary CPU and GPU metrics are **Geekbench 7** (`gb7_*`, from the official Geekbench Browser Mac chart). Never mix GB6 and GB7 values in one score or column.
 - Prices are US / USD only, and every price has an `observed` date.
-- Memory bandwidth is Apple's stated figure, cited in `chips.bandwidth_source_id` (never the computed 204.8-style value); keep a computed one only where Apple states none (M1, M3 Ultra).
+- Memory bandwidth is Apple's stated figure, cited in `chips.bandwidth_source_id` (never the computed 204.8-style value); keep a computed one only where Apple states none (M1, M3 Ultra). A RAM size with other bandwidth (M6 16 GB: 153) goes in `chip_bins.bandwidth_by_ram`; pass the RAM to `binBw()` wherever it is known.
 - A value borrowed from another core configuration of the same chip (`chipScoreWithFallback()`) is always an estimate and is shown in italics with its origin (`estTitle()`) wherever it appears. Local AI values are scaled when borrowed: generation by memory bandwidth, prompt reading by GPU cores.
 - Battery in rankings and the Upgrade tab is Apple's rating (every MacBook has one); measured runtimes are shown beside it, never mixed in.
 - A new, refurbished or used price for something other than the base configuration is printed with that configuration (`priceCfg()`).

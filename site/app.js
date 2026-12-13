@@ -108,10 +108,12 @@ function chipScore(chipKey, metric) {
   return scores[chipKey]?.[metric] ?? null;
 }
 
-// A cut-down bin can have less bandwidth than its chip (M4 Max 14-core: 410 vs 546 GB/s).
-function binBw(chipKey) {
+// A cut-down bin can have less bandwidth than its chip (M4 Max 14-core: 410 vs 546 GB/s), and a RAM size can have less
+// than its bin (M6 with 16 GB: 153 vs 170 GB/s, bandwidth_by_ram "16:153"). Without a RAM size: the bin's figure.
+function binBw(chipKey, ram) {
   const b = bins[chipKey];
-  return b?.mem_bandwidth_gbs ?? chips[b?.chip_id]?.mem_bandwidth_gbs ?? null;
+  const byRam = ram != null && b?.bandwidth_by_ram ? b.bandwidth_by_ram.split(";").map(p => p.split(":").map(Number)).find(([r]) => r === ram) : null;
+  return byRam ? byRam[1] : b?.mem_bandwidth_gbs ?? chips[b?.chip_id]?.mem_bandwidth_gbs ?? null;
 }
 
 // Value for a bin, falling back to another bin of the same chip (marked approximate).
@@ -666,7 +668,7 @@ const MODEL_COLS = [
   { k: "cpu1", h: "CPU 1-core", num: true, get: v => v.m.gb7_single?.value, html: v => metricCell(v.m.gb7_single) },
   { k: "cpuN", h: "CPU multi", num: true, get: v => v.m.gb7_multi?.value, html: v => metricCell(v.m.gb7_multi) },
   { k: "gpu", h: "GPU Metal", num: true, get: v => v.m.gb7_metal?.value, html: v => metricCell(v.m.gb7_metal) },
-  { k: "bw", h: "Mem GB/s", num: true, get: v => binBw(v.bin?.chip_key) },
+  { k: "bw", h: "Mem GB/s", num: true, get: v => binBw(v.bin?.chip_key, v.base_ram_gb) },
   { k: "ram", h: "RAM (base → max)", num: true, get: v => v.maxRam, html: v => `${v.base_ram_gb} → ${v.maxRam} GB` },
   { k: "ssd", h: "SSD base", num: true, get: v => v.base_ssd_gb, html: v => ssdLabel(v.base_ssd_gb) },
   { k: "bat", h: "Battery h (Apple)", num: true, get: v => v.batteryH, html: v => v.m.battery_web_h ? `<span title="Measured: ${nf.format(v.m.battery_web_h.value)} h web browsing">${fmt(v.batteryH)}</span>` : fmt(v.batteryH) },
@@ -723,7 +725,7 @@ const CMP_ROWS = [
   ["GPU (Geekbench 7 Metal)", v => v.m.gb7_metal?.value, { best: "max", est: v => v.m.gb7_metal?.kind === "estimate" && v.m.gb7_metal }],
   ["Blender 5.3 GPU (samples/min)", v => v.m.blender_median?.value, { best: "max", est: v => v.m.blender_median?.kind === "estimate" && v.m.blender_median }],
   ["LLM generation (tok/s)", v => v.m.llama_tg128?.value, { best: "max", est: v => v.m.llama_tg128?.kind === "estimate" && v.m.llama_tg128 }],
-  ["Memory bandwidth (GB/s)", v => binBw(v.bin?.chip_key), { best: "max" }],
+  ["Memory bandwidth (GB/s)", v => binBw(v.bin?.chip_key, v.base_ram_gb), { best: "max" }],
   ["GPU Neural Accelerators", v => v.chip?.gpu_neural_accel == null ? null : v.chip.gpu_neural_accel ? "Yes" : "No"],
   ["CPU / GPU cores", v => `${v.bin.cpu_cores} / ${v.bin.gpu_cores}`],
   ["Sustained (10-min loop, %)", v => v.m.sustained_pct?.value, { best: "max" }],
@@ -912,7 +914,7 @@ const upgEst = (v, k) => !["battery", "bandwidth"].includes(k) && v.m[k]?.kind =
 const upgMark = (html, ...ests) => { const e = ests.find(Boolean); return e ? `<span class="est" title="${esc(estTitle(e))}">${html}</span>` : html; };
 function upgValue(v, k) {
   if (k === "battery") return v.batteryH;
-  if (k === "bandwidth") return binBw(v.bin?.chip_key);
+  if (k === "bandwidth") return binBw(v.bin?.chip_key, v.base_ram_gb);
   return v.m[k]?.value ?? null;
 }
 const UPG_UNITS = { llama_tg128: "tok/s", battery: "h", bandwidth: "GB/s" };
@@ -1105,8 +1107,8 @@ function quantFor(llmId, qk, ram, ctx) {
   return best?.r ?? null;
 }
 const activeShare = llm => llm.arch === "moe" && llm.params_active_b ? llm.params_active_b / llm.params_total_b : 1;
-function predictTps(chipKey, llm, sizeGB) {
-  const bw = binBw(chipKey);
+function predictTps(chipKey, llm, sizeGB, ram) {
+  const bw = binBw(chipKey, ram);
   if (!bw || !sizeGB) return null;
   return (kByBin[chipKey] ?? kMedian) * bw / (sizeGB * activeShare(llm));
 }
@@ -1144,7 +1146,7 @@ function aiRows(v, ram, qk, ctx, promptK = 8) {
     const f = q ? fitOf(q, ram, ctx) : { fit: "unknown", ssd: false };
     const need = q ? needGB(q, ctx, f.ssd) : null, fit = f.fit, ssd = f.ssd;
     const meas = size != null ? measuredTps(v.chip_key, llm.llm_id, q) : null;
-    const tps = meas ? meas.tps : size != null ? predictTps(v.chip_key, llm, residentGB(q)) : null;
+    const tps = meas ? meas.tps : size != null ? predictTps(v.chip_key, llm, residentGB(q), ram) : null;
     const low = q != null && quantBits(q.quant) < MIN_BITS;
     return { llm, q, size, need, fit, ssd, low, tps, measured: !!meas, aa: aaIndex(llm.llm_id), wait: ttft(v.chip_key, llm, q, promptK) };
   });
@@ -1173,7 +1175,7 @@ function ppValidation() {
 // Find-my-Mac factor: the highest intelligence index among models whose best GGUF file of 3 bits or more fits the RAM
 // and runs at USABLE_TPS or faster. Without LLM data it falls back to memory bandwidth.
 function aiCapability(v, ram = v.base_ram_gb) {
-  if (!(D.llm_models ?? []).length) return binBw(v.bin?.chip_key);
+  if (!(D.llm_models ?? []).length) return binBw(v.bin?.chip_key, ram);
   if (!kByBin) calibrateAI();
   const ok = aiRows(v, ram, "best", 8).filter(r => r.fit === "fits" && !r.low && r.tps >= USABLE_TPS && r.aa != null);
   return ok.length ? Math.max(...ok.map(r => r.aa)) : 0;
@@ -1314,7 +1316,7 @@ function renderAI() {
     if (!pick) continue;
     const { q, r, ssd } = pick;
     const meas = measuredTps(mv.chip_key, lid, q);
-    const tps = meas ? meas.tps : predictTps(mv.chip_key, llm, residentGB(q));
+    const tps = meas ? meas.tps : predictTps(mv.chip_key, llm, residentGB(q), r);
     const pr = priceFor(mv, "any");
     macs.push({ mv, r, q, ssd, tps, measured: !!meas, pr, wait: ttft(mv.chip_key, llm, q, pk) });
   }

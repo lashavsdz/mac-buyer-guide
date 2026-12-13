@@ -34,7 +34,7 @@ The `line` part of a `model_id` is `mba` for MacBook Air, `mbp` for MacBook Pro 
 | process | e.g. `TSMC N5`, `TSMC N3B` |
 | transistors_bn | billions; empty where no source states it (M4 Pro/Max, the M5 family, M6) |
 | mem_type | e.g. `LPDDR4X-4266`, `LPDDR5X-9600`; empty for M6, which Apple has not specified |
-| mem_bandwidth_gbs | peak memory bandwidth in GB/s, as Apple states it (Tech Specs or Newsroom, e.g. 200 not the computed 204.8). Apple gives none for the M1 (68.25, from the row's source) and only "over 800GB/s" for the M3 Ultra (819.2, from the row's source). The M6 is Apple's "up to 170GB/s": its 16 GB configuration has 153 GB/s, which a chip-level value cannot show |
+| mem_bandwidth_gbs | peak memory bandwidth in GB/s, as Apple states it (Tech Specs or Newsroom, e.g. 200 not the computed 204.8). Apple gives none for the M1 (68.25, from the row's source) and only "over 800GB/s" for the M3 Ultra (819.2, from the row's source). The M6 is Apple's "up to 170GB/s"; its 16 GB configuration's 153 GB/s is in `chip_bins.bandwidth_by_ram` |
 | bandwidth_source_id | optional: the source of `mem_bandwidth_gbs` when it is not the row's `source_id` (must exist in sources.csv) |
 | max_ram_gb | most unified memory offered on this chip |
 | neural_tops | Neural Engine TOPS as Apple states it, read from the row's source. In each Wikipedia comparison table, Pro and Max chips share their family's figure and Ultras have double. Empty for the M5 Ultra and M6: Apple gives core counts (32-core, Dual 16-core) but no TOPS. Not comparable across M3 → M4 (reportedly FP16 before, INT8 from M4); the Chips tab says so |
@@ -43,11 +43,13 @@ The `line` part of a `model_id` is `mba` for MacBook Air, `mbp` for MacBook Pro 
 | gpu_neural_accel | GPU Neural Accelerators: matrix units in every GPU core that speed up prompt processing for local AI. Apple's spec pages list them for M5 and later (M5 family, M6), and Apple's announcements for the M5 Ultra and M6. Not the Neural Engine |
 
 ### chip_bins.csv (every CPU/GPU core configuration sold in a MacBook, plus the top desktop Ultra bin)
-`chip_key, chip_id, cpu_cores, cpu_super, cpu_p, cpu_e, gpu_cores, mem_bandwidth_gbs, source_id`
+`chip_key, chip_id, cpu_cores, cpu_super, cpu_p, cpu_e, gpu_cores, mem_bandwidth_gbs, source_id, bandwidth_by_ram`
 
 `cpu_super` is 0 before M6, and `cpu_cores = cpu_super + cpu_p + cpu_e`.
 
 `mem_bandwidth_gbs` is filled only when Apple gives a cut-down bin less bandwidth than its chip (e.g. M4 Max 14-core: 410 vs 546 GB/s); it then overrides `chips.mem_bandwidth_gbs` everywhere in the site, including the Local AI speed model. Leave it empty otherwise.
+
+`bandwidth_by_ram` is filled only when Apple gives some RAM sizes of a bin other bandwidth, as `RAM:GB/s` pairs joined by `;` (M6: `16:153`, from its Tech Specs; 24 and 32 GB keep the chip's 170). The site uses it wherever a RAM size is known: Local AI speed predictions (the chosen RAM), and All models, Compare and Upgrade (each configuration's base RAM). The Chips chart and the takeaways keep the bin or chip figure (Apple's "up to").
 
 ### models.csv (one row per chassis generation)
 | column | meaning |

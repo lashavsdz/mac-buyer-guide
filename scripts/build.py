@@ -120,6 +120,14 @@ class ChipBin(Row):
     gpu_cores: int
     mem_bandwidth_gbs: Optional[float] = None  # only when a cut-down bin has less than its chip
     source_id: str
+    bandwidth_by_ram: Optional[str] = None  # "16:153": RAM sizes Apple gives other bandwidth (from source_id)
+
+    @field_validator("bandwidth_by_ram")
+    @classmethod
+    def _by_ram(cls, v):
+        if v is not None and not re.fullmatch(r"\d+:\d+(\.\d+)?(;\d+:\d+(\.\d+)?)*", v):
+            raise ValueError("bandwidth_by_ram must look like 16:153 or 16:153;24:170")
+        return v
 
     @model_validator(mode="after")
     def _consistent(self):
