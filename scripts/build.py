@@ -322,6 +322,14 @@ class LlmQuant(Row):
     hf_repo: Optional[str] = None
     source_id: str
 
+    # The site reads the bit width from the name (quantBits() in app.js), so it must be there.
+    @field_validator("quant")
+    @classmethod
+    def _has_bits(cls, v: str) -> str:
+        if not re.search(r"mxfp4|\d+(?:\.\d+)?\s*-?bit|I?Q\d", v, re.I):
+            raise ValueError(f"quant {v!r} has no bit width (e.g. Q4_K_M, IQ4_XS, 4bit, MXFP4)")
+        return v
+
 
 class LlmScore(Row):
     llm_id: str

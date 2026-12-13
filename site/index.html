@@ -11,7 +11,7 @@
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600;700;800&family=Geist+Mono:wght@400;500;600&display=swap">
 <link rel="stylesheet" href="styles.css?v=db0e1a8f45">
 <script src="https://cdn.jsdelivr.net/npm/echarts@5.6.0/dist/echarts.min.js" defer></script>
-<script src="app.js?v=542a31de1d" defer></script>
+<script src="app.js?v=6b84b86b66" defer></script>
 </head>
 <body>
 <header class="top">
@@ -236,7 +236,7 @@
         <ul class="method">
           <li><strong>Apps:</strong> LM Studio and Ollama download a model and run it with one click; both use the Mac's GPU.</li>
           <li><strong>MLX or GGUF:</strong> MLX is Apple's own format and is usually a little faster on Apple silicon; GGUF (llama.cpp) runs everywhere and has more quantizations. LM Studio runs both.</li>
-          <li><strong>Quantization:</strong> 4-bit files are about a quarter of the 16-bit size with a small quality loss; 8-bit is close to the original but twice as big as 4-bit.</li>
+          <li><strong>Quantization:</strong> the same model comes in files from 2 to 8 bits per weight. 4-bit files are about a third of the 16-bit size with a small quality loss, 8-bit is close to the original at twice the size, and 3-bit fits less RAM at a modest cost. Below 3 bits answers drift and can loop. Smaller files also write faster, because each word reads less memory. "Best that fits" picks the biggest file of 3 bits or more for the chosen RAM; the files come from <a href="https://huggingface.co/unsloth" target="_blank" rel="noopener">Unsloth</a>'s GGUF quants (the most downloaded) and mlx-community's MLX conversions.</li>
           <li><strong>Memory limit:</strong> macOS lets the GPU use about two thirds of RAM (three quarters above 36 GB). <code>sudo sysctl iogpu.wired_limit_mb=&lt;MB&gt;</code> raises it until the next restart; leave several GB for macOS. Models marked "Tight" need this.</li>
           <li><strong>Speed:</strong> a model works in two steps. Reading your prompt is limited by computing power; it decides the wait before the first word, which grows with long documents or code. Writing the answer is limited by memory bandwidth, so a Max chip with 400–600 GB/s writes several times faster than a base chip on the same model. Around 10 tokens per second reads comfortably.</li>
           <li><strong>GPU Neural Accelerators:</strong> the M5 family and M6 add matrix units to every GPU core (the star on a chip tile). In Apple’s <a href="https://machinelearning.apple.com/research/exploring-llms-mlx-m5" target="_blank" rel="noopener" data-source="apple-ml-mlx-m5">MLX tests</a> they cut the wait before the first word by up to 4× against the M4, while writing gains only the extra bandwidth (19–27%). They need macOS 26.2 or later and a current MLX or llama.cpp; as of late 2026, LM Studio’s bundled llama.cpp engine did not use them yet, while its MLX engine did.</li>

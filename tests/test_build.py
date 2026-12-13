@@ -49,6 +49,7 @@ def test_valid_fixture_builds(data, tmp_path, capsys):
     ("images", "w,img/w.jpg,mba13-2020,Alt,cover,A,CC BY 4.0,,fx-src", "license_url is required"),
     ("llm_models", "fx-moe,F,F MoE,30,,moe,,,,,fx-src", "needs params_active_b"),
     ("llm_quants", "nope-llm,gguf,Q4_K_M,4,,fx-src", "unknown llm_id"),
+    ("llm_quants", "fx-llm-8b,gguf,BF16,16,,fx-src", "has no bit width"),
     ("llm_speed", "m9-8c8g,fx-llm-8b,Q4_K_M,mlx,,,20,2026-12-11,fx-src,", "unknown chip_key"),
     ("llm_speed", "m1-8c8g,fx-llm-8b,Q8_0,mlx,,,,2026-12-11,fx-src,", "needs pp_tps or tg_tps"),
 ])
