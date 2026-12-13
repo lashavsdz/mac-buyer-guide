@@ -468,11 +468,13 @@ def main(data_dir: Path = DATA, out: Path = OUT) -> int:
             warnings.append(f"model {m} has no variants")
 
     # Several sources for one (subject, metric): flag spread > 10 % and publish the median.
+    # Measured rows outrank estimates: an estimate only counts when nothing was measured.
     grouped = defaultdict(list)
     for r in d["benchmarks"]:
         grouped[(r.subject_id, r.metric)].append(r)
     consensus = []
     for (subj, metric), rs in grouped.items():
+        rs = [r for r in rs if r.kind == "measured"] or rs
         vals = [r.value for r in rs]
         med = statistics.median(vals)
         if len(vals) > 1 and med and (max(vals) - min(vals)) / med > 0.10:

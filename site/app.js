@@ -34,7 +34,7 @@ const FACTORS = {
   gpu: { label: "GPU", get: v => v.m.gb7_metal?.value ?? null },
   ai: { label: "Local AI (smartest model it runs)", get: v => aiCapability(v) },
   ram: { label: "Max RAM you can get", get: v => v.maxRam ?? null },
-  battery: { label: "Battery life", get: v => v.batteryH ?? null },
+  battery: { label: "Battery life (Apple rating)", get: v => v.batteryH ?? null },
   light: { label: "Light weight", get: v => v.weight_kg ?? null, lower: true },
   display: { label: "Display quality", get: v => displayScore(v.model) },
   sustained: { label: "Sustained performance", get: v => v.m.sustained_pct?.value ?? null },
@@ -114,6 +114,7 @@ function binBw(chipKey) {
 }
 
 // Value for a bin, falling back to another bin of the same chip (marked approximate).
+// Local AI scales with the hardware it depends on: generation with memory bandwidth, prompt reading with GPU cores.
 function chipScoreWithFallback(chipKey, metric) {
   const direct = chipScore(chipKey, metric);
   if (direct) return direct;
@@ -124,15 +125,29 @@ function chipScoreWithFallback(chipKey, metric) {
     .sort((x, y) => Math.abs(x.o.gpu_cores - b.gpu_cores) - Math.abs(y.o.gpu_cores - b.gpu_cores));
   if (!siblings.length) return null;
   const { o, s } = siblings[0];
-  return { ...s, kind: "estimate", via: o.chip_key };
+  const scale = metric === "llama_tg128" ? (binBw(chipKey) && binBw(o.chip_key) ? binBw(chipKey) / binBw(o.chip_key) : null)
+    : metric === "llama_pp512" ? b.gpu_cores / o.gpu_cores : 1;
+  if (scale == null) return null;
+  return { ...s, value: s.value * scale, kind: "estimate", via: o.chip_key };
 }
 
-// Typical used price: midpoint of the base-RAM bands, else of all bands.
-function usedTypical(rows, baseRam) {
-  const mid = p => (p.price_low_usd + p.price_high_usd) / 2;
-  const base = rows.filter(p => p.ram_gb == null || p.ram_gb === baseRam);
-  return median((base.length ? base : rows).map(mid));
+// Typical used price: midpoint of the bands for the base storage, else for the smallest storage listed.
+// Resale guides split by storage only, so RAM is never part of a used price.
+function usedPick(rows, baseSsd) {
+  if (!rows.length) return [];
+  const tier = rows.some(p => p.ssd_gb === baseSsd) ? baseSsd : Math.min(...rows.map(p => p.ssd_gb ?? Infinity));
+  return rows.filter(p => (p.ssd_gb ?? Infinity) === tier);
 }
+const usedTypical = rows => median(rows.map(p => (p.price_low_usd + p.price_high_usd) / 2));
+// What a new, refurbished or used price is for, when that is not the base configuration (empty when it is).
+function priceCfg(v, mk) {
+  const r = mk === "refurb" ? v.price.refurbRow : mk === "used" ? v.price.usedRows[0] : mk === "msrp" ? v.price.msrpRow : null;
+  if (!r) return "";
+  return [mk === "refurb" && r.ram_gb && r.ram_gb !== v.base_ram_gb ? `${r.ram_gb} GB` : null,
+    r.ssd_gb && r.ssd_gb !== v.base_ssd_gb ? ssdLabel(r.ssd_gb) : null,
+    mk === "refurb" && /nano-texture/.test(r.note ?? "") ? "nano-texture" : null].filter(Boolean).join(" · ");
+}
+const cfgHtml = (v, mk) => { const t = priceCfg(v, mk); return t ? `<span class="cfg">${esc(t)}</span>` : ""; };
 
 function buildModel() {
   chips = byKey(D.chips, "chip_id");
@@ -152,7 +167,7 @@ function buildModel() {
     for (const k of Object.keys(VARIANT_METRICS)) { const s = scores[id]?.[k]; if (s) m[k] = s; }
     const prices = D.prices.filter(p => p.model_id === v.model_id && p.chip_key === v.chip_key);
     const refurb = prices.filter(p => p.market === "refurb");
-    const used = prices.filter(p => p.market === "used");
+    const used = usedPick(prices.filter(p => p.market === "used"), v.base_ssd_gb);
     const now = prices.filter(p => p.market === "msrp");
     const onSale = model.status === "shipping" || model.status === "announced";
     const ramOpts = (v.ram_options ?? String(v.base_ram_gb)).split(";").map(Number);
@@ -163,17 +178,20 @@ function buildModel() {
       year: +model.announced.slice(0, 4),
       maxRam: Math.max(...ramOpts),
       ramOpts,
-      batteryH: m.battery_web_h?.value ?? v.rated_web_h ?? null,
-      batteryMeasured: !!m.battery_web_h,
+      // Scores and rankings use Apple's rating: every MacBook has one, while measured runs cover only some, and
+      // mixing the two would make near-identical Macs look hours apart. Measured hours are shown on their own.
+      batteryH: v.rated_web_h ?? null,
       supported: model.last_macos === "current" ? true : model.last_macos ? false : null,
       current: onSale,
       price: {
         // Apple's current price; the launch price only when no current price was recorded.
         msrp: onSale ? (now.length ? Math.min(...now.map(p => p.price_low_usd)) : v.launch_price_usd ?? null) : null,
+        msrpRow: onSale && now.length ? now.reduce((a, b) => b.price_low_usd < a.price_low_usd ? b : a) : null,
         launch: v.launch_price_usd ?? null,
         refurb: refurb.length ? Math.min(...refurb.map(p => p.price_low_usd)) : null,
+        refurbRow: refurb.length ? refurb.reduce((a, b) => b.price_low_usd < a.price_low_usd ? b : a) : null,
         refurbRows: refurb,
-        used: usedTypical(used, v.base_ram_gb),
+        used: used.length ? usedTypical(used) : null,
         usedBand: used.length ? [Math.min(...used.map(p => p.price_low_usd)), Math.max(...used.map(p => p.price_high_usd))] : null,
         usedRows: used,
       },
@@ -640,18 +658,22 @@ const MODEL_COLS = [
   { k: "bw", h: "Mem GB/s", num: true, get: v => binBw(v.bin?.chip_key) },
   { k: "ram", h: "RAM (base → max)", num: true, get: v => v.maxRam, html: v => `${v.base_ram_gb} → ${v.maxRam} GB` },
   { k: "ssd", h: "SSD base", num: true, get: v => v.base_ssd_gb, html: v => ssdLabel(v.base_ssd_gb) },
-  { k: "bat", h: "Battery h", num: true, get: v => v.batteryH, html: v => v.batteryH == null ? fmt(null) : (v.batteryMeasured ? nf.format(v.batteryH) : `<span class="est" title="Apple's rating, not measured">${nf.format(v.batteryH)}</span>`) },
+  { k: "bat", h: "Battery h (Apple)", num: true, get: v => v.batteryH, html: v => v.m.battery_web_h ? `<span title="Measured: ${nf.format(v.m.battery_web_h.value)} h web browsing">${fmt(v.batteryH)}</span>` : fmt(v.batteryH) },
   { k: "kg", h: "Weight kg", num: true, get: v => v.weight_kg },
   { k: "disp", h: "Ext. displays", num: true, get: v => v.max_ext_displays },
   { k: "fan", h: "Fan", get: v => v.model.has_fan == null ? null : (v.model.has_fan ? 1 : 0), html: v => v.model.has_fan == null ? fmt(null) : (v.model.has_fan ? "Yes" : "No") },
-  { k: "new", h: "New $", num: true, get: v => v.price.msrp, html: v => v.price.msrp ? usd.format(v.price.msrp) : fmt(null) },
+  { k: "new", h: "New $", num: true, get: v => v.price.msrp, html: v => v.price.msrp ? usd.format(v.price.msrp) + cfgHtml(v, "msrp") : fmt(null) },
   { k: "launch", h: "Launch $", num: true, get: v => v.price.launch, html: v => v.price.launch ? usd.format(v.price.launch) : fmt(null) },
-  { k: "refurb", h: "Refurb $", num: true, get: v => v.price.refurb, html: v => v.price.refurb ? usd.format(v.price.refurb) : fmt(null) },
-  { k: "used", h: "Used $", num: true, get: v => v.price.used, html: v => v.price.usedBand ? `${usd.format(v.price.usedBand[0])}–${usd.format(v.price.usedBand[1])}` : fmt(null) },
+  { k: "refurb", h: "Refurb $", num: true, get: v => v.price.refurb, html: v => v.price.refurb ? usd.format(v.price.refurb) + cfgHtml(v, "refurb") : fmt(null) },
+  { k: "used", h: "Used $", num: true, get: v => v.price.used, html: v => v.price.usedBand ? `${usd.format(v.price.usedBand[0])}–${usd.format(v.price.usedBand[1])}${cfgHtml(v, "used")}` : fmt(null) },
 ];
+// Tooltip for an estimated value: which core configuration it was borrowed from.
+function estTitle(s) {
+  return s.via && bins[s.via] ? `Estimate, from the ${binLabel(bins[s.via])} configuration` : "Estimate";
+}
 function metricCell(s) {
   if (!s) return fmt(null);
-  const t = s.via ? `title="From ${esc(s.via)}"` : "";
+  const t = `title="${esc(estTitle(s))}"`;
   return s.kind === "estimate" ? `<span class="est" ${t}>${nf.format(s.value)}</span>` : nf.format(s.value);
 }
 const selected = new Set();
@@ -685,11 +707,11 @@ function updateCompareBtn() {
 // ---------- view: compare ----------
 const CMP_ROWS = [
   ["Performance"],
-  ["CPU single-core (Geekbench 7)", v => v.m.gb7_single?.value, { best: "max", est: v => v.m.gb7_single?.kind === "estimate" }],
-  ["CPU multi-core (Geekbench 7)", v => v.m.gb7_multi?.value, { best: "max", est: v => v.m.gb7_multi?.kind === "estimate" }],
-  ["GPU (Geekbench 7 Metal)", v => v.m.gb7_metal?.value, { best: "max", est: v => v.m.gb7_metal?.kind === "estimate" }],
-  ["Blender 5.3 GPU (samples/min)", v => v.m.blender_median?.value, { best: "max" }],
-  ["LLM generation (tok/s)", v => v.m.llama_tg128?.value, { best: "max" }],
+  ["CPU single-core (Geekbench 7)", v => v.m.gb7_single?.value, { best: "max", est: v => v.m.gb7_single?.kind === "estimate" && v.m.gb7_single }],
+  ["CPU multi-core (Geekbench 7)", v => v.m.gb7_multi?.value, { best: "max", est: v => v.m.gb7_multi?.kind === "estimate" && v.m.gb7_multi }],
+  ["GPU (Geekbench 7 Metal)", v => v.m.gb7_metal?.value, { best: "max", est: v => v.m.gb7_metal?.kind === "estimate" && v.m.gb7_metal }],
+  ["Blender 5.3 GPU (samples/min)", v => v.m.blender_median?.value, { best: "max", est: v => v.m.blender_median?.kind === "estimate" && v.m.blender_median }],
+  ["LLM generation (tok/s)", v => v.m.llama_tg128?.value, { best: "max", est: v => v.m.llama_tg128?.kind === "estimate" && v.m.llama_tg128 }],
   ["Memory bandwidth (GB/s)", v => binBw(v.bin?.chip_key), { best: "max" }],
   ["GPU Neural Accelerators", v => v.chip?.gpu_neural_accel == null ? null : v.chip.gpu_neural_accel ? "Yes" : "No"],
   ["CPU / GPU cores", v => `${v.bin.cpu_cores} / ${v.bin.gpu_cores}`],
@@ -719,10 +741,10 @@ const CMP_ROWS = [
   ["Thickness (cm)", v => v.model.thickness_cm, { best: "min" }],
   ["Colours", v => v.model.colors?.replaceAll(";", ", ")],
   ["Price (USD)"],
-  ["Apple price today", v => v.price.msrp, { best: "min", money: true }],
+  ["Apple price today", v => v.price.msrp, { best: "min", money: true, sub: v => cfgHtml(v, "msrp") }],
   ["Launch price", v => v.price.launch, { best: "min", money: true }],
-  ["Apple Refurbished from", v => v.price.refurb, { best: "min", money: true }],
-  ["Used (typical)", v => v.price.used, { best: "min", money: true }],
+  ["Apple Refurbished from", v => v.price.refurb, { best: "min", money: true, sub: v => cfgHtml(v, "refurb") }],
+  ["Used (typical)", v => v.price.used, { best: "min", money: true, sub: v => cfgHtml(v, "used") }],
   ["Longevity"],
   ["Announced", v => v.model.announced],
   ["macOS updates", v => v.supported == null ? "Unknown" : v.supported ? "Current" : `Ended (${v.model.last_macos})`],
@@ -753,7 +775,7 @@ function renderCompare() {
       const txt = opt.money ? usd.format(x) : nf.format(x);
       const est = opt.est?.(vs[i]);
       const bar = opt.best && max > 0 ? `<div class="minibar" style="width:${(x / max) * 100}%;background:var(${SLOTS[i]})"></div>` : "";
-      return `<td class="num"><span class="${x === best ? "best" : ""} ${est ? "est" : ""}">${txt}</span>${bar}</td>`;
+      return `<td class="num"><span class="${x === best ? "best" : ""} ${est ? "est" : ""}"${est ? ` title="${esc(estTitle(est))}"` : ""}>${txt}</span>${opt.sub?.(vs[i]) ?? ""}${bar}</td>`;
     }).join("") + "</tr>";
   }
   html += `<tr class="group"><th colspan="${vs.length + 1}">Watch out for</th></tr><tr><th scope="row"></th>${vs.map(v => `<td>${gotchasFor(v).map(g => gotchaHtml(g, true)).join("") || '<span class="na">Nothing notable</span>'}</td>`).join("")}</tr>`;
@@ -856,7 +878,7 @@ function renderFind() {
         <p class="why">${strengths.length ? `Among Macs in budget, strong on ${strengths.join(", ")}.` : "No standout strength at this budget."}${weak.length ? ` Weaker on ${weak.join(", ")}.` : ""}${ramNote}${c.coverage < 0.7 ? ` <span class="muted">Only ${Math.round(c.coverage * 100)}% of the weighting has data for this model.</span>` : ""}</p>
         ${g.length ? `<div class="gotchas">${g.map(x => gotchaHtml(x, true)).join("")}</div>` : ""}
         <div class="actions"><a href="#view=compare&ids=${encodeURIComponent(v.id)}">Compare in detail</a></div>
-      </div><div class="price">${usd.format(c.price.p)}<div class="small muted">${MARKET_LABEL[c.price.mk]}</div></div></article>`;
+      </div><div class="price">${usd.format(c.price.p)}<div class="small muted">${MARKET_LABEL[c.price.mk]}</div>${cfgHtml(v, c.price.mk)}</div></article>`;
   }).join("") : emptyFind(priced, budget, where);
 }
 // Warnings about Apple's own prices say nothing about a used price.
@@ -872,8 +894,11 @@ function emptyFind(priced, budget, where) {
 // ---------- view: upgrade ----------
 const UPG_METRICS = {
   gb7_single: "CPU single-core", gb7_multi: "CPU multi-core", gb7_metal: "GPU (Metal)", blender_median: "GPU 3D (Blender)",
-  llama_tg128: "Local AI tok/s", battery: "Battery life", bandwidth: "Memory bandwidth",
+  llama_tg128: "Local AI tok/s", battery: "Battery life (Apple rating)", bandwidth: "Memory bandwidth",
 };
+const upgEst = (v, k) => !["battery", "bandwidth"].includes(k) && v.m[k]?.kind === "estimate" ? v.m[k] : null;
+// An estimated value, or a gain worked out from one, is shown in italics with its origin.
+const upgMark = (html, ...ests) => { const e = ests.find(Boolean); return e ? `<span class="est" title="${esc(estTitle(e))}">${html}</span>` : html; };
 function upgValue(v, k) {
   if (k === "battery") return v.batteryH;
   if (k === "bandwidth") return binBw(v.bin?.chip_key);
@@ -901,7 +926,7 @@ function renderUpgrade() {
   const cur = cur0, base = upgValue(cur, k), unit = UPG_UNITS[k] ? ` ${UPG_UNITS[k]}` : "";
   const curPrice = priceFor(cur, "any");
   $("#u-you").innerHTML = `${photo(cur.model, "sm")}<div class="upg-you-name"><span class="eyebrow">Your Mac</span>${chipTile(cur.chip, "sm")}<strong>${esc(cur.label)}</strong></div>`
-    + `<dl class="stats"><div><dt>${esc(UPG_METRICS[k])}</dt><dd>${base != null ? nf.format(base) + `<span>${esc(unit)}</span>` : "—"}</dd></div>`
+    + `<dl class="stats"><div><dt>${esc(UPG_METRICS[k])}</dt><dd>${base != null ? upgMark(nf.format(base), upgEst(cur, k)) + `<span>${esc(unit)}</span>` : "—"}</dd></div>`
     + `<div><dt>Worth today</dt><dd>${curPrice ? `<span class="price">${usd.format(curPrice.p)}</span> <span>${MK_LABEL[curPrice.mk]}</span>` : "—"}</dd></div></dl>`;
 
   // Rows with the same chip and the same value are one result: the number is shown once, with every body that has it.
@@ -912,7 +937,7 @@ function renderUpgrade() {
     const x = upgValue(v, k);
     if (x == null || !base) continue;
     const key = `${v.chip_key}|${x}`;
-    if (!groups.has(key)) groups.set(key, { chip: v.chip, bin: v.bin, tier: v.tier, x, r: x / base, bodies: [] });
+    if (!groups.has(key)) groups.set(key, { chip: v.chip, bin: v.bin, tier: v.tier, x, r: x / base, est: upgEst(v, k) || upgEst(cur, k), bodies: [] });
     groups.get(key).bodies.push({ v, pr: priceFor(v, "any") });
   }
   const rows = [...groups.values()];
@@ -940,7 +965,7 @@ function renderUpgrade() {
       return `<button type="button" class="upg-ov-row" data-ujump="${i}" aria-label="${esc(name)}: ${gainTxt(g.r)} ${up ? "faster" : "slower"}${g.best ? `, from ${usd.format(g.best.p)}` : ""}. Show details">`
         + `<span class="upg-ov-name"><i style="background:var(${TIER[g.tier].color})"></i>${esc(name)}</span>`
         + `<span class="upg-ov-track"><i class="upg-ov-zero" style="left:${zero}%"></i><b style="left:${up ? zero : zero - w}%;width:${Math.max(w, 0.6)}%;background:var(${up ? TIER[g.tier].color : "--neg"})"></b></span>`
-        + `<span class="upg-ov-gain${up ? "" : " down"}">${gainTxt(g.r)}</span>`
+        + `<span class="upg-ov-gain${up ? "" : " down"}">${upgMark(gainTxt(g.r), g.est)}</span>`
         + `<span class="upg-ov-price">${g.best ? usd.format(g.best.p) : "—"}</span></button>`;
     }).join("");
   const others = ["gb7_single", "gb7_multi", "gb7_metal", "llama_tg128"].filter(x => x !== k);
@@ -948,20 +973,20 @@ function renderUpgrade() {
     : !rows.length ? `<div class="card empty"><p>No newer MacBooks with data for this.</p></div>`
     : rows.map((g, i) => {
       const v0 = g.bodies[0].v, up = g.r >= 1;
-      const extra = others.map(x => { const a = upgValue(cur, x), b = upgValue(v0, x); return a && b ? `<span>${esc(UPG_METRICS[x])} <b>${gainTxt(b / a)}</b></span>` : ""; }).filter(Boolean).join("");
+      const extra = others.map(x => { const a = upgValue(cur, x), b = upgValue(v0, x); return a && b ? `<span>${esc(UPG_METRICS[x])} <b>${upgMark(gainTxt(b / a), upgEst(v0, x), upgEst(cur, x))}</b></span>` : ""; }).filter(Boolean).join("");
       return `<article class="card upg-row" id="upg-${i}" tabindex="-1">
-        <div class="upg-head">${chipTile(g.chip, "sm")}<div class="upg-name"><strong>${esc(g.chip.name)}</strong><span class="muted">${g.bin.cpu_cores}-core CPU · ${g.bin.gpu_cores}-core GPU · ${nf.format(g.x)}${esc(unit)}</span></div>
-          <div class="upg-val ${up ? "" : "down"}">${up ? "" : '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M6 13l6 6 6-6"/></svg>'}${gainTxt(g.r)}<small>${up ? "faster than yours" : "slower than yours"}</small></div></div>
+        <div class="upg-head">${chipTile(g.chip, "sm")}<div class="upg-name"><strong>${esc(g.chip.name)}</strong><span class="muted">${g.bin.cpu_cores}-core CPU · ${g.bin.gpu_cores}-core GPU · ${upgMark(nf.format(g.x), upgEst(v0, k))}${esc(unit)}</span></div>
+          <div class="upg-val ${up ? "" : "down"}">${up ? "" : '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M6 13l6 6 6-6"/></svg>'}${upgMark(gainTxt(g.r), g.est)}<small>${up ? "faster than yours" : "slower than yours"}</small></div></div>
         <div class="upg-bar" role="img" aria-label="${gainTxt(g.r)} versus your Mac"><span style="width:${Math.max(2, Math.abs(g.r - 1) / maxR * 100)}%;background:var(${up ? TIER[g.tier].color : "--neg"})"></span></div>
         ${extra ? `<p class="upg-extra">${extra}</p>` : ""}
-        <ul class="upg-bodies">${g.bodies.map(b => `<li><span>${esc(modelShort(b.v.model))}</span>${b.pr ? `<b>${usd.format(b.pr.p)}</b><small>${MK_LABEL[b.pr.mk]}</small>` : '<small>no price</small>'}</li>`).join("")}</ul>
+        <ul class="upg-bodies">${g.bodies.map(b => `<li><span>${esc(modelShort(b.v.model))}</span>${b.pr ? `<b>${usd.format(b.pr.p)}</b><small>${MK_LABEL[b.pr.mk]}${priceCfg(b.v, b.pr.mk) ? ` · ${esc(priceCfg(b.v, b.pr.mk))}` : ""}</small>` : '<small>no price</small>'}</li>`).join("")}</ul>
         ${g.perK != null ? `<p class="upg-perk muted small">+${nf.format(g.perK)}% per $1,000 at the cheapest price</p>` : ""}
       </article>`;
     }).join("");
   const ks = Object.keys(UPG_METRICS);
   const all = variants.filter(v => v.id !== curId && (v.model.announced > cur.model.announced || (sameGen && v.chip.family === cur.chip.family && v.chip_key !== cur.chip_key)) && (scope === "all" || v.current));
   $("#u-table").innerHTML = `<table><thead><tr><th>Model</th>${ks.map(x => `<th class="num">${UPG_METRICS[x]}</th>`).join("")}<th class="num">Price</th></tr></thead><tbody>`
-    + all.map(v => `<tr><td>${esc(v.label)}</td>${ks.map(x => { const a = upgValue(cur, x), b = upgValue(v, x); return `<td class="num">${a && b ? `${b >= a ? "+" : ""}${nf.format((b / a - 1) * 100)}%` : fmt(null)}</td>`; }).join("")}<td class="num">${priceFor(v, "any") ? usd.format(priceFor(v, "any").p) : fmt(null)}</td></tr>`).join("")
+    + all.map(v => `<tr><td>${esc(v.label)}</td>${ks.map(x => { const a = upgValue(cur, x), b = upgValue(v, x); return `<td class="num">${a && b ? upgMark(`${b >= a ? "+" : ""}${nf.format((b / a - 1) * 100)}%`, upgEst(v, x), upgEst(cur, x)) : fmt(null)}</td>`; }).join("")}<td class="num">${priceFor(v, "any") ? usd.format(priceFor(v, "any").p) : fmt(null)}</td></tr>`).join("")
     + "</tbody></table>";
 }
 

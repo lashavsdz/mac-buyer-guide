@@ -99,9 +99,9 @@ mba13-2026,m5-10c10g,16,512,msrp,1399,1399,2026-12-11,apple-store-mba,Apple Stor
 mba15-2026,m5-10c10g,16,512,msrp,1499,1499,2026-12-11,apple-store-mba,Apple Store base price for this chip (embedded price data)
 mbp14-2026-10,m6-12c12g,16,1024,msrp,1999,1999,2026-12-11,apple-store-mbp,Apple Store base price for this chip (embedded price data)
 mbp14-2026-03,m5-pro-15c16g,24,1024,msrp,2499,2499,2026-12-11,apple-store-mbp,Apple Store base price for this chip (embedded price data)
-mbp14-2026-03,m5-pro-18c20g,,,msrp,2699,2699,2026-12-11,apple-store-mbp,Apple Store base price for this chip (embedded price data); RAM/SSD of this config not shown
+mbp14-2026-03,m5-pro-18c20g,24,1024,msrp,2699,2699,2026-12-13,apple-store-mbp,Apple Store base price for this chip (embedded price data); RAM/SSD from its memory and storage part numbers (065-CKX1 / 065-CKX7) - the same as the 15-core 24 GB / 1 TB config
 mbp14-2026-03,m5-max-18c32g,36,2048,msrp,4099,4099,2026-12-11,apple-store-mbp,Apple Store base price for this chip (embedded price data)
-mbp14-2026-03,m5-max-18c40g,,,msrp,4699,4699,2026-12-11,apple-store-mbp,Apple Store base price for this chip (embedded price data); RAM/SSD of this config not shown
+mbp14-2026-03,m5-max-18c40g,,2048,msrp,4699,4699,2026-12-13,apple-store-mbp,Apple Store base price for this chip (embedded price data); SSD from its storage part number (065-CKX8) - the same as the 18c/32-core 2 TB config; RAM not shown
 mbp16-2026-03,m5-pro-18c20g,24,1024,msrp,2999,2999,2026-12-11,apple-store-mbp,Apple Store base price for this chip (embedded price data)
 mbp16-2026-03,m5-max-18c32g,36,2048,msrp,4399,4399,2026-12-11,apple-store-mbp,Apple Store base price for this chip (embedded price data)
 mbp16-2026-03,m5-max-18c40g,,,msrp,4999,4999,2026-12-11,apple-store-mbp,Apple Store base price for this chip (embedded price data); RAM/SSD of this config not shown

@@ -99,7 +99,7 @@ The `line` part of a `model_id` is `mba` for MacBook Air, `mbp` for MacBook Pro 
 | retrieved | date the value was read from the source |
 | note | free text, e.g. "median of 412 results" |
 
-Geekbench Browser pools a Mac's GPU options into one entry. A pooled CPU score applies to every bin with that CPU (`measured`). A pooled Metal score goes to the top bin only (`estimate`). If a bin has no entry of its own, it gets the CPU score of another bin with the same CPU, marked `estimate`, with the origin in `note`. Its Metal score stays empty unless a source measured that GPU option. Notebookcheck's processor pages are per CPU and also pool the GPU options, so their Cinebench 2024 median goes to every bin with that CPU (`measured`); a bin with less memory bandwidth than the tested one (M5 Max 32-core GPU) gets it as `estimate`. llama.cpp discussion 4167 lists results by GPU core count, so a row applies to every bin with that GPU (e.g. both 14-core-GPU M1 Pro bins).
+Geekbench Browser pools a Mac's GPU options into one entry. A pooled CPU score applies to every bin with that CPU (`measured`). A pooled Metal score goes to the top bin only (`estimate`); when another source measured that bin, the build drops the estimate and publishes the measured median. If a bin has no entry of its own, it gets the CPU score of another bin with the same CPU, marked `estimate`, with the origin in `note`. Its Metal score stays empty unless a source measured that GPU option. Notebookcheck's processor pages are per CPU and also pool the GPU options, so their Cinebench 2024 median goes to every bin with that CPU (`measured`); a bin with less memory bandwidth than the tested one (M5 Max 32-core GPU) gets it as `estimate`. llama.cpp discussion 4167 lists results by GPU core count, so a row applies to every bin with that GPU (e.g. both 14-core-GPU M1 Pro bins).
 
 Metrics, with their subject type and unit:
 | metric | subject | unit | meaning |
@@ -120,13 +120,15 @@ Metrics, with their subject type and unit:
 | column | meaning |
 |---|---|
 | market | `msrp` (Apple's current US price, new) / `refurb` (Apple Certified Refurbished) / `used` |
-| ram_gb, ssd_gb | the configuration priced; `used` rows are the variant's base config |
+| ram_gb, ssd_gb | the configuration priced; `used` rows are the base storage when Swappa lists it, else the smallest storage it lists |
 | price_low_usd, price_high_usd | price range; equal when there is a single price |
 | observed | date the price was seen |
 
-`msrp` rows are Apple's price today for the cheapest configuration with that chip bin, read from the US Apple Store pages or the Mac compare page. They differ from `variants.launch_price_usd` when Apple changed prices after launch (June 2026). The site uses them for "New from Apple" and falls back to the launch price for a model on sale that has no `msrp` row. `ram_gb`/`ssd_gb` are empty when the page did not show the configuration.
+`msrp` rows are Apple's price today for the cheapest configuration with that chip bin, read from the US Apple Store pages or the Mac compare page. They differ from `variants.launch_price_usd` when Apple changed prices after launch (June 2026). The site uses them for "New from Apple" and falls back to the launch price for a model on sale that has no `msrp` row. `ram_gb`/`ssd_gb` are empty when the page did not show the configuration. The Store data gives each price key memory and storage part numbers; when they match another key whose configuration is known, that configuration is filled in and the note says so.
 
 `used` bands come from Swappa's price guide (one page per model): low and high are Swappa's average list price and average sale price for the matching processor and base storage. Swappa does not split listings by RAM, and bins that share a processor label (e.g. both M1 Max GPU bins) share one band; the row's `note` says which Swappa row was used.
+
+How the site shows them: "Refurbished from" is the cheapest refurb listing in any configuration; "Used" uses the rows for the base storage, else the smallest storage listed, and the typical used price is the midpoint of that band. Whenever a new (`msrp`), refurb or used price is for something other than the variant's base configuration (more or less RAM or storage, nano-texture), the site prints that configuration under the price (`priceCfg()` in app.js), so it is never read as the base model's price.
 
 ### gotchas.csv
 | column | meaning |

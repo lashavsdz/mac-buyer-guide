@@ -64,6 +64,17 @@ def test_disagreeing_sources_warn(data, tmp_path, capsys):
     assert "disagree" in capsys.readouterr().out
 
 
+def test_measured_outranks_estimate(data, tmp_path):
+    append(data, "benchmarks", "chip,m1-8c8g,gb6_metal,1000,points,estimate,fx-src,2026-12-11,")
+    append(data, "benchmarks", "chip,m1-8c8g,gb6_metal,2000,points,measured,fx-src,2026-12-11,")
+    append(data, "benchmarks", "chip,m1-8c7g,gb6_metal,500,points,estimate,fx-src,2026-12-11,")
+    assert run(data, tmp_path) == 0
+    import json
+    scores = {(s["subject_id"], s["metric"]): s for s in json.loads((tmp_path / "out.json").read_text())["scores"]}
+    assert scores[("m1-8c8g", "gb6_metal")]["value"] == 2000 and scores[("m1-8c8g", "gb6_metal")]["kind"] == "measured"
+    assert scores[("m1-8c7g", "gb6_metal")]["value"] == 500 and scores[("m1-8c7g", "gb6_metal")]["kind"] == "estimate"
+
+
 def test_stamp_assets_versions_and_is_idempotent(tmp_path):
     (tmp_path / "styles.css").write_text("a{}")
     (tmp_path / "app.js").write_text("x=1")

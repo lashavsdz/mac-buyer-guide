@@ -9,9 +9,9 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600;700;800&family=Geist+Mono:wght@400;500;600&display=swap">
-<link rel="stylesheet" href="styles.css?v=2a770d2daf">
+<link rel="stylesheet" href="styles.css?v=db0e1a8f45">
 <script src="https://cdn.jsdelivr.net/npm/echarts@5.6.0/dist/echarts.min.js" defer></script>
-<script src="app.js?v=9da6c01e1e" defer></script>
+<script src="app.js?v=7a9b1cee2c" defer></script>
 </head>
 <body>
 <header class="top">
@@ -166,7 +166,7 @@
   <section class="view" id="view-compare" hidden>
     <div class="view-head">
       <h2>Compare</h2>
-      <p>Up to four MacBooks side by side. The best value in each row is marked with a check.</p>
+      <p>Up to four MacBooks side by side. The best value in each row is marked with a check. Values in <span class="est">italics</span> are estimates or come from a different core configuration of the same chip.</p>
     </div>
     <div class="card">
       <div class="compare-pickers" id="cmp-pickers"></div>
@@ -177,7 +177,7 @@
   <section class="view" id="view-upgrade" hidden>
     <div class="view-head">
       <h2>Upgrade from…</h2>
-      <p>Pick the Mac you have now and see how much faster or better each newer MacBook is. Macs with the same chip and the same result share one row, with every body and its cheapest price listed.</p>
+      <p>Pick the Mac you have now and see how much faster or better each newer MacBook is. Macs with the same chip and the same result share one row, with every body and its cheapest price listed. Gains in <span class="est">italics</span> rest on an estimate or on a different core configuration of the same chip.</p>
     </div>
     <div class="card">
       <div class="controls">
@@ -264,8 +264,8 @@
       <ul class="method">
         <li>Every number in this guide comes from a public source listed below, with the date it was read. Nothing is copied from other comparison sites.</li>
         <li>Benchmarks are <strong>averages or medians</strong>, not best runs. The main CPU and GPU scores are Geekbench 7 averages from the official Geekbench Browser chart, which only lists Macs with at least five results. Geekbench 6 and Cinebench 2024 are on the Chips tab as extra views. When two sources give a value, the guide shows the median and flags any disagreement above 10 % during the build.</li>
-        <li>CPU and GPU scores are measured per <strong>chip and core count</strong>. Battery, noise and sustained performance are measured per <strong>laptop</strong>, because the same chip behaves differently in a fanless Air than in a 16″ Pro.</li>
-        <li>Prices are in US dollars. Launch prices come from Apple. Refurbished prices come from Apple's Certified Refurbished store, and used prices are bands from resale price guides on the date shown.</li>
+        <li>CPU and GPU scores are measured per <strong>chip and core count</strong>. Battery, noise and sustained performance are measured per <strong>laptop</strong>, because the same chip behaves differently in a fanless Air than in a 16″ Pro. Rankings and the Upgrade tab use Apple’s battery rating, which every MacBook has; measured runtimes cover only some configurations, so they are shown beside it rather than mixed in.</li>
+        <li>Prices are in US dollars. Launch prices come from Apple. Refurbished prices come from Apple's Certified Refurbished store, and used prices are bands from resale price guides on the date shown. Refurbished and used listings are often not the base configuration; when they are not, the RAM, storage or nano-texture they include is printed under the price.</li>
         <li>macOS support comes from Apple’s list of Macs compatible with the current release, <a href="https://support.apple.com/127255" target="_blank" rel="noopener" data-source="apple-macos27-compat">macOS 27 Golden Gate</a>. Every MacBook in this guide is on it.</li>
         <li>Apple’s spec pages call the 14 and 16-inch MacBook Pro screen “Liquid Retina XDR”; Apple’s <a href="https://www.apple.com/newsroom/2021/10/apple-unveils-game-changing-macbook-pro/" target="_blank" rel="noopener" data-source="apple-newsroom-mbp-2021-10">2021 MacBook Pro announcement</a> says it uses mini-LED, so the guide lists those panels as mini-LED.</li>
         <li>The “Find my Mac” score is a weighted mean of metrics, each scaled from the weakest MacBook (0) to the best (1) on that metric, so scores use the whole range. The weights are shown and can be changed. Missing metrics are left out, never treated as zero, and the result shows how much of the weighting had data.</li>

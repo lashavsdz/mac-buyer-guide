@@ -4,10 +4,13 @@ Static MacBook buyer's guide. The source of truth is `data/*.csv`. `scripts/buil
 
 ## Invariants
 - **Every row cites a `source_id`** that exists in `sources.csv`. Never add a number without a source, and never guess. Leave the cell empty instead.
-- Benchmark rows are **averages or medians**, never best runs. Use one row per source. The build computes the median across sources.
+- Benchmark rows are **averages or medians**, never best runs. Use one row per source. The build computes the median across sources, using only the measured rows when there are any (an estimate counts only when nothing was measured).
 - **CPU and GPU scores are per chip bin** (`chip_key`, e.g. `m3-max-16c40g`). Battery, noise, sustained performance and power are **per variant** (`{model_id}/{chip_key}`).
 - The site's primary CPU and GPU metrics are **Geekbench 7** (`gb7_*`, from the official Geekbench Browser Mac chart). Never mix GB6 and GB7 values in one score or column.
 - Prices are US / USD only, and every price has an `observed` date.
+- A value borrowed from another core configuration of the same chip (`chipScoreWithFallback()`) is always an estimate and is shown in italics with its origin (`estTitle()`) wherever it appears. Local AI values are scaled when borrowed: generation by memory bandwidth, prompt reading by GPU cores.
+- Battery in rankings and the Upgrade tab is Apple's rating (every MacBook has one); measured runtimes are shown beside it, never mixed in.
+- A new, refurbished or used price for something other than the base configuration is printed with that configuration (`priceCfg()`).
 - No data is copied from bpetrynski's site (it has no license). Credit it only.
 - ID conventions and every column are documented in `docs/schema.md`. Keep that file, `build.py`'s models and `tests/fixtures/valid/` in step whenever a column changes.
 
