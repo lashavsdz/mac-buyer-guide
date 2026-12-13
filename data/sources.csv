@@ -344,3 +344,5 @@ unsloth-qwen4-guide,Unsloth,Qwen4 35B-A3B: How to Run Locally,https://unsloth.ai
 apple-newsroom-m1-pro-max-2021-10,Apple Newsroom,Introducing M1 Pro and M1 Max: the most powerful chips Apple has ever built,https://www.apple.com/newsroom/2021/10/introducing-m1-pro-and-m1-max-the-most-powerful-chips-apple-has-ever-built/,2026-12-13
 apple-newsroom-m1-ultra-2022-03,Apple Newsroom,Apple unveils M1 Ultra the world's most powerful chip for a personal computer,https://www.apple.com/newsroom/2022/03/apple-unveils-m1-ultra-the-worlds-most-powerful-chip-for-a-personal-computer/,2026-12-13
 apple-newsroom-m2-ultra-2023-06,Apple Newsroom,Apple introduces M2 Ultra,https://www.apple.com/newsroom/2023/06/apple-introduces-m2-ultra/,2026-12-13
+hf-unsloth-qwen4-35b-a3b-mlx-4bit-card,Hugging Face / unsloth,unsloth/Qwen4-35B-A3B-MLX-4bit model card,https://huggingface.co/unsloth/Qwen4-35B-A3B-MLX-4bit,2026-12-13
+hf-lancer1911-qwen4-oq6e-card,Hugging Face / Lancer1911,Qwen4-35B-A3B-oQ6e-Q8ngram-mtp model card (oMLX),https://huggingface.co/Lancer1911/Qwen4-35B-A3B-oQ6e-Q8ngram-mtp,2026-12-13

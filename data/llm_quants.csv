@@ -8,10 +8,10 @@ qwen4-35b-a3b,gguf,UD-Q5_K_XL,43.2,unsloth/Qwen4-35B-A3B-GGUF,hf-unsloth-qwen4-3
 qwen4-35b-a3b,gguf,UD-Q6_K_XL,52.21,unsloth/Qwen4-35B-A3B-GGUF,hf-unsloth-qwen4-35b-a3b-gguf,21.76
 qwen4-35b-a3b,gguf,Q8_0,59.99,lmstudio-community/Qwen4-35B-A3B-GGUF,hf-lmstudio-community-qwen4-35b-a3b-gguf,
 qwen4-35b-a3b,gguf,UD-Q8_K_XL,62.29,unsloth/Qwen4-35B-A3B-GGUF,hf-unsloth-qwen4-35b-a3b-gguf,21.76
-qwen4-35b-a3b,mlx,3bit,25.22,mlx-community/Qwen4-35B-A3B-3bit,hf-mlx-community-qwen4-35b-a3b-3bit,
-qwen4-35b-a3b,mlx,4bit,32.15,mlx-community/Qwen4-35B-A3B-4bit,hf-mlx-community-qwen4-35b-a3b-4bit,
-qwen4-35b-a3b,mlx,6bit,46.03,mlx-community/Qwen4-35B-A3B-6bit,hf-mlx-community-qwen4-35b-a3b-6bit,
-qwen4-35b-a3b,mlx,8bit,59.88,lmstudio-community/Qwen4-35B-A3B-MLX-8bit,hf-lmstudio-community-qwen4-35b-a3b-mlx-8bit,
+qwen4-35b-a3b,mlx,3bit,25.22,mlx-community/Qwen4-35B-A3B-3bit,hf-mlx-community-qwen4-35b-a3b-3bit,8.96
+qwen4-35b-a3b,mlx,4bit,32.15,mlx-community/Qwen4-35B-A3B-4bit,hf-mlx-community-qwen4-35b-a3b-4bit,11.52
+qwen4-35b-a3b,mlx,6bit,46.03,mlx-community/Qwen4-35B-A3B-6bit,hf-mlx-community-qwen4-35b-a3b-6bit,16.64
+qwen4-35b-a3b,mlx,8bit,59.88,lmstudio-community/Qwen4-35B-A3B-MLX-8bit,hf-lmstudio-community-qwen4-35b-a3b-mlx-8bit,21.76
 qwen3.8-27b,gguf,UD-Q2_K_XL,9.95,unsloth/Qwen3.8-27B-GGUF,hf-unsloth-qwen3.8-27b-gguf,
 qwen3.8-27b,gguf,UD-Q3_K_XL,13.15,unsloth/Qwen3.8-27B-GGUF,hf-unsloth-qwen3.8-27b-gguf,
 qwen3.8-27b,gguf,UD-IQ4_XS,14.35,unsloth/Qwen3.8-27B-GGUF,hf-unsloth-qwen3.8-27b-gguf,

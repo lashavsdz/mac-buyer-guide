@@ -719,6 +719,11 @@ function updateCompareBtn() {
 
 // ---------- view: compare ----------
 const CMP_ROWS = [
+  ["Price (USD)"],
+  ["Apple price today", v => v.price.msrp, { best: "min", money: true, sub: v => cfgHtml(v, "msrp") }],
+  ["Launch price", v => v.price.launch, { best: "min", money: true }],
+  ["Apple Refurbished from", v => v.price.refurb, { best: "min", money: true, sub: v => cfgHtml(v, "refurb") }],
+  ["Used (typical)", v => v.price.used, { best: "min", money: true, sub: v => cfgHtml(v, "used") }],
   ["Performance"],
   ["CPU single-core (Geekbench 7)", v => v.m.gb7_single?.value, { best: "max", est: v => v.m.gb7_single?.kind === "estimate" && v.m.gb7_single }],
   ["CPU multi-core (Geekbench 7)", v => v.m.gb7_multi?.value, { best: "max", est: v => v.m.gb7_multi?.kind === "estimate" && v.m.gb7_multi }],
@@ -753,11 +758,6 @@ const CMP_ROWS = [
   ["Weight (kg)", v => v.weight_kg, { best: "min" }],
   ["Thickness (cm)", v => v.model.thickness_cm, { best: "min" }],
   ["Colours", v => v.model.colors?.replaceAll(";", ", ")],
-  ["Price (USD)"],
-  ["Apple price today", v => v.price.msrp, { best: "min", money: true, sub: v => cfgHtml(v, "msrp") }],
-  ["Launch price", v => v.price.launch, { best: "min", money: true }],
-  ["Apple Refurbished from", v => v.price.refurb, { best: "min", money: true, sub: v => cfgHtml(v, "refurb") }],
-  ["Used (typical)", v => v.price.used, { best: "min", money: true, sub: v => cfgHtml(v, "used") }],
   ["Longevity"],
   ["Announced", v => v.model.announced],
   ["macOS updates", v => v.supported == null ? "Unknown" : v.supported ? "Current" : `Ended (${v.model.last_macos})`],
@@ -1076,8 +1076,8 @@ function calibrateAI() {
 const usableGB = ram => ram <= 36 ? ram * 2 / 3 : ram * 0.75;
 // Rough KV-cache and runtime allowance: grows with context and with model size.
 const overheadGB = (size, ctx) => 1 + size * (ctx >= 32 ? 0.25 : 0.08);
-// offload_gb is a lookup table (Qwen4's n-gram table) that llama.cpp can leave on the SSD and reads a few rows of per
-// word, so the context allowance and the speed use only the part that stays in memory.
+// offload_gb is a lookup table (Qwen4's n-gram table) that llama.cpp, oMLX or Unsloth's MLX patch can leave on the SSD
+// and read a few rows of per word, so the context allowance and the speed use only the part that stays in memory.
 const residentGB = q => q.size_gb - (q.offload_gb ?? 0);
 const needGB = (q, ctx, ssd = false) => (ssd ? residentGB(q) : q.size_gb) + overheadGB(residentGB(q), ctx);
 // Whole file first; with an offloadable table, the same check with the table left on the SSD.
@@ -1184,12 +1184,15 @@ const FIT_LABEL = { fits: "Fits", tight: "Tight", no: "Too big", unknown: "No si
 function fitHtml(f) {
   return `<span class="fit-tag ${f}">${FIT_LABEL[f]}</span>`;
 }
-const SSD_TIP = "Runs in llama.cpp with the n-gram table read from the SSD: --load-mode mmap --lazy-mode on -ot per_layer_token_embd=CPU";
+const SSD_TIP = {
+  gguf: "Runs in llama.cpp with the n-gram table read from the SSD: --load-mode mmap --lazy-mode on -ot per_layer_token_embd=CPU",
+  mlx: "Needs oMLX (SSD N-gram Offload) or Unsloth's MLX patch / Unsloth Desktop; plain mlx-lm and LM Studio load the whole file",
+};
 function quantHtml(q, runs = true, ssd = false) {
   if (!q) return fmt(null);
   const b = quantBits(q.quant), low = runs && b < MIN_BITS;
   const tags = [/bit/i.test(q.quant) ? null : `${nf.format(b)}-bit`, low ? `<span title="Below 3 bits answers drift and can loop">big quality loss</span>` : null,
-    runs && ssd ? `<span title="${esc(SSD_TIP)}">${nf.format(q.offload_gb)} GB n-gram table on SSD</span>` : null].filter(Boolean);
+    runs && ssd ? `<span title="${esc(SSD_TIP[q.format] ?? SSD_TIP.gguf)}">${nf.format(q.offload_gb)} GB n-gram table on SSD</span>` : null].filter(Boolean);
   return `${esc(q.quant)}${tags.length ? ` <span class="muted">${tags.join(", ")}</span>` : ""}`;
 }
 function tpsHtml(r) {
