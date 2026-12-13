@@ -364,7 +364,7 @@ function renderChips() {
   } else if (mode === "gen") {
     const gens = FAMILIES.filter(f => D.chips.some(x => x.family === f));
     const cats = gens.map(g => g.toUpperCase());
-    const pts = {}, lo = [], span = [], best = [];
+    const pts = {}, band = [], best = [];
     gens.forEach((f, gi) => {
       const vals = [];
       let top = null;
@@ -380,16 +380,20 @@ function renderChips() {
         });
         if (!top || v > top.v) top = { v, chip };
       }
-      lo.push(vals.length > 1 ? Math.min(...vals) : "-");
-      span.push(vals.length > 1 ? Math.max(...vals) - Math.min(...vals) : "-");
+      if (vals.length > 1) band.push([Math.min(...vals), Math.max(...vals), gi]);
       best.push(top);
     });
     const series = [];
-    // The band runs from the slowest to the fastest chip of a generation; stacked bars cannot sit on a log axis.
-    if (!log) series.push(
-      { type: "bar", stack: "band", data: lo, barWidth: 22, itemStyle: { color: "transparent" }, silent: true, tooltip: { show: false }, emphasis: { disabled: true } },
-      { type: "bar", stack: "band", data: span, barWidth: 22, itemStyle: { color: css("--band"), borderRadius: 11 }, silent: true, tooltip: { show: false }, emphasis: { disabled: true } },
-    );
+    // The band runs from the slowest to the fastest chip of a generation and reaches half its height past both end
+    // points, so its round caps wrap the first and last dot.
+    const BAND = 22;
+    series.push({
+      type: "custom", data: band, encode: { x: [0, 1], y: 2 }, silent: true, tooltip: { show: false }, z: 1,
+      renderItem: (_, api) => {
+        const a = api.coord([api.value(0), api.value(2)]), b = api.coord([api.value(1), api.value(2)]);
+        return { type: "rect", shape: { x: a[0] - BAND / 2, y: a[1] - BAND / 2, width: b[0] - a[0] + BAND, height: BAND, r: BAND / 2 }, style: { fill: css("--band") } };
+      },
+    });
     for (const t of tiers) if (pts[t]) series.push({
       name: TIER[t].label, type: "scatter", data: pts[t], symbolSize: 15, z: 3,
       emphasis: { scale: 1.6, focus: "self", itemStyle: { shadowBlur: 16, shadowColor: css(TIER[t].color) } },
@@ -405,7 +409,7 @@ function renderChips() {
         data: [{ xAxis: neo.s.value }],
       };
     }
-    // The transparent stack base starts at 0, so ECharts would always include 0; set the minimum explicitly instead.
+    // Without "Axis from 0" the axis starts a little below the slowest chip, on a round number.
     const allVals = Object.values(pts).flat().map(p => p.value[0]).concat(neo ? [neo.s.value] : []);
     let xMin;
     if (!zero && !log && allVals.length) {
@@ -428,7 +432,7 @@ function renderChips() {
     // Size the chart only after the tile and best-score columns beside it have taken their width.
     c.resize();
     c.setOption({
-      ...o, grid: { left: 8, right: 30, top: TOP, bottom: AXIS },
+      ...o, grid: { left: 8, right: log ? 20 : 4, top: TOP, bottom: AXIS },
       tooltip: {
         ...o.tooltip, trigger: "item",
         formatter: p => {
