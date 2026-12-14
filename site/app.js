@@ -1205,15 +1205,19 @@ function tpsHtml(r) {
   return r.measured ? `<strong>${t}</strong>` : `<span class="est" title="Predicted from memory bandwidth">${t}</span>`;
 }
 // Put each label (smartest model first) on the first side that clears the plot edge, every dot and the labels already placed.
+// The three smartest always get a label; any other label with no free side is left off (null) rather than overlap.
 const measureCtx = document.createElement("canvas").getContext("2d");
 function placeLabels(c, pts, top, guess) {
   measureCtx.font = `11px ${getComputedStyle(document.body).fontFamily}`;
   const px = pts.map(r => c.convertToPixel({ seriesIndex: 0 }, [r.tps, r.aa]));
   const dots = px.map(([x, y]) => ({ x0: x - 8, x1: x + 8, y0: y - 8, y1: y + 8 }));
   const hit = (a, b) => a.x0 < b.x1 && b.x0 < a.x1 && a.y0 < b.y1 && b.y0 < a.y1;
-  const W = c.getWidth(), H = c.getHeight(), placed = [], pos = [...guess];
+  const W = c.getWidth(), H = c.getHeight(), pos = [...guess];
+  // The rotated "10 tok/s" label runs down the left of its line from the top of the plot.
+  const xm = c.convertToPixel({ seriesIndex: 0 }, [USABLE_TPS, 0])[0];
+  const placed = [{ x0: xm - 16, x1: xm, y0: 0, y1: 100 }];
   const order = pts.map((r, i) => i).filter(i => top.has(pts[i].llm.llm_id)).sort((a, b) => pts[b].aa - pts[a].aa);
-  for (const i of order) {
+  for (const [rank, i] of order.entries()) {
     const [x, y] = px[i], w = measureCtx.measureText(pts[i].llm.name).width + 4, h = 14, g = 12;
     const box = {
       right: { x0: x + g, x1: x + g + w, y0: y - h / 2, y1: y + h / 2 },
@@ -1223,8 +1227,8 @@ function placeLabels(c, pts, top, guess) {
     };
     const sides = [guess[i], guess[i] === "left" ? "right" : "left", "top", "bottom"];
     const free = sides.find(s => { const b = box[s]; return b.x0 >= 40 && b.x1 <= W - 4 && b.y0 >= 0 && b.y1 <= H - 44 && !placed.some(o => hit(o, b)) && !dots.some((d, j) => j !== i && hit(d, b)); });
-    pos[i] = free ?? guess[i];
-    placed.push(box[pos[i]]);
+    pos[i] = free ?? (rank < 3 ? guess[i] : null);
+    if (pos[i]) placed.push(box[pos[i]]);
   }
   return pos;
 }
@@ -1266,14 +1270,14 @@ function renderAI() {
     c.setOption({ title: { text: "No model that fits has both a speed and a score yet", left: "center", top: "middle", textStyle: { color: css("--ink-2"), fontSize: 14 } } });
   } else {
     const color = css("--s1");
-    const top = new Set([...pts].sort((a, b) => b.aa - a.aa).slice(0, innerWidth < 600 ? 3 : 6).map(r => r.llm.llm_id));
+    const top = new Set([...pts].sort((a, b) => b.aa - a.aa).slice(0, 12).map(r => r.llm.llm_id));
     const logs = pts.map(r => Math.log(r.tps)), mid = Math.exp((Math.min(...logs) + Math.max(...logs)) / 2);
     const series = pos => [{
       type: "scatter", symbolSize: 13,
       data: pts.map((r, i) => ({
         value: [r.tps, r.aa], r,
         itemStyle: r.measured ? { color, borderColor: css("--surface"), borderWidth: 2 } : { color: css("--surface"), borderColor: color, borderWidth: 2.5 },
-        label: { show: top.has(r.llm.llm_id), formatter: r.llm.name, position: pos[i], distance: 6, color: css("--ink-2"), fontSize: 11 },
+        label: { show: top.has(r.llm.llm_id) && pos[i] != null, formatter: r.llm.name, position: pos[i] ?? "right", distance: 6, color: css("--ink-2"), fontSize: 11 },
       })),
       markLine: { symbol: "none", silent: true, lineStyle: { color: css("--ink-2"), type: [6, 4], width: 1 }, label: { formatter: `${USABLE_TPS} tok/s`, position: "insideEndTop", color: css("--ink-2"), fontSize: 11 }, data: [{ xAxis: USABLE_TPS }] },
     }];
@@ -1358,7 +1362,7 @@ function renderAI() {
     + "</tbody></table>" : "";
 
   const val = aiValidation(), pv = ppValidation();
-  $("#ai-note").textContent = `Speeds in bold are measured; the rest are predicted from memory bandwidth, calibrated per chip on llama.cpp's Llama 7B test${val ? `, and land within ${nf.format(val.mape)}% of the ${val.n} measured results in this guide (median error)` : ""}. "First word" is the wait while the Mac reads ${pk === 8 ? "an" : "a"} ${pk}k-token prompt, from the chip's computing power on the same test${pv ? `; it lands within ${nf.format(pv.mape)}% of ${pv.n} measured results (median error)` : ""}, and longer documents take longer still. "Fits" uses the default GPU memory limit and a rough allowance for the context; "Tight" fits only after raising that limit. "Best that fits" picks, for each model, the biggest file of 3 bits or more that fits this RAM (2-bit only when nothing bigger fits, and never counted as the smartest); the intelligence index is measured on the full model, and files of 4 bits or more lose little of it. A measured speed counts for files of the same format and bit width. Qwen4's n-gram table is a lookup table: llama.cpp can leave it on the SSD, so a Qwen4 file also fits when the rest of it does (marked "on SSD"), and its speed is predicted from the rest.`;
+  $("#ai-note").textContent = `Speeds in bold are measured; the rest are predicted from memory bandwidth, calibrated per chip on llama.cpp's Llama 7B test${val ? `, and land within ${nf.format(val.mape)}% of the ${val.n} measured results in this guide (median error)` : ""}. "First word" is the wait while the Mac reads ${pk === 8 ? "an" : "a"} ${pk}k-token prompt, from the chip's computing power on the same test${pv ? `; it lands within ${nf.format(pv.mape)}% of ${pv.n} measured results (median error)` : ""}, and longer documents take longer still. "Fits" uses the default GPU memory limit and a rough allowance for the context; "Tight" fits only after raising that limit. "Best that fits" picks, for each model, the biggest file of 3 bits or more that fits this RAM (2-bit only when nothing bigger fits, and never counted as the smartest); the intelligence index is measured on the full model, and files of 4 bits or more lose little of it. A measured speed counts for files of the same format and bit width. Qwen4's n-gram table is a lookup table: llama.cpp, oMLX or Unsloth's MLX patch can leave it on the SSD (plain mlx-lm and LM Studio's MLX engine load it into memory), so a Qwen4 file also fits when the rest of it does (marked "on SSD"), and its speed is predicted from the rest.`;
 }
 
 // ---------- view: timeline ----------
