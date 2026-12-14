@@ -667,7 +667,7 @@ function srcLink(id) {
 
 // ---------- view: models table ----------
 const MODEL_COLS = [
-  { k: "label", h: "Model · chip", get: v => v.label, html: v => `<span class="tier-dot" style="background:var(${TIER[v.tier].color})"></span>${esc(v.label)}${v.current ? ' <span class="tag">sold new</span>' : ""}` },
+  { k: "label", h: "Model · chip", get: v => v.label, html: v => `<span class="m-model"><span class="tier-dot" style="background:var(${TIER[v.tier].color})"></span>${esc(modelShort(v.model))}</span><span class="m-chip">${esc(binLabel(v.bin))}${v.current ? ' <span class="tag">sold new</span>' : ""}</span>` },
   { k: "year", h: "Year", num: true, get: v => v.year, html: v => String(v.year) },
   { k: "cpu1", h: "CPU 1-core", num: true, get: v => v.m.gb7_single?.value, html: v => metricCell(v.m.gb7_single) },
   { k: "cpuN", h: "CPU multi", num: true, get: v => v.m.gb7_multi?.value, html: v => metricCell(v.m.gb7_multi) },

@@ -217,6 +217,9 @@ tbody tr:hover { background: var(--wash); }
 /* The RAM / storage a refurbished or used price is for, when it is not the base configuration. */
 .cfg { display: block; font-size: .6875rem; line-height: 1.3; color: var(--ink-2); white-space: nowrap; font-weight: 400; }
 #m-table td .cfg { white-space: normal; max-width: 12ch; margin-left: auto; }
+/* Body on the first line, chip on the second; neither line wraps, so the column takes the width it needs. */
+#m-table .m-model, #m-table .m-chip { display: block; white-space: nowrap; }
+#m-table .m-chip { color: var(--ink-2); font-size: .92em; margin-left: 14px; }
 .na { color: var(--ink-2); }
 .tag { display: inline-block; font-size: .75rem; font-weight: 500; padding: 1px 8px; border-radius: 999px; background: var(--surface-2); color: var(--ink-2); white-space: nowrap; vertical-align: 1px; }
 .tag.on-sale { background: color-mix(in srgb, var(--good) 14%, transparent); color: var(--good-text); }
