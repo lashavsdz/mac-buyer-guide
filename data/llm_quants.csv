@@ -2,11 +2,11 @@ llm_id,format,quant,size_gb,hf_repo,source_id,offload_gb
 qwen4-35b-a3b,gguf,UD-Q2_K_XL,27.68,unsloth/Qwen4-35B-A3B-GGUF,hf-unsloth-qwen4-35b-a3b-gguf,11.52
 qwen4-35b-a3b,gguf,UD-Q3_K_XL,30.88,unsloth/Qwen4-35B-A3B-GGUF,hf-unsloth-qwen4-35b-a3b-gguf,11.52
 qwen4-35b-a3b,gguf,UD-IQ4_XS,32.04,unsloth/Qwen4-35B-A3B-GGUF,hf-unsloth-qwen4-35b-a3b-gguf,11.52
-qwen4-35b-a3b,gguf,Q4_K_M,36.08,lmstudio-community/Qwen4-35B-A3B-GGUF,hf-lmstudio-community-qwen4-35b-a3b-gguf,
+qwen4-35b-a3b,gguf,Q4_K_M,36.08,lmstudio-community/Qwen4-35B-A3B-GGUF,hf-lmstudio-community-qwen4-35b-a3b-gguf,14.08
 qwen4-35b-a3b,gguf,UD-Q4_K_XL,36.24,unsloth/Qwen4-35B-A3B-GGUF,hf-unsloth-qwen4-35b-a3b-gguf,11.52
 qwen4-35b-a3b,gguf,UD-Q5_K_XL,43.2,unsloth/Qwen4-35B-A3B-GGUF,hf-unsloth-qwen4-35b-a3b-gguf,15.36
 qwen4-35b-a3b,gguf,UD-Q6_K_XL,52.21,unsloth/Qwen4-35B-A3B-GGUF,hf-unsloth-qwen4-35b-a3b-gguf,21.76
-qwen4-35b-a3b,gguf,Q8_0,59.99,lmstudio-community/Qwen4-35B-A3B-GGUF,hf-lmstudio-community-qwen4-35b-a3b-gguf,
+qwen4-35b-a3b,gguf,Q8_0,59.99,lmstudio-community/Qwen4-35B-A3B-GGUF,hf-lmstudio-community-qwen4-35b-a3b-gguf,21.76
 qwen4-35b-a3b,gguf,UD-Q8_K_XL,62.29,unsloth/Qwen4-35B-A3B-GGUF,hf-unsloth-qwen4-35b-a3b-gguf,21.76
 qwen4-35b-a3b,mlx,3bit,25.22,mlx-community/Qwen4-35B-A3B-3bit,hf-mlx-community-qwen4-35b-a3b-3bit,8.96
 qwen4-35b-a3b,mlx,4bit,32.15,mlx-community/Qwen4-35B-A3B-4bit,hf-mlx-community-qwen4-35b-a3b-4bit,11.52
