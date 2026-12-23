@@ -346,3 +346,31 @@ apple-newsroom-m1-ultra-2022-03,Apple Newsroom,Apple unveils M1 Ultra the world'
 apple-newsroom-m2-ultra-2023-06,Apple Newsroom,Apple introduces M2 Ultra,https://www.apple.com/newsroom/2023/06/apple-introduces-m2-ultra/,2026-12-13
 hf-unsloth-qwen4-35b-a3b-mlx-4bit-card,Hugging Face / unsloth,unsloth/Qwen4-35B-A3B-MLX-4bit model card,https://huggingface.co/unsloth/Qwen4-35B-A3B-MLX-4bit,2026-12-13
 hf-lancer1911-qwen4-oq6e-card,Hugging Face / Lancer1911,Qwen4-35B-A3B-oQ6e-Q8ngram-mtp model card (oMLX),https://huggingface.co/Lancer1911/Qwen4-35B-A3B-oQ6e-Q8ngram-mtp,2026-12-13
+hf-meta-models-muse-glimmer-1.5-30b,Hugging Face / meta-models,meta-models/Muse-Glimmer-1.5-30B model card,https://huggingface.co/meta-models/Muse-Glimmer-1.5-30B,2026-12-23
+hf-thinkingmachines-inkling-2-mini,Hugging Face / thinkingmachines,thinkingmachines/Inkling-2-Mini model card,https://huggingface.co/thinkingmachines/Inkling-2-Mini,2026-12-23
+hf-mistralai-nemochonk-nano-95b-a7b-preview,Hugging Face / mistralai,mistralai/NemoChonk-Nano-95B-A7B-Preview model card,https://huggingface.co/mistralai/NemoChonk-Nano-95B-A7B-Preview,2026-12-23
+hf-recursivesi-flint-v1.1,Hugging Face / RecursiveSI,RecursiveSI/flint-v1.1 model card,https://huggingface.co/RecursiveSI/flint-v1.1,2026-12-23
+hf-unsloth-muse-glimmer-1.5-30b-gguf,Hugging Face / unsloth,unsloth/Muse-Glimmer-1.5-30B-GGUF model files,https://huggingface.co/unsloth/Muse-Glimmer-1.5-30B-GGUF,2026-12-23
+hf-mlx-community-muse-glimmer-1.5-30b-mlx-4bit,Hugging Face / mlx-community,mlx-community/Muse-Glimmer-1.5-30B-MLX-4bit model files,https://huggingface.co/mlx-community/Muse-Glimmer-1.5-30B-MLX-4bit,2026-12-23
+hf-unsloth-inkling-2-mini-gguf,Hugging Face / unsloth,unsloth/Inkling-2-Mini-GGUF model files,https://huggingface.co/unsloth/Inkling-2-Mini-GGUF,2026-12-23
+hf-lmstudio-community-inkling-2-mini-gguf,Hugging Face / lmstudio-community,lmstudio-community/Inkling-2-Mini-GGUF model files,https://huggingface.co/lmstudio-community/Inkling-2-Mini-GGUF,2026-12-23
+hf-mlx-community-inkling-2-mini-4bit,Hugging Face / mlx-community,mlx-community/Inkling-2-Mini-4bit model files,https://huggingface.co/mlx-community/Inkling-2-Mini-4bit,2026-12-23
+hf-lmstudio-community-inkling-2-mini-mlx-6bit,Hugging Face / lmstudio-community,lmstudio-community/Inkling-2-Mini-MLX-6bit model files,https://huggingface.co/lmstudio-community/Inkling-2-Mini-MLX-6bit,2026-12-23
+hf-lmstudio-community-inkling-2-mini-mlx-8bit,Hugging Face / lmstudio-community,lmstudio-community/Inkling-2-Mini-MLX-8bit model files,https://huggingface.co/lmstudio-community/Inkling-2-Mini-MLX-8bit,2026-12-23
+hf-unsloth-nemochonk-nano-95b-a7b-preview-gguf,Hugging Face / unsloth,unsloth/NemoChonk-Nano-95B-A7B-Preview-GGUF model files,https://huggingface.co/unsloth/NemoChonk-Nano-95B-A7B-Preview-GGUF,2026-12-23
+hf-lmstudio-community-nemochonk-nano-95b-a7b-preview-gguf,Hugging Face / lmstudio-community,lmstudio-community/NemoChonk-Nano-95B-A7B-Preview-GGUF model files,https://huggingface.co/lmstudio-community/NemoChonk-Nano-95B-A7B-Preview-GGUF,2026-12-23
+hf-mlx-community-nemochonk-nano-95b-a7b-preview-oq3e-mtp,Hugging Face / mlx-community,mlx-community/NemoChonk-Nano-95B-A7B-Preview-oQ3e-mtp model files,https://huggingface.co/mlx-community/NemoChonk-Nano-95B-A7B-Preview-oQ3e-mtp,2026-12-23
+hf-mlx-community-nemochonk-nano-95b-a7b-preview-oq4e-mtp,Hugging Face / mlx-community,mlx-community/NemoChonk-Nano-95B-A7B-Preview-oQ4e-mtp model files,https://huggingface.co/mlx-community/NemoChonk-Nano-95B-A7B-Preview-oQ4e-mtp,2026-12-23
+hf-unsloth-flint-v1.1-gguf,Hugging Face / unsloth,unsloth/flint-v1.1-GGUF model files,https://huggingface.co/unsloth/flint-v1.1-GGUF,2026-12-23
+hf-lmstudio-community-flint-v1.1-gguf,Hugging Face / lmstudio-community,lmstudio-community/flint-v1.1-GGUF model files,https://huggingface.co/lmstudio-community/flint-v1.1-GGUF,2026-12-23
+hf-lmstudio-community-flint-v1.1-mlx-4bit,Hugging Face / lmstudio-community,lmstudio-community/flint-v1.1-MLX-4bit model files,https://huggingface.co/lmstudio-community/flint-v1.1-MLX-4bit,2026-12-23
+hf-lmstudio-community-flint-v1.1-mlx-6bit,Hugging Face / lmstudio-community,lmstudio-community/flint-v1.1-MLX-6bit model files,https://huggingface.co/lmstudio-community/flint-v1.1-MLX-6bit,2026-12-23
+hf-lmstudio-community-flint-v1.1-mlx-8bit,Hugging Face / lmstudio-community,lmstudio-community/flint-v1.1-MLX-8bit model files,https://huggingface.co/lmstudio-community/flint-v1.1-MLX-8bit,2026-12-23
+aa-leaderboard-v5.1,Artificial Analysis,"Artificial Analysis model leaderboard, Intelligence Index v5.1 (open weights filter)",https://artificialanalysis.ai/leaderboards/models?open_weights=true,2026-12-23
+aa-qwen4-35b-a3b,Artificial Analysis,Qwen4 35B A3B model page,https://artificialanalysis.ai/models/qwen4-35b-a3b,2026-12-23
+aa-glm-5-3-flash,Artificial Analysis,GLM-5.3-Flash model page,https://artificialanalysis.ai/models/glm-5-3-flash,2026-12-23
+aa-muse-glimmer-1-5,Artificial Analysis,Muse Glimmer 1.5 model page,https://artificialanalysis.ai/models/muse-glimmer-1-5,2026-12-23
+aa-inkling-2-mini,Artificial Analysis,Inkling 2 Mini model page,https://artificialanalysis.ai/models/inkling-2-mini,2026-12-23
+hf-local-llm-leaderboard,Hugging Face / OpenEvals,"Local LLM Leaderboard, Local AI Intelligence Index v0.1 preview (index.json)",https://huggingface.co/spaces/OpenEvals/local-llm-leaderboard,2026-12-23
+unsloth-qwen3.8-flash-next-guide,Unsloth,Qwen3.8-Flash-Next: How to Run Locally,https://unsloth.ai/docs/models/qwen3.8-next,2026-12-23
+hf-jundot-qwen3.8-flash-next-oq4h-card,Hugging Face / Jundot,Qwen3.8-Flash-Next-oQ4h-ngram-mtp model card (oMLX),https://huggingface.co/Jundot/Qwen3.8-Flash-Next-oQ4h-ngram-mtp,2026-12-23

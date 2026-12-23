@@ -26,3 +26,7 @@ llama-3.3-70b,Llama,Llama 3.3 70B Instruct,70.6,,dense,llama3.3,2024-11,,meta-ll
 llama-3.1-8b,Llama,Llama 3.1 8B Instruct,8.03,,dense,llama3.1,2024-07,,meta-llama/Llama-3.1-8B-Instruct,hf-meta-llama-llama-3.1-8b-instruct
 lfm3-1.7b,Liquid,LFM3 1.7B,1.7,,dense,lfm1.0,2026-10,262,LiquidAI/LFM3-1.7B,hf-liquidai-lfm3-1.7b
 minicpm5-15b-a2.5b,MiniCPM,MiniCPM5 15B-A2.5B,15,2.5,moe,apache-2.0,2026-11,524,openbmb/MiniCPM5-15B-A2.5B,hf-openbmb-minicpm5-15b-a2.5b
+muse-glimmer-1.5-30b,Muse,Muse Glimmer 1.5 30B,29.6,,dense,apache-2.0,2026-12,1000,meta-models/Muse-Glimmer-1.5-30B,hf-meta-models-muse-glimmer-1.5-30b
+inkling-2-mini,Inkling,Inkling 2 Mini,26.4,5.4,moe,apache-2.0,2026-11,1000,thinkingmachines/Inkling-2-Mini,hf-thinkingmachines-inkling-2-mini
+mistral-5-nano-95b-a7b,Mistral,Mistral 5 Nano 95B-A7B Preview (NemoChonk),95.2,6.7,moe,mistral-5-ecosystem-open-weight-license,2026-12,1000,mistralai/NemoChonk-Nano-95B-A7B-Preview,hf-mistralai-nemochonk-nano-95b-a7b-preview
+flint-1.1-40b-a2.5b,Flint,Flint 1.1 40B-A2.5B,39.8,2.5,moe,apache-2.0,2026-12,262,RecursiveSI/flint-v1.1,hf-recursivesi-flint-v1.1

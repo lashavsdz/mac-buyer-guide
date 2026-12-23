@@ -160,7 +160,7 @@ Images are Apple's silver front-view renders from the background images on `appl
 | llm_id | lowercase slug, e.g. `qwen3-30b-a3b` |
 | family, name | model family and display name |
 | params_total_b | total parameters, billions (sets the RAM needed) |
-| params_active_b | MoE only: parameters active per token, billions (sets the speed). Required when `arch` is `moe` |
+| params_active_b | MoE only: parameters active per token, billions (sets the speed). Required when `arch` is `moe`. A looped model counts every pass: Inkling 2 Mini is 5.4, the card's "effective active" figure, not 3.4 |
 | arch | `dense` or `moe` |
 | license, released (YYYY-MM), context_k (max context, thousands of tokens), hf_repo | facts from the model card |
 
@@ -169,15 +169,27 @@ Images are Apple's silver front-view renders from the background images on `appl
 |---|---|
 | llm_id, format (`gguf`\|`mlx`), quant | e.g. `gguf`, `Q4_K_M`; `mlx`, `4bit`. Unique per llm_id + format + quant |
 | size_gb | total file size in GB (10^9 bytes), all shards summed, from the Hugging Face file list |
-| offload_gb | optional: the part of the file that is a lookup table the runtime can leave on the SSD (Qwen4's n-gram "engram" table). GGUF: the last shard of each Unsloth split GGUF, per Unsloth's Qwen4 guide; in other GGUFs, the `per_layer_token_embd` tensor read from the GGUF header (tensor type and shape). MLX: the sum of the `ngram_embedding` tensors (weight, scales, biases) read from the safetensors headers of each shard. Above 0 and below size_gb. Fill it only from the file list or the headers, never estimate it |
+| offload_gb | optional: the part of the file that is a lookup table the runtime can leave on the SSD (the n-gram "engram" table of Qwen4 and Qwen3.8 Flash-Next). GGUF: the shard of an Unsloth split GGUF that holds only `per_layer_token_embd` (the last one up to 4-bit; the third of six in Flash-Next's 5-bit and larger files); in other GGUFs, the `per_layer_token_embd` tensor read from the GGUF header (tensor type and shape). MLX: the sum of the `ngram_embedding` tensors (weight, scales, biases) read from the safetensors headers of each shard. Above 0 and below size_gb. Fill it only from the file list or the headers, never estimate it |
 
 The quant ladder per model: GGUF from Unsloth (`UD-Q2_K_XL`, `UD-Q3_K_XL`, `UD-IQ4_XS` or `IQ4_XS`, `UD-Q4_K_XL`, `UD-Q5_K_XL`, `UD-Q6_K_XL`, `UD-Q8_K_XL`), or bartowski's `Q2_K` … `Q8_0` where Unsloth has none, next to the LM Studio `Q4_K_M` and `Q8_0` files; MLX `3bit` … `8bit` from mlx-community (lmstudio-community where mlx-community has none). Only the main model file counts: no vision projector, draft/MTP model or imatrix, and a quant uploaded in two folders counts once. Models whose weights ship at 4 bits (gpt-oss, and DeepSeek V4.1 Flash above 2-bit) get no lower rungs, since those files barely shrink. The site reads the bit width from the quant name (`MXFP4` = 4, `6bit` = 6, else the digit after `Q`), so a new quant name must contain one.
 
 ### llm_scores.csv (quality)
 | column | meaning |
 |---|---|
-| metric | `aa_index` (Artificial Analysis Intelligence Index, the one the site uses), `lmarena_text`, `livebench` |
+| metric | `aa_index` (Artificial Analysis Intelligence Index v5.0.2, the one the site ranks by), `aa_index_v51` (the same index on v5.1, which its makers call not comparable: shown with a "v5.1" mark for models without an `aa_index`, never ranked or plotted), `lmarena_text`, `livebench` |
 | value, observed | score and the date it was read; the site shows the median across sources |
+
+### llm_agent_scores.csv (quality of one exact file)
+From the Hugging Face [Local LLM Leaderboard](https://huggingface.co/spaces/OpenEvals/local-llm-leaderboard) (`index.json`, Local AI Intelligence Index v0.1 preview).
+| column | meaning |
+|---|---|
+| llm_id, quant | the tested GGUF; must exist in `llm_quants` as `gguf`. Unique per llm_id + quant |
+| index, ci_low, ci_high | the score (0–100) and its 95 % interval |
+| deepswe, tb21 | its two halves: DeepSWE and Terminal-Bench 2.1. `index` is their mean |
+| hf_repo | the repo of the file that was tested |
+| observed, source_id | scores still move, so the date matters |
+
+Only `official` llama.cpp rows at default effort, and only for the model revision we list: the leaderboard's DeepSeek V4.1 Flash is 1214 (ours is 1017) and its Qwen3.8 27B is a fine-tune, so neither is recorded. This is a different scale from `aa_index`; never mix them.
 
 ### llm_speed.csv (measured tokens/second on Apple silicon)
 | column | meaning |
@@ -189,8 +201,10 @@ The quant ladder per model: GGUF from Unsloth (`UD-Q2_K_XL`, `UD-Q3_K_XL`, `UD-I
 
 How the site uses them (`renderAI()` in app.js):
 - **Fit:** file size + a context allowance (1 GB + 8 % of the file at 8k tokens, 25 % at 32k) must be at most the default GPU memory limit, which is 2/3 of RAM up to 36 GB and 3/4 above. "Tight" means it fits under 90 % of RAM, which needs `iogpu.wired_limit_mb` raised.
-- **Model files:** "Best that fits" (the default, GGUF or MLX) takes, per model, the biggest file of 3 to 8 bits that fits the default GPU limit; then a 2-bit file that fits; then the same two that are only "Tight"; else the smallest file ("Too big"). A 2-bit pick is labelled "big quality loss" and never counts as the smartest model (stat or Find my Mac). The fixed choices (4-bit and 8-bit GGUF, 4-bit and 8-bit MLX) use one file everywhere. In "Which Mac for a model?", best that fits shows each Mac at its smallest RAM option holding a 4-bit or better file (3-bit, then 2-bit, where nothing bigger fits), with the biggest file that RAM holds.
+- **Model files:** "Best that fits" (the default, GGUF or MLX) takes, per model, the biggest file of 3 to 8 bits that fits the default GPU limit; then a 2-bit file that fits; then the same two that are only "Tight"; else the smallest file ("Too big"). A 2-bit pick is labelled from its agent score: "holds up in tests" when it is inside the 95 % range of the best-scoring tested file of 3 bits or more, "loses quality in tests" when below it, "quality untested" when that file has no score. It never counts as the smartest model (stat or Find my Mac). The fixed choices (4-bit and 8-bit GGUF, 4-bit and 8-bit MLX) use one file everywhere. In "Which Mac for a model?", best that fits shows each Mac at its smallest RAM option holding a 4-bit or better file (3-bit, then 2-bit, where nothing bigger fits), with the biggest file that RAM holds.
 - **Offloadable table (`offload_gb`):** a file fits if the whole file fits, or else if the rest of it (size_gb − offload_gb) does, with the table left on the SSD; such picks are tagged "n-gram table on SSD"; the tag's tooltip gives the llama.cpp flags for GGUF and names oMLX or Unsloth's MLX patch for MLX (plain mlx-lm and LM Studio load the whole file). The context allowance and the predicted speed always use the rest only, since the table is read a few rows per word.
+- **Agent score column:** the file's own score, or in italics that of the nearest tested file with no more bits (GGUF tests also stand in for MLX files this way). When only bigger files were tested the cell stays empty. It never affects the ranking or Find my Mac.
+- **What more RAM buys (`ramLadder()`):** each tested file sits at the smallest RAM option (of any MacBook) whose default GPU limit holds it at the chosen context; the line is the best score so far. Agent scores only.
 - **Speed:** a measured `tg_tps` for the same chip bin, model, format and bit width wins (LM Studio rows with an MLX-style quant name such as `4bit` count as MLX; Ollama counts as GGUF). Otherwise tok/s ≈ k × bandwidth ÷ (file GB × active share). k is calibrated per bin from the `llama_tg128` benchmark (Llama 7B Q4_0, 3.56 GiB), using the median k for bins that have none. The Local AI note prints the median error of these predictions against every measured row.
 - **First word (prompt reading):** prompt tokens (2k, 8k or 32k, never more than the context) ÷ prompt-reading speed. A measured `pp_tps` for the same chip bin, model, format and bit width wins. Otherwise pp ≈ chip compute ÷ active parameters, where chip compute = the bin's `llama_pp512` × 6.74 (Llama 7B's parameters, in billions). A bin without `llama_pp512` borrows the nearest bin of the same chip, scaled by GPU cores; the A18 Pro has none and shows no value. That raw estimate runs fast for MoE and slow for dense models, so it is divided by a per-`arch` factor, the median of raw ÷ measured over the `pp_tps` rows. This is reading speed for short prompts; very long documents read more slowly. The Local AI note prints the median error against every measured row. GPU Neural Accelerators (`chips.gpu_neural_accel`) are already reflected in the M5 and M6 `llama_pp512` results.
 - **Find my Mac:** the "Local AI" factor is the highest `aa_index` among models whose best-fitting GGUF file of 3 bits or more fits and runs at 10 tok/s or more, in the RAM of the configuration being priced (the listed RAM of a new or refurbished price, else the base RAM, since resale guides do not split by RAM). The "RAM at this price" factor uses the same RAM, scaled against every RAM option sold, so a Mac is never credited with RAM its price does not include.

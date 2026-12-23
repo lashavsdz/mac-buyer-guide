@@ -1,0 +1,2 @@
+llm_id,quant,index,ci_low,ci_high,deepswe,tb21,hf_repo,observed,source_id
+fx-llm-8b,Q4_K_M,50,43,57,45,55,example/fx-llm-8b-GGUF,2026-12-23,fx-src

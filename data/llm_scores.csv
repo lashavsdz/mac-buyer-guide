@@ -12,3 +12,8 @@ mistral-small-4-119b,aa_index,4,2026-12-11,aa-leaderboard
 minicpm5-15b-a2.5b,aa_index,11,2026-12-11,aa-leaderboard
 lfm3-1.7b,aa_index,6,2026-12-11,aa-leaderboard
 glm-5.3-flash,lmarena_text,1476,2026-12-11,lmarena-text
+qwen4-35b-a3b,aa_index_v51,24,2026-12-23,aa-qwen4-35b-a3b
+glm-5.3-flash,aa_index_v51,26,2026-12-23,aa-glm-5-3-flash
+muse-glimmer-1.5-30b,aa_index_v51,31,2026-12-23,aa-muse-glimmer-1-5
+inkling-2-mini,aa_index_v51,19,2026-12-23,aa-inkling-2-mini
+mistral-5-nano-95b-a7b,aa_index_v51,33,2026-12-23,aa-leaderboard-v5.1

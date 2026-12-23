@@ -445,6 +445,8 @@ footer { max-width: 1320px; margin: 0 auto; padding: var(--sp-4) var(--sp-5) var
 .fit-tag.no::before, .fit-tag.unknown::before { border-radius: 1px; height: 2px; }
 #ai-table tr.no td { color: var(--ink-2); }
 #ai-chart { height: 420px; }
+#ai-ram-chart { height: 360px; }
+#ai-table .nowrap { white-space: nowrap; }
 .how-to code { font-family: var(--font-mono); font-size: .8125rem; overflow-wrap: anywhere; }
 .stats dd .name { font-family: var(--font-display); font-weight: 650; }
 

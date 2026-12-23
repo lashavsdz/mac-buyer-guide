@@ -21,6 +21,7 @@ Views:
 - **Compare**: 2–4 configurations side by side, prices first, then performance, battery, display and the rest. The best value in each row is highlighted.
 - **Upgrade from…**: how much faster each newer MacBook is than the one you own. Macs with the same chip and result share one row that lists every body with its cheapest price; sort by gain, gain per $1,000 or price. Metrics with no data for your Mac are greyed out, and you can include other chips of your own generation.An overview strip above the rows shows every result at once and jumps to its row.
 - **Local AI**: which open-weights LLMs a Mac and RAM option can run, measured or predicted tokens/second against an intelligence index, the wait before the first word for a 2k, 8k or 32k-token prompt (much shorter on M5 and M6, whose GPU Neural Accelerators are marked with a star on chip tiles and a row in Compare), and the best-fitting file per model (the biggest quantization of 3 bits or more that fits the RAM, from 2 to 8 bits), which Macs can hold a given model (with the base price marked "+ RAM upgrade" where more memory is needed). That list is grouped like Upgrade: one row per chip, RAM size and speed, listing every body and price that shares it, with the full table under "Table view".
+  It also shows an agent score for the exact file (Hugging Face's Local LLM Leaderboard) and a chart of the best tested score each Mac RAM size can hold.
 - **Timeline** (each model links to Compare) and **Sources & method** (searchable source list).
 
 Every number links to a public source and the date it was read. URL hashes make every view shareable; a link carries only the current tab's settings. `build.py` warns about sources no row or page links to.
@@ -64,6 +65,10 @@ Used prices move every month, and Apple changes Store prices without notice. `sc
 2. **Refurbished (`refurb`).** `apple.com/shop/refurbished/mac/macbook-air` and `/macbook-pro`. Stock changes daily. Record what is listed, and delete rows for configurations that are gone.
 3. **Used (`used`).** Read one Swappa price guide page per model (`swappa.com/prices/<model-slug>`, listed on `swappa.com/prices`). Swappa shows a Cloudflare check first, which a person has to clear in the browser. Never try to get around it.
 4. Set `observed` to the day you read each page. Run the build and check that the stale-price warning is gone. Then look at Find with a few budgets: a big price move can change the picks.
+
+## Refreshing Local AI scores (with the prices)
+
+Read `index.json` from the [Local LLM Leaderboard](https://huggingface.co/spaces/OpenEvals/local-llm-leaderboard) Space and update `data/llm_agent_scores.csv` with a new `observed` date (and the date in the "What more RAM buys" text in `site/index.html`). Scores still move between reads. Check whether Artificial Analysis has scored more of our models on v5.1: once it covers most of them, move the ranking to it in one step.
 
 ## Credits
 

@@ -53,6 +53,9 @@ def test_valid_fixture_builds(data, tmp_path, capsys):
     ("llm_quants", "nope-llm,gguf,Q4_K_M,4,,fx-src,", "unknown llm_id"),
     ("llm_quants", "fx-llm-8b,gguf,BF16,16,,fx-src,", "has no bit width"),
     ("llm_quants", "fx-llm-8b,gguf,Q2_K,3,,fx-src,3", "offload_gb must be above 0"),
+    ("llm_agent_scores", "fx-llm-8b,Q8_0,50,43,57,45,55,example/x,2026-12-23,fx-src", "is not a GGUF file"),
+    ("llm_agent_scores", "fx-llm-8b,Q4_K_S,50,51,57,45,55,example/x,2026-12-23,fx-src", "ci_low <= index"),
+    ("llm_agent_scores", "fx-llm-8b,Q4_K_S,50,43,57,45,65,example/x,2026-12-23,fx-src", "mean of deepswe and tb21"),
     ("llm_speed", "m9-8c8g,fx-llm-8b,Q4_K_M,mlx,,,20,2026-12-11,fx-src,", "unknown chip_key"),
     ("llm_speed", "m1-8c8g,fx-llm-8b,Q8_0,mlx,,,,2026-12-11,fx-src,", "needs pp_tps or tg_tps"),
 ])

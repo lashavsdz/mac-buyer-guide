@@ -349,10 +349,31 @@ class LlmQuant(Row):
 
 class LlmScore(Row):
     llm_id: str
-    metric: Literal["aa_index", "lmarena_text", "livebench"]
+    metric: Literal["aa_index", "aa_index_v51", "lmarena_text", "livebench"]
     value: float
     observed: DateStr
     source_id: str
+
+
+class LlmAgentScore(Row):
+    llm_id: str
+    quant: str
+    index: float
+    ci_low: float
+    ci_high: float
+    deepswe: float
+    tb21: float
+    hf_repo: str
+    observed: DateStr
+    source_id: str
+
+    @model_validator(mode="after")
+    def _range(self):
+        if not 0 <= self.ci_low <= self.index <= self.ci_high <= 100:
+            raise ValueError("agent score needs 0 <= ci_low <= index <= ci_high <= 100")
+        if abs((self.deepswe + self.tb21) / 2 - self.index) > 0.1:
+            raise ValueError("index must be the mean of deepswe and tb21")
+        return self
 
 
 class LlmSpeed(Row):
@@ -379,6 +400,7 @@ FILES: dict[str, type[Row]] = {
     "variants": Variant, "benchmarks": Benchmark, "prices": Price, "gotchas": Gotcha,
     "images": Image,
     "llm_models": LlmModel, "llm_quants": LlmQuant, "llm_scores": LlmScore, "llm_speed": LlmSpeed,
+    "llm_agent_scores": LlmAgentScore,
 }
 
 
@@ -512,14 +534,19 @@ def main(data_dir: Path = DATA, out: Path = OUT) -> int:
             "sources": sorted({r.source_id for r in rs}),
         })
 
+    check_unique("llm_agent_scores", d["llm_agent_scores"], lambda r: (r.llm_id, r.quant), errors)
     llms = {r.llm_id for r in d["llm_models"]}
-    for name in ("llm_quants", "llm_scores", "llm_speed"):
+    for name in ("llm_quants", "llm_scores", "llm_speed", "llm_agent_scores"):
         for r in d[name]:
             if r.llm_id not in llms:
                 errors.append(f"{name}: unknown llm_id {r.llm_id}")
     for r in d["llm_speed"]:
         if r.chip_key not in bins:
             errors.append(f"llm_speed: unknown chip_key {r.chip_key}")
+    gguf = {(r.llm_id, r.quant) for r in d["llm_quants"] if r.format == "gguf"}
+    for r in d["llm_agent_scores"]:
+        if r.llm_id in llms and (r.llm_id, r.quant) not in gguf:
+            errors.append(f"llm_agent_scores: {r.llm_id} {r.quant} is not a GGUF file in llm_quants")
     quanted = {r.llm_id for r in d["llm_quants"]}
     for m in sorted(llms - quanted):
         warnings.append(f"llm {m} has no quant sizes")
